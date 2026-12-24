@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.0.2";
+  const NAME = "kachel-navbar", VERSION = "1.0.3";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -98,6 +98,7 @@
     constructor(root) {
       this.root = root;
       this.karten = new Set();
+      this.echt = {};
       this.x = 0;
       this.ziel = -1;
       this.voll = -1;
@@ -196,10 +197,14 @@
     abgleich(ohneWeg) {
       if (this.zieht) return;
       const hier = pfad(location.pathname);
+      // „/dashboard“ leitet auf die erste Ansicht um: Ziel merken und den Umweg künftig sparen
+      const f = this.frage;
+      if (f && /^\/[^/]+\/?$/.test(f) && hier.startsWith(`${pfad(f)}/`)) this.echt[f] = location.pathname;
+      this.frage = null;
       const i = this.config.routes.findIndex((r) => pfad(r.url) === hier);
       this.aktiv = i;
       // Schon weitergetippt: die spät gemeldete Seite darf die Kapsel nicht zurückholen
-      if (this.wunsch != null) return;
+      if (this.wunsch != null || this.druck) return;
       if (i < 0) {
         this.kapsel.classList.remove("an");
         this.ziel = -1;
@@ -235,14 +240,15 @@
       return new DOMMatrixReadOnly(getComputedStyle(this.kapsel).transform).m41 / this.b;
     }
 
-    gleiten(i, schnell) {
+    gleiten(i) {
+      this.los = performance.now();
       const von = this.jetzt(), weg = Math.abs(i - von);
       this.setzen(i);
       this.ziel = i;
       this.fuellen(i);
       if (weg < 0.01 || !this.b) return;
       this.anim = this.kapsel.animate([{ transform: this.ort(von) }, { transform: this.ort(i) }],
-        { duration: (schnell ? 90 : 150) + (schnell ? 15 : 25) * Math.min(weg, 3), easing: "cubic-bezier(.3,.6,.25,1)" });
+        { duration: 150 + 20 * Math.min(weg, 3), easing: "cubic-bezier(.2,.8,.2,1)" });
     }
 
     wechseln(i) {
@@ -254,27 +260,24 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      // Beim schnellen Durchtippen kürzer gleiten
-      const t = performance.now(), schnell = t - (this.letzter || -1e4) < 900;
-      this.letzter = t;
-      this.kapsel.classList.contains("an") ? this.gleiten(i, schnell) : this.setzen(i);
+      if (!this.kapsel.classList.contains("an")) { this.setzen(i); this.los = performance.now(); }
+      else if (this.ziel !== i) this.gleiten(i);
       this.kapsel.classList.add("an");
       this.ziel = i;
       this.fuellen(i);
-      // Erst fertig gleiten, dann die neue Seite aufbauen: beides zugleich ruckelt auf dem iPhone
-      const los = () => {
+      this.wunsch = i;
+      // Den Hauptweg der Kapsel abwarten: gleichzeitig eine Seite aufzubauen ruckelt auf dem iPhone.
+      // Sie startet schon beim Auflegen des Fingers, beim Loslassen ist die Zeit meist schon um.
+      clearTimeout(this.wechsel);
+      this.wechsel = setTimeout(() => {
         if (this.wunsch !== i) return;
         this.wunsch = null;
-        history.pushState(null, "", url);
+        this.frage = url;
+        history.pushState(null, "", this.echt[url] || url);
         const e = new Event("location-changed", { bubbles: true, composed: true });
         e.detail = { replace: false };
         window.dispatchEvent(e);
-      };
-      this.wunsch = i;
-      if (!this.anim) return requestAnimationFrame(los);
-      // Beim Durchtippen kurz abwarten, damit Zwischenseiten gar nicht erst aufgebaut werden
-      this.anim.onfinish = () => (schnell ? setTimeout(los, 70) : requestAnimationFrame(los));
-      setTimeout(los, 320); // Absicherung, falls die Bewegung unterbrochen wird
+      }, Math.max(0, 90 - (performance.now() - this.los)));
     }
 
     bedienen() {
@@ -298,11 +301,18 @@
         ziehen();
         requestAnimationFrame(einholen);
       };
+      const zurueck = () => {
+        if (this.aktiv >= 0) return this.gleiten(this.aktiv);
+        this.kapsel.classList.remove("an");
+        this.ziel = -1;
+        this.fuellen(-1);
+      };
       const ende = (e, ok) => {
         if (e.pointerId !== id) return;
         id = null;
+        this.druck = false;
         if (!this.zieht) {
-          if (!ok) return;
+          if (!ok) return zurueck();
           const i = grenze(Math.floor((e.clientX - links) / this.b), 0, max());
           if (this.config.haptic !== false) haptik("light");
           this.wechseln(i);
@@ -311,8 +321,8 @@
         this.zieht = false;
         const v = performance.now() - zeit < 60 ? grenze(tempo * 0.12, -0.4, 0.4) : 0;
         const i = ok ? grenze(Math.round(this.x + v), 0, max()) : this.aktiv;
-        if (i < 0) { this.kapsel.classList.remove("an"); this.fuellen(-1); }
-        else if (i === this.aktiv) this.gleiten(i);
+        if (i < 0) zurueck();
+        else if (i === this.aktiv && pfad(this.config.routes[i].url) === pfad(location.pathname)) this.gleiten(i);
         else this.wechseln(i);
       };
       l.addEventListener("pointerdown", (e) => {
@@ -323,6 +333,10 @@
         soll = finger(e) - this.jetzt();
         if (Math.abs(soll) > 0.55) soll = 0;
         try { l.setPointerCapture(id); } catch (f) { /* egal */ }
+        this.druck = true;
+        this.wunsch = null;
+        const t = grenze(Math.floor((x0 - links) / this.b), 0, max());
+        if (this.kapsel.classList.contains("an") && t !== this.ziel) this.gleiten(t);
       });
       l.addEventListener("pointermove", (e) => {
         if (e.pointerId !== id) return;
