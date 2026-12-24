@@ -1,0 +1,425 @@
+/*
+ * Kachel-Navbar – schwebende Navigationsleiste für Home Assistant
+ *
+ * Pro Dashboard gibt es nur eine Leiste. Sie liegt neben den Ansichten, nicht darin:
+ * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
+ */
+(() => {
+  const NAME = "kachel-navbar", VERSION = "1.0.0";
+  if (customElements.get(NAME)) return;
+
+  /* ---------- Icons ---------- */
+  const L = 'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+  const F = 'fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+  const ACHT = "M7.36 .875H16.64L23.125 7.36V16.64L16.64 23.125H7.36L.875 16.64V7.36Z";
+  const PLUS = `<path ${L} d="M18.45 13.75V23.1M13.75 18.45H23.1"/>`;
+  const FLUEGEL = `<path ${L} d="M19.7 2.65Q21.4 2.9 21.4 4.8V19.2Q21.4 21.1 19.7 21.45"/>`;
+  const TUER = "M5.9 2.55L14.2 1.2Q16.2 .95 16.2 3V21Q16.2 23.05 14.2 22.8L5.9 21.5Q4.3 21.2 4.3 19.5V4.5Q4.3 2.85 5.9 2.55Z";
+  let nr = 0;
+  const maske = (weg, innen) => {
+    const id = `kn-m${++nr}`;
+    return `<mask id="${id}"><rect width="24" height="24" fill="#fff"/>${weg}</mask><g mask="url(#${id})">${innen}</g>`;
+  };
+  // [Linie, gefüllt]
+  const FORMEN = {
+    star: () => [
+      `<path ${L} d="M11.2 1.75Q12 .5 12.8 1.75L15.75 7.85L22.1 8.75Q23.8 9.2 22.7 10.6L18.15 15.1L19.25 21.35Q19.2 23.1 17.6 22.5L12 19.5L6.4 22.5Q4.8 23.1 4.75 21.35L5.85 15.1L1.3 10.6Q.2 9.2 1.9 8.75L8.25 7.85Z"/>`,
+      `<path fill="currentColor" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" d="M12 2.3L14.9 8.55L22.2 9.7L17.3 14.6L18.35 21.7L12 18.55L5.65 21.7L6.7 14.6L1.8 9.7L9.1 8.55Z"/>`],
+    "house-add": () => [
+      `<path ${L} d="M10.35 19.8H2.9Q.9 19.8 .9 17.8V10.1Q.9 9 1.8 8.2L9.6 1.4Q10.3 .8 11 1.4L18.75 8.15Q19.7 9 19.7 10.2V10.8"/>${PLUS}`,
+      maske('<path d="M18.45 13.75V23.1M13.75 18.45H23.1" stroke="#000" stroke-width="4.7" stroke-linecap="round"/>',
+        `<path ${F} d="M10.3 1L18.75 8.15Q19.7 9 19.7 10.2V19.8H2.9Q.9 19.8 .9 17.8V10.1Q.9 9 1.8 8.2Z"/>`) + PLUS],
+    "door-open": () => [
+      `<path ${L} d="${TUER}"/><path ${L} d="M11.95 12.9H12.95"/>${FLUEGEL}`,
+      maske('<path d="M11.95 12.9H12.95" stroke="#000" stroke-width="1.9" stroke-linecap="round"/>', `<path ${F} d="${TUER}"/>`) + FLUEGEL],
+    octagon: () => [`<path ${L} d="${ACHT}"/>`, `<path ${F} d="${ACHT}"/>`],
+  };
+
+  /* ---------- Aussehen ---------- */
+  const STIL = `
+:host { --kn-rand: 24px; --kn-unten: 19.2px; }
+.huelle {
+  position: fixed; z-index: 3; left: var(--kn-rand); right: var(--kn-rand); bottom: var(--kn-unten);
+  opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+.huelle.an { opacity: 1; visibility: visible; transition: opacity 180ms ease; }
+.huelle.sofort { transition: none; }
+/* Seite läuft nach unten leicht aus */
+.auslauf {
+  position: absolute; z-index: -1; left: calc(var(--kn-rand) * -1); right: calc(var(--kn-rand) * -1);
+  bottom: calc(var(--kn-unten) * -1); height: 110px; pointer-events: none;
+  --s: var(--primary-background-color, #0f0f0f);
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--s) 60%, transparent) 0%,
+    color-mix(in srgb, var(--s) 35%, transparent) 40%,
+    color-mix(in srgb, var(--s) 10%, transparent) 75%, transparent 100%);
+}
+.leiste {
+  position: relative; box-sizing: border-box; max-width: 388px; height: 58px; margin: 0 auto; padding: 5px 10px;
+  display: flex; border-radius: 29px; color: #fff;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.038) 0%, rgba(255,255,255,.01) 38%, rgba(0,0,0,.10) 78%, rgba(0,0,0,.04) 100%),
+    #1d1d1d;
+  box-shadow:
+    inset 0 0 0 .6px rgba(255,255,255,.05), inset 0 1px .5px rgba(255,255,255,.06),
+    inset 0 0 9px rgba(255,255,255,.035), inset 0 -5px 8px -6px rgba(255,255,255,.08),
+    0 10px 28px rgba(0,0,0,.42), 0 2px 6px rgba(0,0,0,.28);
+  touch-action: none; cursor: pointer;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.kapsel {
+  position: absolute; left: 5px; top: 5px; height: 48px; width: calc((100% - 20px) / var(--n, 4) + 10px);
+  border-radius: 24px; pointer-events: none; opacity: 0; will-change: transform;
+  background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 100%);
+  box-shadow: inset 0 .8px .5px rgba(255,255,255,.07), inset 0 0 8px rgba(255,255,255,.035), 0 2px 6px rgba(0,0,0,.16);
+}
+.kapsel.an { opacity: 1; }
+.tab { position: relative; flex: 1 1 0; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; }
+.tab:focus-visible { outline: 2px solid rgba(255,255,255,.6); outline-offset: -4px; border-radius: 24px; }
+.icon { position: relative; width: 23px; height: 23px; pointer-events: none; }
+.icon > * { position: absolute; inset: 0; width: 23px; height: 23px; display: block; --mdc-icon-size: 23px; overflow: visible; }
+.voll { opacity: 0; }
+.tab.voll-an .voll { opacity: 1; }
+.tab.voll-an .linie.weg { opacity: 0; }
+`;
+  // Platz am Seitenende, damit die letzte Karte nicht hinter der Leiste liegt
+  const PLATZ = `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: 80px; width: 100%; } }`;
+
+  const grenze = (z, a, b) => Math.min(b, Math.max(a, z));
+  const haptik = (art) => {
+    const e = new Event("haptic", { bubbles: true, composed: true });
+    e.detail = art;
+    window.dispatchEvent(e);
+  };
+  const pfad = (u) => (u || "").split(/[?#]/)[0].replace(/\/+$/, "");
+
+  /* ---------- Die eine Leiste ---------- */
+  class Leiste {
+    constructor(root) {
+      this.root = root;
+      this.karten = new Set();
+      this.x = 0;
+      this.ziel = -1;
+      this.voll = -1;
+      this.tabs = [];
+      this.el = document.createElement("div");
+      this.el.className = "kachel-navbar-leiste";
+      const s = this.el.attachShadow({ mode: "open" });
+      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><div class="leiste"><div class="kapsel"></div></div></nav>`;
+      this.huelle = s.querySelector(".huelle");
+      this.leiste = s.querySelector(".leiste");
+      this.kapsel = s.querySelector(".kapsel");
+      this.platz = document.createElement("style");
+      root.append(this.el);
+      this.bedienen();
+      // Breite nur bei echten Änderungen messen, nie während einer Bewegung
+      new ResizeObserver(() => {
+        const b = this.kapsel.getBoundingClientRect().width - 10;
+        if (b > 0 && b !== this.b) { this.b = b; this.setzen(this.x); }
+      }).observe(this.leiste);
+      this.pruefen = () => this.zeigen();
+      window.addEventListener("location-changed", this.pruefen);
+      window.addEventListener("popstate", this.pruefen);
+      window.addEventListener("hashchange", this.pruefen);
+    }
+
+    anmelden(karte) {
+      clearTimeout(this.uhr);
+      const erste = !this.karten.size && this.ziel < 0;
+      this.karten.delete(karte);
+      this.karten.add(karte);
+      this.einrichten(karte._config);
+      this.abgleich(erste);
+      this.zeigen(erste);
+    }
+
+    abmelden(karte) {
+      this.karten.delete(karte);
+      // Kurz warten: meist folgt sofort die nächste Ansicht mit eigener Navbar
+      clearTimeout(this.uhr);
+      this.uhr = setTimeout(() => this.zeigen(), 400);
+    }
+
+    zeigen(sofort) {
+      // Offene Pop-ups (#…) sollen nicht verdeckt werden
+      const an = this.karten.size > 0 && location.hash.length < 2;
+      this.huelle.classList.toggle("sofort", !!sofort);
+      this.huelle.classList.toggle("an", an);
+      this.platz.textContent = this.karten.size ? PLATZ : "";
+      if (this.karten.size && !this.platz.isConnected) this.root.append(this.platz);
+      if (!this.karten.size) { this.ziel = -1; }
+    }
+
+    einrichten(c) {
+      this.config = c;
+      const host = this.el.style;
+      c.margin != null ? host.setProperty("--kn-rand", `${c.margin}px`) : host.removeProperty("--kn-rand");
+      c.bottom != null ? host.setProperty("--kn-unten", `${c.bottom}px`) : host.removeProperty("--kn-unten");
+      // Tabs nur neu bauen, wenn sich die Icons ändern. Die Ziele wechseln je Ansicht.
+      const bild = JSON.stringify(c.routes.map((r) => [r.icon, r.icon_selected, r.name]));
+      if (bild === this.bild) return;
+      this.bild = bild;
+      this.tabs.forEach((t) => t.remove());
+      this.tabs = c.routes.map((r, i) => {
+        const t = document.createElement("div");
+        t.className = "tab";
+        t.tabIndex = 0;
+        t.setAttribute("role", "link");
+        t.setAttribute("aria-label", r.name || (r.icon || "").replace(/^.*:/, ""));
+        t.addEventListener("keydown", (e) => { if (e.key === "Enter") this.wechseln(i); });
+        const b = document.createElement("div");
+        b.className = "icon";
+        const form = r.icon_selected ? undefined : FORMEN[(r.icon || "").replace(/^local:/, "")];
+        if (form) {
+          const [linie, voll] = form();
+          b.innerHTML = `<svg class="linie weg" viewBox="0 0 24 24">${linie}</svg><svg class="voll" viewBox="0 0 24 24">${voll}</svg>`;
+        } else {
+          const h = document.createElement("ha-icon");
+          h.className = r.icon_selected ? "linie weg" : "linie";
+          h.setAttribute("icon", r.icon || "mdi:circle-outline");
+          b.append(h);
+          if (r.icon_selected) {
+            const v = document.createElement("ha-icon");
+            v.className = "voll";
+            v.setAttribute("icon", r.icon_selected);
+            b.append(v);
+          }
+        }
+        t.append(b);
+        this.leiste.append(t);
+        return t;
+      });
+      this.leiste.style.setProperty("--n", this.tabs.length);
+      this.voll = -1;
+    }
+
+    abgleich(ohneWeg) {
+      if (this.zieht) return;
+      const hier = pfad(location.pathname);
+      const i = this.config.routes.findIndex((r) => pfad(r.url) === hier);
+      this.aktiv = i;
+      if (i < 0) {
+        this.kapsel.classList.remove("an");
+        this.ziel = -1;
+        this.fuellen(-1);
+        return;
+      }
+      const verborgen = !this.kapsel.classList.contains("an");
+      this.kapsel.classList.add("an");
+      if (ohneWeg || verborgen) this.setzen(i);
+      else if (this.ziel !== i) this.gleiten(i);
+      this.ziel = i;
+      this.fuellen(i);
+    }
+
+    fuellen(i) {
+      if (i === this.voll) return;
+      this.tabs[this.voll]?.classList.remove("voll-an");
+      this.tabs[i]?.classList.add("voll-an");
+      this.voll = i;
+    }
+
+    // Nur feste Pixelwerte: so übernimmt der Grafikprozessor die Bewegung
+    ort(x) { return `translate3d(${(x * (this.b || 0)).toFixed(2)}px,0,0)`; }
+
+    setzen(x) {
+      if (this.anim) { this.anim.cancel(); this.anim = null; }
+      this.x = x;
+      this.kapsel.style.transform = this.ort(x);
+    }
+
+    jetzt() {
+      if (!this.anim || this.anim.playState !== "running" || !this.b) return this.x;
+      return new DOMMatrixReadOnly(getComputedStyle(this.kapsel).transform).m41 / this.b;
+    }
+
+    gleiten(i) {
+      const von = this.jetzt(), weg = Math.abs(i - von);
+      this.setzen(i);
+      this.ziel = i;
+      this.fuellen(i);
+      if (weg < 0.01 || !this.b) return;
+      this.anim = this.kapsel.animate([{ transform: this.ort(von) }, { transform: this.ort(i) }],
+        { duration: 280 + 50 * Math.min(weg, 3), easing: "cubic-bezier(.25,.8,.25,1)" });
+    }
+
+    wechseln(i) {
+      const url = this.config.routes[i]?.url;
+      if (!url) return;
+      if (i === this.aktiv && pfad(url) === pfad(location.pathname)) {
+        this.gleiten(i);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      this.kapsel.classList.contains("an") ? this.gleiten(i) : this.setzen(i);
+      this.kapsel.classList.add("an");
+      this.ziel = i;
+      this.fuellen(i);
+      // Erst wenn die Bewegung sichtbar läuft, baut Home Assistant die neue Seite auf
+      const los = () => {
+        if (this.wunsch !== i) return;
+        this.wunsch = null;
+        history.pushState(null, "", url);
+        const e = new Event("location-changed", { bubbles: true, composed: true });
+        e.detail = { replace: false };
+        window.dispatchEvent(e);
+      };
+      this.wunsch = i;
+      (this.anim ? this.anim.ready : Promise.resolve()).catch(() => {}).then(() =>
+        requestAnimationFrame(() => requestAnimationFrame(los)));
+    }
+
+    bedienen() {
+      const l = this.leiste;
+      let id = null, x0 = 0, links = 0, griff = 0, soll = 0, tempo = 0, zeit = 0, ev = null;
+      const finger = (e) => (e.clientX - links) / this.b - 0.5;
+      const max = () => this.tabs.length - 1;
+      const ziehen = () => {
+        const x = grenze(finger(ev) - griff, 0, max()), t = performance.now();
+        if (t > zeit) tempo = 0.6 * tempo + 0.4 * (x - this.x) / (t - zeit) * 1000;
+        zeit = t;
+        this.x = x;
+        this.kapsel.style.transform = this.ort(x);
+        const n = Math.round(x);
+        if (n !== this.voll) { this.fuellen(n); if (this.config.haptic !== false) haptik("selection"); }
+      };
+      // Der Finger wird weich eingeholt, die Kapsel springt beim Losziehen nicht
+      const einholen = () => {
+        if (!this.zieht || Math.abs(griff - soll) < 0.002) return;
+        griff += (soll - griff) * 0.24;
+        ziehen();
+        requestAnimationFrame(einholen);
+      };
+      const ende = (e, ok) => {
+        if (e.pointerId !== id) return;
+        id = null;
+        if (!this.zieht) {
+          if (!ok) return;
+          const i = grenze(Math.floor((e.clientX - links) / this.b), 0, max());
+          if (this.config.haptic !== false) haptik("light");
+          this.wechseln(i);
+          return;
+        }
+        this.zieht = false;
+        const v = performance.now() - zeit < 60 ? grenze(tempo * 0.12, -0.4, 0.4) : 0;
+        const i = ok ? grenze(Math.round(this.x + v), 0, max()) : this.aktiv;
+        if (i < 0) { this.kapsel.classList.remove("an"); this.fuellen(-1); }
+        else if (i === this.aktiv) this.gleiten(i);
+        else this.wechseln(i);
+      };
+      l.addEventListener("pointerdown", (e) => {
+        if (!e.isPrimary || e.button || !this.b || !this.config) return;
+        id = e.pointerId;
+        x0 = e.clientX;
+        links = l.getBoundingClientRect().left + 10;
+        soll = finger(e) - this.jetzt();
+        if (Math.abs(soll) > 0.55) soll = 0;
+        try { l.setPointerCapture(id); } catch (f) { /* egal */ }
+      });
+      l.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== id) return;
+        ev = e;
+        if (this.zieht) return ziehen();
+        if (Math.abs(e.clientX - x0) < 4) return;
+        this.wunsch = null;
+        const an = this.kapsel.classList.contains("an");
+        this.setzen(an ? this.jetzt() : grenze(Math.round(finger(e)), 0, max()));
+        this.kapsel.classList.add("an");
+        this.zieht = true;
+        griff = finger(e) - this.x;
+        zeit = performance.now();
+        tempo = 0;
+        einholen();
+      });
+      l.addEventListener("pointerup", (e) => ende(e, true));
+      l.addEventListener("pointercancel", (e) => ende(e, false));
+      // iOS soll beim Ziehen nicht scrollen
+      l.addEventListener("touchmove", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      l.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+  }
+
+  const LEISTEN = new WeakMap();
+  const huiRoot = (el) => {
+    for (let n = el; n; n = n.assignedSlot || n.parentNode || n.host) if (n.localName === "hui-root") return n.shadowRoot;
+    return null;
+  };
+
+  /* ---------- Karte im Dashboard ---------- */
+  class KachelNavbar extends HTMLElement {
+    setConfig(config) {
+      if (!Array.isArray(config.routes) || !config.routes.length) throw new Error("Bitte mindestens einen Eintrag unter „routes“ anlegen.");
+      this._config = config;
+      if (this._l) this._l.anmelden(this);
+      this._platzhalter();
+    }
+
+    set hass(h) { this._hass = h; }
+
+    set preview(p) {
+      if (!!p === !!this._preview) return;
+      this._preview = !!p;
+      this._pruefen();
+    }
+
+    get preview() { return this._preview; }
+
+    connectedCallback() { this._pruefen(); }
+
+    disconnectedCallback() { this._weg(); }
+
+    _weg() {
+      if (this._l) this._l.abmelden(this);
+      this._l = null;
+    }
+
+    _pruefen() {
+      this._platzhalter();
+      const root = this.isConnected && this._config && !this._preview ? huiRoot(this) : null;
+      if (!root) return this._weg();
+      let l = LEISTEN.get(root);
+      if (!l) LEISTEN.set(root, l = new Leiste(root));
+      this._l = l;
+      l.anmelden(this);
+    }
+
+    // Beim Bearbeiten: antippbarer Hinweis statt der schwebenden Leiste
+    _platzhalter() {
+      this.style.display = "block";
+      if (!this._preview) { this.replaceChildren(); return; }
+      const k = document.createElement("ha-card");
+      k.style.cssText = "padding:14px 16px;font-size:14px;opacity:.75";
+      k.textContent = `Navbar (${this._config ? this._config.routes.length : 0} Icons) – schwebt unten im Bild`;
+      this.replaceChildren(k);
+    }
+
+    getCardSize() { return 1; }
+
+    static getStubConfig() {
+      return { routes: [
+        { icon: "local:star", url: "/lovelace/0" }, { icon: "local:house-add", url: "/lovelace/1" },
+        { icon: "local:door-open", url: "/lovelace/2" }, { icon: "local:octagon", url: "/lovelace/3" }] };
+    }
+
+    static getConfigForm() {
+      return {
+        schema: [
+          { name: "routes", required: true, selector: { object: { multiple: true, label_field: "icon", description_field: "url", fields: {
+            icon: { label: "Icon", required: true, selector: { icon: {} } },
+            url: { label: "Ziel", required: true, selector: { navigation: {} } },
+            icon_selected: { label: "Icon, wenn ausgewählt", selector: { icon: {} } },
+            name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },
+          { name: "margin", selector: { number: { min: 8, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
+          { name: "bottom", selector: { number: { min: 0, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
+          { name: "haptic", selector: { boolean: {} } },
+        ],
+        computeLabel: (s) => ({ routes: "Icons", margin: "Abstand links und rechts", bottom: "Abstand unten", haptic: "Vibration" })[s.name] || s.name,
+      };
+    }
+  }
+
+  customElements.define(NAME, KachelNavbar);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: NAME, name: "Kachel-Navbar", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
+  console.info(`%c Kachel-Navbar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
+})();
