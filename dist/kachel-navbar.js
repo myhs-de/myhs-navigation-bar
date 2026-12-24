@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.0.0";
+  const NAME = "kachel-navbar", VERSION = "1.0.1";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -240,7 +240,7 @@
       this.fuellen(i);
       if (weg < 0.01 || !this.b) return;
       this.anim = this.kapsel.animate([{ transform: this.ort(von) }, { transform: this.ort(i) }],
-        { duration: 280 + 50 * Math.min(weg, 3), easing: "cubic-bezier(.25,.8,.25,1)" });
+        { duration: 170 + 30 * Math.min(weg, 3), easing: "cubic-bezier(.3,.6,.25,1)" });
     }
 
     wechseln(i) {
@@ -255,7 +255,7 @@
       this.kapsel.classList.add("an");
       this.ziel = i;
       this.fuellen(i);
-      // Erst wenn die Bewegung sichtbar läuft, baut Home Assistant die neue Seite auf
+      // Erst fertig gleiten, dann die neue Seite aufbauen: beides zugleich ruckelt auf dem iPhone
       const los = () => {
         if (this.wunsch !== i) return;
         this.wunsch = null;
@@ -265,8 +265,9 @@
         window.dispatchEvent(e);
       };
       this.wunsch = i;
-      (this.anim ? this.anim.ready : Promise.resolve()).catch(() => {}).then(() =>
-        requestAnimationFrame(() => requestAnimationFrame(los)));
+      if (!this.anim) return requestAnimationFrame(los);
+      this.anim.onfinish = () => requestAnimationFrame(los);
+      setTimeout(los, 420); // Absicherung, falls die Bewegung unterbrochen wird
     }
 
     bedienen() {
