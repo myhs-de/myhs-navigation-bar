@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.0.4";
+  const NAME = "kachel-navbar", VERSION = "1.1.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -304,9 +304,15 @@
       }, Math.max(0, this.frei - (performance.now() - this.los)));
     }
 
+    // Aktion beim Gedrückthalten: alles, was Home Assistant als Aktion kennt
+    halteAktion(i) {
+      const a = this.config.routes[i]?.hold_action;
+      return a && a.action && a.action !== "none" ? a : null;
+    }
+
     bedienen() {
       const l = this.leiste;
-      let id = null, x0 = 0, y0 = 0, links = 0, griff = 0, soll = 0, tempo = 0, zeit = 0, ev = null;
+      let id = null, x0 = 0, y0 = 0, links = 0, uhr = 0, griff = 0, soll = 0, tempo = 0, zeit = 0, ev = null;
       const finger = (e) => (e.clientX - links) / this.b - 0.5;
       const max = () => this.tabs.length - 1;
       const ziehen = () => {
@@ -331,8 +337,21 @@
         this.ziel = -1;
         this.fuellen(-1);
       };
+      const halten = (i) => {
+        const a = this.halteAktion(i);
+        if (id === null || this.zieht || !a) return;
+        // Der Finger ist damit erledigt, das Loslassen löst nichts mehr aus
+        id = null;
+        this.druck = false;
+        zurueck();
+        if (this.config.haptic !== false) haptik("medium");
+        const e = new Event("hass-action", { bubbles: true, composed: true });
+        e.detail = { config: { hold_action: a }, action: "hold" };
+        this.el.dispatchEvent(e);
+      };
       const ende = (e, ok) => {
         if (e.pointerId !== id) return;
+        clearTimeout(uhr);
         id = null;
         this.druck = false;
         if (!this.zieht) {
@@ -363,12 +382,16 @@
         this.wunsch = null;
         const t = grenze(Math.floor((x0 - links) / this.b), 0, max());
         if (this.kapsel.classList.contains("an") && t !== this.ziel) this.gleiten(t);
+        clearTimeout(uhr);
+        if (this.halteAktion(t)) uhr = setTimeout(() => halten(t), 500);
       });
       l.addEventListener("pointermove", (e) => {
         if (e.pointerId !== id) return;
         ev = e;
         if (this.zieht) return ziehen();
+        if (Math.abs(e.clientY - y0) > 12) clearTimeout(uhr);
         if (Math.abs(e.clientX - x0) < 4) return;
+        clearTimeout(uhr);
         this.wunsch = null;
         const an = this.kapsel.classList.contains("an");
         this.setzen(an ? this.jetzt() : grenze(Math.round(finger(e)), 0, max()));
@@ -384,6 +407,8 @@
       l.addEventListener("pointercancel", (e) => ende(e, false));
       // iOS soll beim Ziehen nicht scrollen
       l.addEventListener("touchmove", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      // Kein zusätzlicher Klick nach dem Loslassen, er könnte ein gerade geöffnetes Pop-up schließen
+      l.addEventListener("touchend", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
       l.addEventListener("contextmenu", (e) => e.preventDefault());
     }
   }
@@ -456,6 +481,7 @@
           { name: "routes", required: true, selector: { object: { multiple: true, label_field: "icon", description_field: "url", fields: {
             icon: { label: "Icon", required: true, selector: { icon: {} } },
             url: { label: "Ziel", required: true, selector: { navigation: {} } },
+            hold_action: { label: "Aktion beim Gedrückthalten", selector: { ui_action: { default_action: "none" } } },
             icon_selected: { label: "Icon, wenn ausgewählt", selector: { icon: {} } },
             name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },
           { name: "margin", selector: { number: { min: 8, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },

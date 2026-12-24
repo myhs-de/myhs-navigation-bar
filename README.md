@@ -34,10 +34,32 @@ routes:
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `routes` | Liste der Icons mit `icon` und `url` | – |
+| `routes[].hold_action` | Aktion beim Gedrückthalten (0,5 s), z. B. Pop-up öffnen oder Szene starten | – |
 | `routes[].icon_selected` | anderes Icon, wenn ausgewählt | – |
 | `routes[].name` | Name für die Vorlesefunktion | – |
 | `margin` | Abstand links und rechts in px | `24` |
 | `bottom` | Abstand unten in px | `19.2` |
 | `haptic` | Vibration in der App | `true` |
+
+### Aktion beim Gedrückthalten
+
+```yaml
+type: custom:kachel-navbar
+routes:
+  - icon: local:house-add
+    url: /dashboard-mobil/zentral
+    hold_action:
+      action: navigate
+      navigation_path: /dashboard-mobil/zentral#lichtzentral
+  - icon: local:octagon
+    url: /dashboard-mobil/gewerke
+    hold_action:
+      action: perform-action
+      perform_action: light.turn_off
+      target:
+        entity_id: all
+```
+
+Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `more-info`, `assist`, `url`, `fire-dom-event`.
 
 `star`, `house-add`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
