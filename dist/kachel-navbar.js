@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.0.3";
+  const NAME = "kachel-navbar", VERSION = "1.0.4";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -67,6 +67,7 @@
   touch-action: none; cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
+.leiste::before { content: ""; position: absolute; inset: -7px; border-radius: 36px; } /* etwas größere Tippfläche */
 .kapsel {
   position: absolute; left: 5px; top: 5px; height: 48px; width: calc((100% - 20px) / var(--n, 4) + 10px);
   border-radius: 24px; pointer-events: none; opacity: 0; will-change: transform;
@@ -78,6 +79,7 @@
 .tab:focus-visible { outline: 2px solid rgba(255,255,255,.6); outline-offset: -4px; border-radius: 24px; }
 .icon { position: relative; width: 23px; height: 23px; pointer-events: none; }
 .icon > * { position: absolute; inset: 0; width: 23px; height: 23px; display: block; --mdc-icon-size: 23px; overflow: visible; }
+.voll, .linie.weg { transition: opacity 130ms linear; }
 .voll { opacity: 0; }
 .tab.voll-an .voll { opacity: 1; }
 .tab.voll-an .linie.weg { opacity: 0; }
@@ -86,6 +88,7 @@
   const PLATZ = `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: 80px; width: 100%; } }`;
 
   const grenze = (z, a, b) => Math.min(b, Math.max(a, z));
+  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   const haptik = (art) => {
     const e = new Event("haptic", { bubbles: true, composed: true });
     e.detail = art;
@@ -223,6 +226,7 @@
       if (i === this.voll) return;
       this.tabs[this.voll]?.classList.remove("voll-an");
       this.tabs[i]?.classList.add("voll-an");
+      this.tabs.forEach((t, k) => (k === i ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
       this.voll = i;
     }
 
@@ -231,27 +235,47 @@
 
     setzen(x) {
       if (this.anim) { this.anim.cancel(); this.anim = null; }
+      this.feder = null;
       this.x = x;
       this.kapsel.style.transform = this.ort(x);
     }
 
-    jetzt() {
-      if (!this.anim || this.anim.playState !== "running" || !this.b) return this.x;
-      return new DOMMatrixReadOnly(getComputedStyle(this.kapsel).transform).m41 / this.b;
+    // Ort und Tempo der laufenden Feder, berechnet statt gemessen
+    lauf(f, t) {
+      const e = Math.exp(-f.w * t), c = f.v + f.w * f.d;
+      return { x: f.ziel + (f.d + c * t) * e, v: (f.v - f.w * c * t) * e };
     }
 
-    gleiten(i) {
-      this.los = performance.now();
-      const von = this.jetzt(), weg = Math.abs(i - von);
+    stand() {
+      const f = this.feder, t = f ? (performance.now() - f.t0) / 1000 : 1;
+      return f && t < f.dauer ? this.lauf(f, t) : { x: this.x, v: 0 };
+    }
+
+    jetzt() { return this.stand().x; }
+
+    // Gedämpfte Feder: übernimmt das Tempo des Fingers und läuft weich aus, ohne nachzuschwingen
+    gleiten(i, tempo, zug) {
+      const s = this.stand(), n = this.tabs.length - 1;
+      const f = { ziel: i, d: s.x - i, v: grenze(tempo ?? s.v, -10, 10), w: zug ? 25 : 31, dauer: zug ? 0.26 : 0.21, t0: performance.now() };
       this.setzen(i);
       this.ziel = i;
       this.fuellen(i);
-      if (weg < 0.01 || !this.b) return;
-      this.anim = this.kapsel.animate([{ transform: this.ort(von) }, { transform: this.ort(i) }],
-        { duration: 150 + 20 * Math.min(weg, 3), easing: "cubic-bezier(.2,.8,.2,1)" });
+      this.los = f.t0;
+      // Ab hier fehlen der Kapsel nur noch ein, zwei Pixel
+      this.frei = Math.abs(f.d) < 0.01 ? 0 : zug ? 200 : 165;
+      if (Math.abs(f.d) < 0.004 || !this.b) return;
+      if (ruhig.matches) { this.frei = 0; return; }
+      const bilder = [];
+      for (let k = 0; k <= 26; k++) {
+        const a = k / 26, x = this.lauf(f, a * f.dauer).x;
+        // Rest gegen Ende ausblenden, damit sie exakt auf dem Icon landet
+        bilder.push({ transform: this.ort(grenze(i + (x - i) * (1 - a ** 4), 0, n)) });
+      }
+      this.feder = f;
+      this.anim = this.kapsel.animate(bilder, { duration: f.dauer * 1000, easing: "linear" });
     }
 
-    wechseln(i) {
+    wechseln(i, tempo, zug) {
       const url = this.config.routes[i]?.url;
       if (!url) return;
       if (i === this.aktiv && pfad(url) === pfad(location.pathname)) {
@@ -260,8 +284,8 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      if (!this.kapsel.classList.contains("an")) { this.setzen(i); this.los = performance.now(); }
-      else if (this.ziel !== i) this.gleiten(i);
+      if (!this.kapsel.classList.contains("an")) { this.setzen(i); this.los = performance.now(); this.frei = 0; }
+      else if (zug || this.ziel !== i) this.gleiten(i, tempo, zug);
       this.kapsel.classList.add("an");
       this.ziel = i;
       this.fuellen(i);
@@ -277,12 +301,12 @@
         const e = new Event("location-changed", { bubbles: true, composed: true });
         e.detail = { replace: false };
         window.dispatchEvent(e);
-      }, Math.max(0, 90 - (performance.now() - this.los)));
+      }, Math.max(0, this.frei - (performance.now() - this.los)));
     }
 
     bedienen() {
       const l = this.leiste;
-      let id = null, x0 = 0, links = 0, griff = 0, soll = 0, tempo = 0, zeit = 0, ev = null;
+      let id = null, x0 = 0, y0 = 0, links = 0, griff = 0, soll = 0, tempo = 0, zeit = 0, ev = null;
       const finger = (e) => (e.clientX - links) / this.b - 0.5;
       const max = () => this.tabs.length - 1;
       const ziehen = () => {
@@ -302,7 +326,7 @@
         requestAnimationFrame(einholen);
       };
       const zurueck = () => {
-        if (this.aktiv >= 0) return this.gleiten(this.aktiv);
+        if (this.aktiv >= 0) return this.gleiten(this.aktiv, 0, true);
         this.kapsel.classList.remove("an");
         this.ziel = -1;
         this.fuellen(-1);
@@ -312,23 +336,25 @@
         id = null;
         this.druck = false;
         if (!this.zieht) {
-          if (!ok) return zurueck();
+          // Finger vor dem Loslassen weggezogen: nichts auslösen
+          if (!ok || Math.abs(e.clientY - y0) > 45) return zurueck();
           const i = grenze(Math.floor((e.clientX - links) / this.b), 0, max());
           if (this.config.haptic !== false) haptik("light");
           this.wechseln(i);
           return;
         }
         this.zieht = false;
-        const v = performance.now() - zeit < 60 ? grenze(tempo * 0.12, -0.4, 0.4) : 0;
+        const v0 = performance.now() - zeit < 60 ? tempo : 0, v = grenze(v0 * 0.12, -0.4, 0.4);
         const i = ok ? grenze(Math.round(this.x + v), 0, max()) : this.aktiv;
         if (i < 0) zurueck();
-        else if (i === this.aktiv && pfad(this.config.routes[i].url) === pfad(location.pathname)) this.gleiten(i);
-        else this.wechseln(i);
+        else if (i === this.aktiv && pfad(this.config.routes[i].url) === pfad(location.pathname)) { this.wunsch = null; this.gleiten(i, v0, true); }
+        else this.wechseln(i, v0, true);
       };
       l.addEventListener("pointerdown", (e) => {
         if (!e.isPrimary || e.button || !this.b || !this.config) return;
         id = e.pointerId;
         x0 = e.clientX;
+        y0 = e.clientY;
         links = l.getBoundingClientRect().left + 10;
         soll = finger(e) - this.jetzt();
         if (Math.abs(soll) > 0.55) soll = 0;
@@ -348,6 +374,7 @@
         this.setzen(an ? this.jetzt() : grenze(Math.round(finger(e)), 0, max()));
         this.kapsel.classList.add("an");
         this.zieht = true;
+        this.ziel = null;
         griff = finger(e) - this.x;
         zeit = performance.now();
         tempo = 0;
