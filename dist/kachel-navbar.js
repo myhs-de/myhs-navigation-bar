@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.0.1";
+  const NAME = "kachel-navbar", VERSION = "1.0.2";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -198,6 +198,8 @@
       const hier = pfad(location.pathname);
       const i = this.config.routes.findIndex((r) => pfad(r.url) === hier);
       this.aktiv = i;
+      // Schon weitergetippt: die spät gemeldete Seite darf die Kapsel nicht zurückholen
+      if (this.wunsch != null) return;
       if (i < 0) {
         this.kapsel.classList.remove("an");
         this.ziel = -1;
@@ -233,25 +235,29 @@
       return new DOMMatrixReadOnly(getComputedStyle(this.kapsel).transform).m41 / this.b;
     }
 
-    gleiten(i) {
+    gleiten(i, schnell) {
       const von = this.jetzt(), weg = Math.abs(i - von);
       this.setzen(i);
       this.ziel = i;
       this.fuellen(i);
       if (weg < 0.01 || !this.b) return;
       this.anim = this.kapsel.animate([{ transform: this.ort(von) }, { transform: this.ort(i) }],
-        { duration: 170 + 30 * Math.min(weg, 3), easing: "cubic-bezier(.3,.6,.25,1)" });
+        { duration: (schnell ? 90 : 150) + (schnell ? 15 : 25) * Math.min(weg, 3), easing: "cubic-bezier(.3,.6,.25,1)" });
     }
 
     wechseln(i) {
       const url = this.config.routes[i]?.url;
       if (!url) return;
       if (i === this.aktiv && pfad(url) === pfad(location.pathname)) {
+        this.wunsch = null;
         this.gleiten(i);
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      this.kapsel.classList.contains("an") ? this.gleiten(i) : this.setzen(i);
+      // Beim schnellen Durchtippen kürzer gleiten
+      const t = performance.now(), schnell = t - (this.letzter || -1e4) < 900;
+      this.letzter = t;
+      this.kapsel.classList.contains("an") ? this.gleiten(i, schnell) : this.setzen(i);
       this.kapsel.classList.add("an");
       this.ziel = i;
       this.fuellen(i);
@@ -266,8 +272,9 @@
       };
       this.wunsch = i;
       if (!this.anim) return requestAnimationFrame(los);
-      this.anim.onfinish = () => requestAnimationFrame(los);
-      setTimeout(los, 420); // Absicherung, falls die Bewegung unterbrochen wird
+      // Beim Durchtippen kurz abwarten, damit Zwischenseiten gar nicht erst aufgebaut werden
+      this.anim.onfinish = () => (schnell ? setTimeout(los, 70) : requestAnimationFrame(los));
+      setTimeout(los, 320); // Absicherung, falls die Bewegung unterbrochen wird
     }
 
     bedienen() {
