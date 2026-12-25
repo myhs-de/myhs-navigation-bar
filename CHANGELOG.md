@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.29.0
+
+- MYHS Pop-up: reines, weiches Überblenden. Das ganze Pop-up wird erst fertig aufgebaut und dann in einem Zug über die Seite geblendet, nichts rutscht mehr nach oben
+
 ## 1.28.0
 
 - MYHS Pop-up im Bearbeiten-Modus: eine kompakte Zeile je Pop-up. Antippen klappt den Inhalt wie einen Abschnitt auf, mit Bearbeiten, Ziehen, Löschen und „Karte hinzufügen“. Es ist immer nur eines offen. Das Pop-up selbst bearbeitest du über ⋮

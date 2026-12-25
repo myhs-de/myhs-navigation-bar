@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.28.0";
+  const NAME = "kachel-navbar", VERSION = "1.29.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.28.0";
+  const NAME = "kachel-topbar", VERSION = "1.29.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1350,24 +1350,33 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       this._rolle.scrollTop = 0;
       const fertig = () => { if (davor && stapel[stapel.length - 1] !== davor) davor._weg(); };
       if (ohne) { fertig(); return; }
-      const still = ruhig.matches, breit = innerWidth >= 768, sanft = "cubic-bezier(.22,.61,.36,1)";
-      const grund = this._blatt.querySelector(".bubble-pop-up-background"), hinten = this._flaeche.shadowRoot.querySelector(".hinten");
-      // 1. Hintergrund blendet sofort ein, der Inhalt ist noch unsichtbar
-      this._rolle.style.opacity = "0";
-      if (breit) this._lauf(hinten, [{ opacity: 0 }, { opacity: 1 }], 240, "ease-out");
-      const da = this._lauf(grund, [{ opacity: 0 }, { opacity: 1 }], 240, "ease-out");
-      da.then(() => { if (gilt()) fertig(); });
-      // 2. Karten bauen, erst nach dem ersten gezeichneten Bild. 3. Den fertigen Inhalt einblenden
-      await gezeichnet();
-      if (!gilt()) return;
+      // Erst unsichtbar fertig bauen, dann das ganze Pop-up in einem Zug über die Seite blenden. Nichts bewegt oder verschiebt sich dabei
+      const hinten = this._flaeche.shadowRoot.querySelector(".hinten"), breit = innerWidth >= 768;
+      this._blatt.style.opacity = hinten.style.opacity = "0.001";
       this._fuellen();
-      await gezeichnet();
+      await this._bereit();
       if (!gilt()) return;
-      const weg = still ? "none" : art === "page" ? "translateX(56px)" : "translateY(14px)";
-      const inhalt = this._lauf(this._rolle, [{ opacity: 0, transform: weg }, { opacity: 1, transform: still ? "none" : "translate(0)" }], 340, sanft);
-      this._rolle.style.opacity = "";
-      await Promise.all([da, inhalt]);
-      if (gilt()) { this._laeufe.forEach((l) => l.cancel()); this._laeufe = []; }
+      const weg = art === "page" && !ruhig.matches ? "translateX(56px)" : null, kurve = "cubic-bezier(.4,0,.2,1)";
+      const bilder = weg ? [{ opacity: 0, transform: weg }, { opacity: 1, transform: "translate(0)" }] : [{ opacity: 0 }, { opacity: 1 }];
+      const da = this._lauf(this._blatt, bilder, 320, kurve);
+      if (breit) this._lauf(hinten, [{ opacity: 0 }, { opacity: 1 }], 320, kurve);
+      this._blatt.style.opacity = hinten.style.opacity = "";
+      await da;
+      if (gilt()) { this._laeufe.forEach((l) => l.cancel()); this._laeufe = []; fertig(); }
+    }
+
+    /* Warten, bis die Karten gezeichnet sind und ihre Höhe steht, höchstens 200 ms */
+    async _bereit() {
+      const g = this._flaeche.shadowRoot.querySelector(".bubble-cards-container"), ende = performance.now() + 200;
+      const lage = () => [...g.children].map((k) => Math.round(k.offsetTop)).join();
+      await gezeichnet();
+      let vor = "";
+      while (this._flaeche && performance.now() < ende) {
+        const jetzt = lage();
+        if (jetzt === vor) return;
+        vor = jetzt;
+        await new Promise((f) => { requestAnimationFrame(f); setTimeout(f, 60); });
+      }
     }
 
     async _schliessen(sofort) {
@@ -1376,14 +1385,14 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       const fertig = () => {
         this._laeufe?.forEach((l) => l.cancel());
         this._laeufe = [];
-        if (this._rolle) this._rolle.style.opacity = "";
+        if (this._blatt) this._blatt.style.opacity = "";
         if (stapel[stapel.length - 1] !== this) this._weg();
       };
       if (sofort || art === "none" || !this.animate) { fertig(); return; }
       this._laeufe = this._laeufe || [];
-      const weg = !ruhig.matches && art === "page" ? "translateX(56px)" : "translate(0)";
-      if (innerWidth >= 768) this._lauf(this._flaeche.shadowRoot.querySelector(".hinten"), [{ opacity: 1 }, { opacity: 0 }], 220, "ease-in-out");
-      await this._lauf(this._blatt, [{ opacity: 1, transform: "translate(0)" }, { opacity: 0, transform: weg }], 220, "ease-in-out");
+      const weg = art === "page" && !ruhig.matches ? "translateX(56px)" : null;
+      if (innerWidth >= 768) this._lauf(this._flaeche.shadowRoot.querySelector(".hinten"), [{ opacity: 1 }, { opacity: 0 }], 260, "cubic-bezier(.4,0,.2,1)");
+      await this._lauf(this._blatt, weg ? [{ opacity: 1, transform: "translate(0)" }, { opacity: 0, transform: weg }] : [{ opacity: 1 }, { opacity: 0 }], 260, "cubic-bezier(.4,0,.2,1)");
       if (nr === this._nr) fertig();
     }
 
