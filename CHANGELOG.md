@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.24.0
+
+- Kopfleiste: Titel wieder in Bold, auf den Seiten und in den Pop-ups. Im Theme einstellbar mit `myhs-header-font-weight` (500 = dünner)
+
 ## 1.23.0
 
 - Kopfleiste: Titel wie in der Loxone-App in Semibold statt Bold, in Pop-ups 24 statt 23 groß. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett

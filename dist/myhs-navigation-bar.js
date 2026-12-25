@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.23.0";
+  const NAME = "kachel-navbar", VERSION = "1.24.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.23.0";
+  const NAME = "kachel-topbar", VERSION = "1.24.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -681,7 +681,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
 .wert[hidden] { display: none; }
 .titel {
-  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(26 * var(--kt-e)); font-weight: var(--myhs-font-weight-strong, 500); line-height: 1.3; letter-spacing: -.3px;
+  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(26 * var(--kt-e)); font-weight: var(--myhs-header-font-weight, 700); line-height: 1.3; letter-spacing: -.3px;
   text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
