@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.25.0
+
+- Pop-ups: farbiger Schein oben, der nach unten ausläuft, passend zur Kategorie (Licht gelb, Heizung orange, Klima blau …). Die Farbe wird am Titel erkannt, mit `tint: purple` fest wählbar, mit `tint: none` aus
+- Stärke im Theme einstellbar: `myhs-tint` (1 = vorgegeben, 0 = aus, 1.5 = kräftiger)
+
 ## 1.24.0
 
 - Kopfleiste: Titel wieder in Bold, auf den Seiten und in den Pop-ups. Im Theme einstellbar mit `myhs-header-font-weight` (500 = dünner)

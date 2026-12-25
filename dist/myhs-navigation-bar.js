@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.24.0";
+  const NAME = "kachel-navbar", VERSION = "1.25.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.24.0";
+  const NAME = "kachel-topbar", VERSION = "1.25.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -651,6 +651,8 @@ var MyhsSeitengrund = class {
   background: var(--bubble-pop-up-main-background-color, var(--bubble-pop-up-background-color, var(--background-color, var(--primary-background-color))));
 }
 .popup .grund { display: none; }
+.ton { display: none; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.popup .ton { display: block; }
 .popup .titel { font-size: calc(24 * var(--kt-e)); }
 .titel.tippbar { cursor: pointer; }
 .leiste.fest { position: relative; padding: 8px; border-radius: 12px; background: var(--background-color, var(--primary-background-color, #fff)); }
@@ -717,6 +719,24 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
+  /* Farbschein oben im Pop-up, je nach Kategorie. Erkannt am Titel, mit „tint“ fest wählbar */
+  const TOENE = {
+    yellow: "255,227,66", amber: "255,160,0", orange: "255,112,32", red: "244,67,54", pink: "233,30,99", purple: "146,107,199",
+    blue: "33,150,243", cyan: "0,188,212", green: "76,175,80", light_green: "139,195,74",
+  };
+  const KATEGORIEN = [
+    [/licht|weihnachtsbaum/i, "yellow"], [/heizung|warmwasser|intelligente regelung|temperatur/i, "orange"], [/^klima/i, "blue"],
+    [/audio|sonos|klang|musik|heimkino|durchsagen/i, "cyan"], [/fernseh|senderliste|media|receiver|bundesliga/i, "blue"],
+    [/rollladen|^zip|beschattung|sonnenautomatik|sturmschutz|jalousie|markise/i, "purple"], [/präsenz|anwesenheit|fahrzeuge/i, "pink"],
+    [/lüftung|luftqualität/i, "light_green"], [/steckdose|energie|solar|strom|türschloss|zutritt/i, "green"], [/wecker/i, "amber"],
+  ];
+  const tonVon = (c) => (c.tint ? (TOENE[c.tint] ? c.tint : null) : KATEGORIEN.find(([m]) => m.test(c.title || ""))?.[1]);
+  /* Maße von oben in px: so liegt derselbe Verlauf deckungsgleich im Pop-up und in der festen Kopfleiste */
+  const verlauf = (ton) => {
+    const f = (a) => `rgba(var(--custom_rgb_${ton}, ${TOENE[ton]}), calc(${a} * var(--myhs-tint, 1)))`;
+    return `radial-gradient(ellipse 115% 150px at 0 0, ${f(.085)} 0%, ${f(.045)} 45%, ${f(.012)} 80%, ${f(0)} 100%), linear-gradient(180deg, ${f(.06)} 0px, ${f(.05)} 150px, ${f(.022)} 290px, ${f(.006)} 370px, ${f(0)} 430px)`;
+  };
+
   class KachelTopbar extends HTMLElement {
     setConfig(config) {
       if (config.items && !Array.isArray(config.items)) throw new Error("„items“ muss eine Liste sein.");
@@ -736,7 +756,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 
     _bauen() {
       const c = this._c, s = this.shadowRoot || this.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="links"></div><div class="titel"></div><div class="rechts"></div></div>`;
+      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="ton"></div><div class="links"></div><div class="titel"></div><div class="rechts"></div></div>`;
       const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), links = s.querySelector(".links"), rechts = s.querySelector(".rechts");
       l.classList.toggle("fest", !!this._preview);
       this._grund?.stopp();
@@ -857,6 +877,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       while (p && !p.classList?.contains("bubble-pop-up")) { if (p !== this && p.style) dazwischen.push(p); p = p.assignedSlot || p.parentNode || p.host; }
       const innen = !!p && !p.classList.contains("editor");
       l.classList.toggle("popup", innen);
+      this._toenen(innen ? p : null);
       if (!innen) { this.style.height = ""; return; }
       // Bubble kapselt Karten zum Teil ein, dann wäre „fest“ nicht mehr fest
       for (const e of dazwischen) {
@@ -871,6 +892,20 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this.style.height = `${Math.max(0, y + 48 * e + 12 - 8 - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
     }
 
+    _toenen(p) {
+      const ton = p && tonVon(this._c), grund = ton && p.querySelector(".bubble-pop-up-background");
+      const bild = ton ? verlauf(ton) : "", kopf = this.shadowRoot.querySelector(".ton");
+      if (kopf.style.background !== bild) kopf.style.background = bild;
+      if (!grund) { this._ton?.remove(); this._ton = null; return; }
+      if (!this._ton) {
+        this._ton = document.createElement("div");
+        this._ton.className = "myhs-ton";
+      }
+      this._ton.style.cssText = "position:absolute;inset:0;pointer-events:none;border-radius:inherit";
+      this._ton.style.background = bild;
+      if (this._ton.parentNode !== grund) { grund.querySelector(".myhs-ton")?.remove(); grund.append(this._ton); }
+    }
+
     /* Hintergrund der Seite hinter der Leiste */
     _hinter() {
       this._popup();
@@ -880,7 +915,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this._preview) this._grund?.stopp(); else this._grund?.start(n?.shadowRoot);
     }
 
-    disconnectedCallback() { this._grund?.stopp(); this._breite?.disconnect(); }
+    disconnectedCallback() { this._grund?.stopp(); this._breite?.disconnect(); this._ton?.remove(); this._ton = null; }
 
     // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
     connectedCallback() {
@@ -906,13 +941,14 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", title_action: "Aktion beim Tippen auf den Titel", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        title: "Titel", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Zeitung einfärben, wenn diese Entität an ist", events_color: "Farbe der Zeitung", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
           { name: "title_action", selector: { ui_action: { default_action: "none" } } },
+          { name: "tint", selector: { select: { mode: "dropdown", options: [["none", "Aus"], ["yellow", "Gelb"], ["amber", "Amber"], ["orange", "Orange"], ["red", "Rot"], ["pink", "Pink"], ["purple", "Lila"], ["blue", "Blau"], ["cyan", "Türkis"], ["green", "Grün"], ["light_green", "Hellgrün"]].map(([value, label]) => ({ value, label })) } } },
           { name: "button", selector: { select: { mode: "dropdown", options: [
             { value: "menu", label: "Menü" }, { value: "back", label: "Zurück" }, { value: "close", label: "Schließen (Pop-up)" }, { value: "action", label: "Eigene Aktion" }, { value: "none", label: "Keiner" }] } } },
           { name: "button_icon", selector: { icon: {} } },

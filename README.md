@@ -130,6 +130,7 @@ items:
 |---|---|---|
 | `title` | Titel | – |
 | `title_action` | Aktion beim Tippen auf den Titel | – |
+| `tint` | Farbschein oben im Pop-up: `yellow`, `amber`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`, `green`, `light_green` oder `none` | am Titel erkannt |
 | `title_align` | Titel `left` oder `center` | `center` |
 | `button` | `menu`, `back`, `close` (Pop-up), `action` (eigene Aktion) oder `none` | `menu` |
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
