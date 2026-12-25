@@ -16,16 +16,16 @@ Schwebende Navigationsleiste für Home Assistant, zum Tippen und Ziehen.
 
 Im Editor heißen die Karten **MYHS Navigation** und **MYHS Kopfleiste**.
 
-## Neu in 1.6.0
+## Neu in 1.6.1
 
-- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-navigation-card`. Die bisherigen (`custom:kachel-navbar`) funktionieren weiter
+- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-navigation-bar`. Die bisherigen (`custom:kachel-navbar`) funktionieren weiter
 
 ## Verwendung
 
 Die Karte in jede Ansicht einfügen, in der die Leiste erscheinen soll:
 
 ```yaml
-type: custom:myhs-navigation-card
+type: custom:myhs-navigation-bar
 routes:
   - icon: local:star
     url: /dashboard-mobil/favoriten
@@ -50,7 +50,7 @@ routes:
 ### Aktion beim Gedrückthalten
 
 ```yaml
-type: custom:myhs-navigation-card
+type: custom:myhs-navigation-bar
 routes:
   - icon: local:house-add
     url: /dashboard-mobil/zentral

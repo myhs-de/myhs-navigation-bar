@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.6.0";
+  const NAME = "kachel-navbar", VERSION = "1.6.1";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -511,9 +511,10 @@
   }
 
   customElements.define(NAME, KachelNavbar);
-  if (!customElements.get("myhs-navigation-card")) customElements.define("myhs-navigation-card", class extends KachelNavbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
+  if (!customElements.get("myhs-navigation-bar")) customElements.define("myhs-navigation-bar", class extends KachelNavbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
+  if (!customElements.get("myhs-navigation-card")) customElements.define("myhs-navigation-card", class extends KachelNavbar {});   // Bezeichnung aus Version 1.6.0
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "myhs-navigation-card", name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: true });
+  window.customCards.push({ type: "myhs-navigation-bar", name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: true });
   console.info(`%c MYHS Navigation Bar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 
@@ -521,7 +522,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.6.0";
+  const NAME = "kachel-topbar", VERSION = "1.6.1";
   if (customElements.get(NAME)) return;
 
   const STIL = `
