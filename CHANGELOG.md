@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.23.0
+
+- Kopfleiste: Titel wie in der Loxone-App in Semibold statt Bold, in Pop-ups 24 statt 23 groß. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
+
 ## 1.22.0
 
 - Kopfleiste auch für Bubble-Pop-ups: mit `button: close` runder Schließen-Button links, Name in der Mitte, rechts z. B. `icon: more` (drei Punkte). Sitzt auf derselben Höhe wie die Kopfleiste der Seite und hält den Platz darunter selbst frei
