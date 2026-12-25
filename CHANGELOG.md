@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.6.3
+
+- Kopfleiste: gleicher Hintergrund wie die Seite (auch bei Farbverläufen im Theme), mit weichem Übergang nach unten
+- Navigationsleiste: der Auslauf am unteren Rand nutzt ebenfalls den Hintergrund der Seite
+
 ## 1.6.2
 
 - Neue Beschreibung mit Bildern, Logo und Symbol

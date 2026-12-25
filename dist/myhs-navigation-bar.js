@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.6.2";
+  const NAME = "kachel-navbar", VERSION = "1.6.3";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -48,11 +48,13 @@
 .auslauf {
   position: absolute; z-index: -1; left: calc(var(--kn-rand) * -1); right: calc(var(--kn-rand) * -1);
   bottom: calc(var(--kn-unten) * -1); height: 110px; pointer-events: none;
-  --s: var(--primary-background-color, #0f0f0f);
-  background: linear-gradient(to top,
-    color-mix(in srgb, var(--s) 60%, transparent) 0%,
-    color-mix(in srgb, var(--s) 35%, transparent) 40%,
-    color-mix(in srgb, var(--s) 10%, transparent) 75%, transparent 100%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,.1) 75%, transparent 100%);
+  mask-image: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,.1) 75%, transparent 100%);
+}
+.auslauf::before {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 100vh;
+  background: var(--lovelace-background, var(--primary-background-color, #0f0f0f)); background-attachment: scroll;
 }
 .leiste {
   position: relative; box-sizing: border-box; max-width: 388px; height: 58px; margin: 0 auto; padding: 5px 10px;
@@ -522,7 +524,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.6.2";
+  const NAME = "kachel-topbar", VERSION = "1.6.3";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -530,12 +532,25 @@
 .leiste {
   position: fixed; z-index: 1; top: 0; left: 0; width: 100%; box-sizing: border-box;
   display: flex; align-items: center; padding: var(--kt-oben, 56px) var(--kt-rand, 17px) 8px;
-  background: var(--background-color, var(--primary-background-color, #fff)); color: var(--primary-text-color);
+  color: var(--primary-text-color);
   font-family: inherit; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0);
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-.leiste.fest { position: relative; padding: 8px; border-radius: 12px; }
-@media (min-width: 1000px) { .leiste:not(.fest) { width: calc(60% - 16px); left: calc(20% + 8px); } }
+/* Grund: derselbe Hintergrund wie die Seite, deckungsgleich in Bildschirmgröße gezeichnet; läuft unten weich aus */
+.grund {
+  position: absolute; z-index: -1; inset: 0 0 -14px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16px); mask-image: linear-gradient(to top, transparent 0, #000 16px);
+}
+.grund::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+  background: var(--lovelace-background, var(--background-color, var(--primary-background-color, #fff))); background-attachment: scroll;
+}
+.leiste.fest { position: relative; padding: 8px; border-radius: 12px; background: var(--background-color, var(--primary-background-color, #fff)); }
+.leiste.fest .grund { display: none; }
+@media (min-width: 1000px) {
+  .leiste:not(.fest) { width: calc(60% - 16px); left: calc(20% + 8px); }
+  .grund::before { left: calc(-20vw - 8px); }
+}
 .glas {
   box-sizing: border-box; flex: none; height: 38px; border-radius: 19px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 7%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 9%, transparent) 100%);
@@ -591,7 +606,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 
     _bauen() {
       const c = this._c, s = this.shadowRoot || this.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="titel"></div><div class="pille glas"></div></div>`;
+      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="titel"></div><div class="pille glas"></div></div>`;
       const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), pille = s.querySelector(".pille");
       l.classList.toggle("fest", !!this._preview);
       if (c.top != null) l.style.setProperty("--kt-oben", `${c.top}px`);
