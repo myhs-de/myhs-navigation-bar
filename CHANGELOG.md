@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.15.1
+
+- Kopfleiste: Buttons sitzen etwas höher, Titel etwas größer
+
 ## 1.15.0
 
 - Kopfleiste neu aufgebaut: links runder Menü-Button und Temperatur, Titel immer in der Mitte, rechts Ereignisse (grün) und Suche als einzelne runde Buttons. Größen passen sich dem Seitenzoom an
