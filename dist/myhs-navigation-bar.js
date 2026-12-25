@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.41.0";
+  const NAME = "kachel-navbar", VERSION = "1.42.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.41.0";
+  const NAME = "kachel-topbar", VERSION = "1.42.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -785,7 +785,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       titel.classList.toggle("tippbar", !!gueltig(c.title_action));
       if (gueltig(c.title_action)) this._druecken(titel, null, { tap_action: c.title_action });
       this._breite?.disconnect();
-      this._breite = new ResizeObserver(() => { this._popup(); this._passt(); });
+      this._breite = new ResizeObserver(() => { this._popup(); this._passt(); this._platz(); });
       if (this.isConnected) this._breite.observe(l);
       l.classList.toggle("linksbuendig", c.title_align === "left");
       this._teile = (c.items || []).map((i) => {
@@ -921,6 +921,29 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this._ton.parentNode !== grund) { grund.querySelector(".myhs-ton")?.remove(); grund.append(this._ton); }
     }
 
+    /* Seite: die Kacheln beginnen immer erst unter der Leiste. Wie viel Platz oben frei ist, hängt vom iPhone und vom Seitenzoom ab,
+       deshalb wird nachgemessen und die Ansicht nur dann nach unten gerückt, wenn es nicht reicht */
+    _platz() {
+      const l = this._leiste;
+      if (!l || !this.isConnected || this._preview || l.classList.contains("popup")) return;
+      let v = this;
+      while (v && !/^hui-(sections|masonry|panel|sidebar)-view$/.test(v.localName || "")) v = v.assignedSlot || v.parentNode || v.host;
+      if (!v || !l.offsetHeight) return;
+      const teile = [...(v.shadowRoot?.querySelectorAll(".section") || [])].map((x) => x.getBoundingClientRect()).filter((x) => x.height > 0);
+      const jetzt = parseFloat(v.style.marginTop) || 0;
+      const start = (teile.length ? Math.min(...teile.map((x) => x.top)) : v.getBoundingClientRect().top) + (window.scrollY || 0) - jetzt;
+      const luft = parseFloat(getComputedStyle(l).getPropertyValue("--myhs-header-space"));
+      // Oben in der Ansicht liegen 20 px Leerraum (leere Zeile und Kartenabstand), die unter der Leiste verschwinden dürfen
+      const fehlt = Math.max(0, Math.ceil(l.offsetHeight + (Number.isFinite(luft) ? luft : 8) - 20 - start));
+      if (Math.abs(fehlt - jetzt) >= 1) v.style.marginTop = fehlt ? `${fehlt}px` : "";
+    }
+
+    /* Beim Laden ändert sich der Platz oben noch (Kopfzeile wird ausgeblendet), daher ein paar Mal nachmessen */
+    _platzBald() {
+      this._uhren?.forEach(clearTimeout);
+      this._uhren = [0, 250, 1000, 2500].map((t) => setTimeout(() => this._platz(), t));
+    }
+
     /* Hintergrund der Seite hinter der Leiste */
     _hinter() {
       this._popup();
@@ -930,11 +953,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this._preview) this._grund?.stopp(); else this._grund?.start(n?.shadowRoot);
     }
 
-    disconnectedCallback() { this._grund?.stopp(); this._breite?.disconnect(); this._ton?.remove(); this._ton = null; }
+    disconnectedCallback() { this._uhren?.forEach(clearTimeout); this._grund?.stopp(); this._breite?.disconnect(); this._ton?.remove(); this._ton = null; }
 
     // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
     connectedCallback() {
       this._hinter();
+      this._platzBald();
       if (this._leiste) this._breite?.observe(this._leiste);
       let host = this.getRootNode()?.host;
       for (let n = 0; host && n < 4 && host.localName !== "hui-card-picker"; n++) host = host.getRootNode()?.host;
