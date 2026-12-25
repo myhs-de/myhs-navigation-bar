@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.20.0";
+  const NAME = "kachel-navbar", VERSION = "1.21.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.20.0";
+  const NAME = "kachel-topbar", VERSION = "1.21.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -665,7 +665,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   width: calc(48 * var(--kt-e)); height: calc(48 * var(--kt-e)); border-radius: 50%; --mdc-icon-size: calc(22 * var(--kt-e));
   background: var(--myhs-header-button, color-mix(in srgb, var(--primary-text-color) 2.2%, transparent));
 }
-.rund.gruen { background: var(--myhs-header-highlight, #69c350); color: #fff; }
+.rund { transition: background-color .25s ease, color .25s ease; }
+.rund.voll { background: var(--voll); color: #fff; }
+.rund.voll.dunkel { color: #1c1c1c; }   /* helle Farben: Symbol dunkel, sonst nicht zu erkennen */
 .rund svg { display: block; width: 100%; height: 100%; }
 .wert { height: calc(48 * var(--kt-e)); padding: 0 calc(8 * var(--kt-e)) 0 calc(13 * var(--kt-e)); }
 .wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
@@ -695,11 +697,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
   const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "news", "local:search": "search" };
-  const TEMPERATUR = "sensor.aussentemperatur_zentral";
+  const TEMPERATUR = "sensor.aussentemperatur_zentral", EREIGNISSE = "binary_sensor.fenster_zentral";
+  const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, #69c350)" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);
+  const istAn = (st) => !!st && (["on", "open", "opening", "unlocked", "home", "playing", "triggered", "active"].includes(st.state) || Number(st.state) > 0);
   // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (grün) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "news", name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "news", entity: c.events_entity || EREIGNISSE, color: c.events_color, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -744,7 +748,6 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
-        b.classList.toggle("gruen", i.highlight ?? ["news", "bell"].includes(GLEICH[i.icon] || i.icon));   // Ereignisse sind von sich aus grün
         this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
         (i.icon ? rechts : links).append(b);   // Werte stehen links neben dem Button, Icons rechts
         return b;
@@ -794,8 +797,24 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (!h || !this._teile) return;
       this._teile.forEach((b, n) => {
         const i = this._c.items[n], st = i.entity ? h.states[i.entity] : undefined;
+        const ereignis = ["news", "bell"].includes(GLEICH[i.icon] || i.icon);
+        if (i.icon) {
+          // Ereignisse: gefüllt, solange die Entität an ist. highlight: true = immer, false = nie
+          const voll = i.highlight === true || (i.highlight !== false && (ereignis || !!i.color) && istAn(st));
+          b.style.setProperty("--voll", farbe(i.color || (ereignis ? i.active_color || this._c.events_color : "")));
+          b.classList.toggle("voll", voll);
+          b.style.color = !voll && !ereignis && i.active_color && istAn(st) ? i.active_color : "";
+          if (voll) requestAnimationFrame(() => {
+            const p = document.createElement("i");   // Zielfarbe messen, unabhängig vom Überblenden
+            p.style.cssText = "display:none;background:var(--voll)";
+            b.append(p);
+            const m = getComputedStyle(p).backgroundColor.match(/[\d.]+/g);
+            p.remove();
+            b.classList.toggle("dunkel", !!m && m[0] * .299 + m[1] * .587 + m[2] * .114 > 175);
+          });
+          return;
+        }
         b.style.color = i.active_color && st?.state === "on" ? i.active_color : "";
-        if (i.icon) return;
         if (i.fest) b.hidden = !st;   // vorgegebene Temperatur: ohne passende Entität ausblenden
         const grad = /^°/.test(st?.attributes.unit_of_measurement || "");
         const zahl = st && st.state !== "" ? Number(st.state) : NaN;
@@ -822,7 +841,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "news" }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "news", highlight: true }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }
@@ -838,7 +857,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
         title: "Titel", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
-        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Zeitung einfärben, wenn diese Entität an ist", events_color: "Farbe der Zeitung", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
@@ -849,12 +868,15 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "button_action", selector: { ui_action: { default_action: "none" } } },
           { name: "button_hold_action", selector: { ui_action: { default_action: "none" } } },
           { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+          { name: "events_entity", selector: { entity: {} } },
+          { name: "events_color", selector: { ui_color: {} } },
           { name: "items", selector: { object: { multiple: true, label_field: "entity", description_field: "icon", fields: {
             entity: { label: "Entität", selector: { entity: {} } },
             icon: { label: "Icon (leer = Wert anzeigen)", selector: { icon: {} } },
             tap_action: { label: "Aktion beim Tippen", selector: { ui_action: { default_action: "more-info" } } },
             hold_action: { label: "Aktion beim Gedrückthalten", selector: { ui_action: { default_action: "none" } } },
-            highlight: { label: "Grün gefüllt", selector: { boolean: {} } },
+            color: { label: "Füllfarbe, wenn die Entität an ist", selector: { ui_color: {} } },
+            highlight: { label: "Immer gefüllt", selector: { boolean: {} } },
             active_color: { label: "Farbe, wenn die Entität an ist", selector: { text: {} } },
             decimals: { label: "Nachkommastellen", selector: { number: { min: 0, max: 2, mode: "box" } } },
             name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },

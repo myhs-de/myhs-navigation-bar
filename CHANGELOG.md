@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.21.0
+
+- Kopfleiste: Die Zeitung ist nur noch gefüllt, solange ihre Entität an ist (`events_entity`, vorgegeben `binary_sensor.fenster_zentral`), sonst grau wie die Suche
+- Kopfleiste: Farbe der Zeitung wählbar (`events_color`), bei eigenen `items` mit `color`
+
 ## 1.20.0
 
 - Kopfleiste: Zeitung für Ereignisse, auch wenn unter `items` noch `local:bell` eingetragen ist. Die Glocke gibt es mit `icon: bell`
