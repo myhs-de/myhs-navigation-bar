@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.2.1";
+  const NAME = "kachel-navbar", VERSION = "1.3.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -503,7 +503,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.2.1";
+  const NAME = "kachel-topbar", VERSION = "1.3.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -543,6 +543,11 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 .pille button { height: 37px; --mdc-icon-size: 20px; }
 .pille button::before { content: ""; position: absolute; inset: 0 -6px; }
 .pille .wert span { font-size: 19px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1px; margin: 0 -1px; }
+/* Temperatur wie auf den Heizungskacheln: große Zahl, ° oben, Nachkommastelle unten und blasser */
+.pille .wert span.temp { display: flex; align-items: stretch; top: 0; font-size: 23px; line-height: .78; letter-spacing: -.033em; }
+.temp .f { display: flex; flex-direction: column; justify-content: space-between; margin-left: .033em; font-size: .5em; letter-spacing: 0; }
+.temp .f b { font-weight: 400; font-size: 1.35em; line-height: .6; }
+.temp .f small { font-size: 1em; line-height: .78; opacity: .6; position: relative; top: -.14em; }
 .pille ha-icon { position: relative; top: -1px; }
 `;
 
@@ -551,6 +556,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
     e.detail = detail;
     el.dispatchEvent(e);
   };
+  const grenze = (n) => Math.min(2, Math.max(0, Number(n) || 0));
   const gueltig = (a) => (a && a.action && a.action !== "none" ? a : null);
   const LINKS = { menu: ["local:navigation-drawer", "Menü"], back: ["mdi:chevron-left", "Zurück"], action: ["mdi:magnify", "Aktion"] };
 
@@ -636,11 +642,20 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
         const i = this._c.items[n], st = i.entity ? h.states[i.entity] : undefined;
         b.style.color = i.active_color && st?.state === "on" ? i.active_color : "";
         if (i.icon) return;
-        const grad = /^°/.test(st?.attributes.unit_of_measurement || "");
+        const grad = /^°/.test(st?.attributes.unit_of_measurement || ""), el = b.firstChild;
         const zahl = st && st.state !== "" ? Number(st.state) : NaN;
-        b.firstChild.textContent = Number.isFinite(zahl) && grad
-          ? `${zahl.toLocaleString(h.locale?.language || "de", { minimumFractionDigits: i.decimals || 0, maximumFractionDigits: i.decimals || 0 }).replace(/^-0$/, "0")}°`
-          : grad || !st || ["unknown", "unavailable"].includes(st.state) ? "–" : h.formatEntityState ? h.formatEntityState(st) : st.state;
+        el.className = grad && Number.isFinite(zahl) ? "temp" : "";
+        if (!el.className) {
+          el.textContent = grad || !st || ["unknown", "unavailable"].includes(st.state) ? "–" : h.formatEntityState ? h.formatEntityState(st) : st.state;
+          return;
+        }
+        const [ganz, rest] = zahl.toFixed(grenze(i.decimals ?? 1)).replace(/^-(?=[0.]+$)/, "").split(".");
+        const f = document.createElement("i"), oben = document.createElement("b"), unten = document.createElement("small");
+        f.className = "f"; f.style.fontStyle = "normal";
+        oben.textContent = "°";
+        unten.textContent = Number(rest) ? `.${rest}` : "";     // glatte Werte ohne „.0“, wie auf den Kacheln
+        f.append(oben, unten);
+        el.replaceChildren(ganz, f);
       });
     }
 
