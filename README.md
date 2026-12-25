@@ -92,7 +92,7 @@ items:
 | `items` | Inhalte der Pille, ohne `icon` wird der Wert angezeigt | – |
 | `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
-| `items[].decimals` | Nachkommastellen bei Temperaturen (klein unten, bei glatten Werten ausgeblendet) | `1` |
+| `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
 | `top` | Abstand der Buttons oben in px | `56` |
 | `margin` | Abstand links und rechts in px | `17` |
 | `haptic` | Vibration in der App | `true` |
