@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.3.1";
+  const NAME = "kachel-navbar", VERSION = "1.3.2";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -503,7 +503,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.3.1";
+  const NAME = "kachel-topbar", VERSION = "1.3.2";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -542,7 +542,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 .pille:empty { display: none; }
 .pille button { height: 37px; --mdc-icon-size: 20px; }
 .pille button::before { content: ""; position: absolute; inset: 0 -6px; }
-.pille .wert span { font-size: 19px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1px; margin: 0 -1px; }
+.pille .wert span { font-size: 23px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1.2px; margin: 0 -1px; }
 .pille ha-icon { position: relative; top: -1px; }
 `;
 
