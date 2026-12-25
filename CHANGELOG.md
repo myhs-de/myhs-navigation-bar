@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.27.0
+
+- MYHS Pop-up: Einblenden ist jetzt der Standard-Effekt. Der Navigationseffekt geht weiter mit `effect: page`
+
 ## 1.26.0
 
 - Neue Karte MYHS Pop-up (`custom:myhs-popup-card`): eigenes Pop-up ohne Bubble Card. Öffnet sich über `#name` wie eine Unterseite, wird erst beim Öffnen aufgebaut und versteht vorhandene Bubble-Pop-ups (nur `type` ändern)

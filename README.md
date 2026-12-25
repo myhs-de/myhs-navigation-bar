@@ -174,7 +174,7 @@ cards:
 |---|---|---|
 | `hash` | Adresse des Pop-ups | nötig |
 | `cards` | Karten im Pop-up, Breite über `grid_options` | – |
-| `effect` | `page` = wie eine Unterseite, `fade` = einblenden, `none` = ohne | `page` |
+| `effect` | `fade` = einblenden, `page` = wie eine Unterseite, `none` = ohne | `fade` |
 | `styles` | eigenes CSS, z. B. aus einem Bubble-Pop-up (ohne `${…}`-Vorlagen) | – |
 
 Vorhandene Bubble-Pop-ups: nur `type: custom:bubble-card` in `type: custom:myhs-popup-card` ändern, übrige Bubble-Optionen werden ignoriert.

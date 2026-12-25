@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.26.0";
+  const NAME = "kachel-navbar", VERSION = "1.27.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.26.0";
+  const NAME = "kachel-topbar", VERSION = "1.27.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1217,11 +1217,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 
     _bewegen(hinein, danach) {
       this._lauf?.cancel();
-      const art = this._c.effect || "page";
+      const art = this._c.effect || "fade";
       if (art === "none" || ruhig.matches || !this._blatt.animate) { danach(); return; }
       const breit = innerWidth >= 768, weg = art === "fade" ? "none" : breit ? "translateY(16px)" : "translateX(56px)", da = art === "fade" ? "none" : "translate(0)";
       const bilder = [{ opacity: 0, transform: weg }, { opacity: 1, transform: da }];
-      const l = this._lauf = this._blatt.animate(hinein ? bilder : bilder.reverse(), { duration: hinein ? 240 : 180, easing: hinein ? "cubic-bezier(.2,.8,.2,1)" : "cubic-bezier(.4,0,1,1)", fill: hinein ? "none" : "forwards" });
+      const l = this._lauf = this._blatt.animate(hinein ? bilder : bilder.reverse(), { duration: art === "fade" ? (hinein ? 200 : 160) : hinein ? 240 : 180, easing: art === "fade" ? "ease-out" : hinein ? "cubic-bezier(.2,.8,.2,1)" : "cubic-bezier(.4,0,1,1)", fill: hinein ? "none" : "forwards" });
       l.onfinish = () => { danach(); l.cancel(); };
     }
 
@@ -1258,8 +1258,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         this._form = document.createElement("ha-form");
         this._form.computeLabel = (s) => ({ hash: "Adresse, z. B. #licht", effect: "Effekt beim Öffnen" })[s.name] || s.name;
         this._form.schema = [{ name: "hash", required: true, selector: { text: {} } },
-          { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "page", label: "Wie eine Unterseite" }, { value: "fade", label: "Einblenden" }, { value: "none", label: "Ohne" }] } } }];
-        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const v = { ...this._c, ...e.detail.value }; if (v.effect === "page") delete v.effect; this._melden(v); });
+          { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "fade", label: "Einblenden" }, { value: "page", label: "Wie eine Unterseite" }, { value: "none", label: "Ohne" }] } } }];
+        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const v = { ...this._c, ...e.detail.value }; if (v.effect === "fade") delete v.effect; this._melden(v); });
         this.append(this._form);
         try {
           const karte = await (await window.loadCardHelpers()).createCardElement({ type: "vertical-stack", cards: [] });
@@ -1271,7 +1271,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         } catch (e) { console.warn("MYHS Pop-up: Karten-Editor nicht verfügbar, bitte den Code-Editor nutzen", e); }
       }
       this._form.hass = this._hass;
-      this._form.data = { hash: this._c.hash, effect: this._c.effect || "page" };
+      this._form.data = { hash: this._c.hash, effect: this._c.effect || "fade" };
       if (this._stack) {
         this._stack.hass = this._hass;
         this._stack.lovelace = this._ll;
