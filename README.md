@@ -1,4 +1,4 @@
-# Kachel-Navbar
+# MYHS Navigation Bar
 
 Schwebende Navigationsleiste für Home Assistant, zum Tippen und Ziehen.
 
@@ -12,7 +12,9 @@ Schwebende Navigationsleiste für Home Assistant, zum Tippen und Ziehen.
 
 1. HACS öffnen, oben rechts ⋮ → **Benutzerdefinierte Repositories**.
 2. Adresse dieses Repositorys eintragen, Typ **Dashboard**, hinzufügen.
-3. **Kachel-Navbar** suchen und herunterladen, danach die Seite neu laden.
+3. **MYHS Navigation Bar** suchen und herunterladen, danach die Seite neu laden.
+
+Im Editor heißen die Karten **Navigationsleiste** und **Kopfleiste**.
 
 ## Verwendung
 
@@ -64,7 +66,7 @@ Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `m
 
 `star`, `house-add`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
 
-# Kachel-Topbar
+# Kopfleiste
 
 Feste Kopfleiste, in derselben Datei enthalten: runder Button links, Titel, Pille rechts.
 
