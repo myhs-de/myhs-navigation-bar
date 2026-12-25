@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.31.0";
+  const NAME = "kachel-navbar", VERSION = "1.32.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.31.0";
+  const NAME = "kachel-topbar", VERSION = "1.32.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1105,9 +1105,21 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     stapel.push(ziel);
     ziel._oeffnen(sofort, oben);
   };
-  // Zurückwischen am iPhone: iOS hat den Übergang dann schon selbst gezeigt, ein zweiter würde aufblitzen
-  window.addEventListener("popstate", (e) => abgleich(e.hasUAVisualTransition === true));
-  for (const t of ["location-changed", "hashchange"]) window.addEventListener(t, () => abgleich());
+  // Zurückwischen am iPhone: iOS hat den Übergang dann schon selbst gezeigt, ein zweiter würde aufblitzen.
+  // Nicht jede iOS-Version meldet das. Dort gilt: Was keine Schaltfläche ausgelöst hat, war die Geste.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent + navigator.platform) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  let getippt = -1e9, gewischt = -1e9;
+  for (const n of ["back", "forward", "go"]) {
+    const echt = history[n];
+    history[n] = function (...a) { getippt = performance.now(); return echt.apply(history, a); };
+  }
+  const wischen = () => performance.now() - gewischt < 400;
+  // Zuerst merken (capture), damit auch die Meldungen von Home Assistant direkt danach Bescheid wissen
+  window.addEventListener("popstate", (e) => {
+    if (e.hasUAVisualTransition === true || (IOS && e.isTrusted && performance.now() - getippt > 1000)) gewischt = performance.now();
+    getippt = -1e9;
+  }, true);
+  for (const t of ["popstate", "location-changed", "hashchange"]) window.addEventListener(t, () => abgleich(wischen()));
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && stapel.length && !e.defaultPrevented && !e.composedPath().some((n) => /dialog/.test(n.localName || ""))) history.back();
   });

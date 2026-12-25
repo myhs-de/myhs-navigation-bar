@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.32.0
+
+- MYHS Pop-up: Beim Zurückwischen vom Bildschirmrand schließt das Pop-up jetzt auch dann ohne zweites Ausblenden, wenn iOS die Geste nicht meldet oder Home Assistant schneller reagiert. Über × und die Zurück-Schaltfläche wird weiter weich überblendet
+
 ## 1.31.0
 
 - MYHS Pop-up: kein Aufblitzen mehr beim Zurückgehen. Beim Wischen vom Rand übernimmt iOS den Übergang allein
