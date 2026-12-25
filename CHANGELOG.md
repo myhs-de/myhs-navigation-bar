@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.36.0
+
+- Kopfleiste: Titel der Hauptansichten wieder in der Schrift des Themes (Averta), in Großbuchstaben und mit deutlich mehr Buchstabenabstand. Die zusätzliche Schrift ist entfernt, `myhs-header-font-family` entfällt
+
 ## 1.35.0
 
 - Kopfleiste: In den Hauptansichten (mit Menü-Button) steht der Titel jetzt als Schriftzug in Großbuchstaben, in einer schmalen, technischen Schrift. Die Schrift (Rajdhani, SIL Open Font License) ist in der Karte enthalten. Unterseiten und Pop-ups bleiben wie bisher
