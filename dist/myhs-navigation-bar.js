@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.4.2";
+  const NAME = "kachel-navbar", VERSION = "1.5.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -420,6 +420,11 @@
   };
 
   /* ---------- Karte im Dashboard ---------- */
+  // In „Karte hinzufügen“: kleines Bild der Leiste statt der echten, schwebenden Leiste
+  const inAuswahl = (el) => {
+    for (let host = el.getRootNode()?.host, n = 0; host && n < 4; host = host.getRootNode()?.host, n++) if (host.localName === "hui-card-picker") return true;
+    return false;
+  };
   class KachelNavbar extends HTMLElement {
     setConfig(config) {
       if (!Array.isArray(config.routes) || !config.routes.length) throw new Error("Bitte mindestens einen Eintrag unter „routes“ anlegen.");
@@ -438,7 +443,18 @@
 
     get preview() { return this._preview; }
 
-    connectedCallback() { this._pruefen(); }
+    connectedCallback() {
+      if (inAuswahl(this)) { this._bild(); return; }
+      this._pruefen();
+    }
+
+    _bild() {
+      this._auswahl = true;
+      this.style.cssText = "display:block;width:100%;max-width:260px";
+      const s = this.shadowRoot || this.attachShadow({ mode: "open" });
+      s.innerHTML = `<style>${STIL}.leiste{height:50px;padding:5px 8px;--n:4;pointer-events:none}.kapsel{height:40px;width:calc((100% - 16px) / 4 + 6px);opacity:1}.tab{height:40px}</style>
+        <div class="leiste"><div class="kapsel"></div>${["star", "house-add", "door-open", "octagon"].map((x, i) => `<div class="tab"><div class="icon"><svg viewBox="0 0 24 24">${FORMEN[x]()[i ? 0 : 1]}</svg></div></div>`).join("")}</div>`;
+    }
 
     disconnectedCallback() { this._weg(); }
 
@@ -448,6 +464,7 @@
     }
 
     _pruefen() {
+      if (this._auswahl) return;
       this._platzhalter();
       const root = this.isConnected && this._config && !this._preview ? huiRoot(this) : null;
       if (!root) return this._weg();
@@ -495,7 +512,7 @@
 
   customElements.define(NAME, KachelNavbar);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: NAME, name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
+  window.customCards.push({ type: NAME, name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: true });
   console.info(`%c MYHS Navigation Bar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 
@@ -503,7 +520,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.4.2";
+  const NAME = "kachel-topbar", VERSION = "1.5.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -644,6 +661,18 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       });
     }
 
+    // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
+    connectedCallback() {
+      let host = this.getRootNode()?.host;
+      for (let n = 0; host && n < 4 && host.localName !== "hui-card-picker"; n++) host = host.getRootNode()?.host;
+      if (host?.localName !== "hui-card-picker" || this._bild) return;
+      this._bild = true;
+      this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
+      this._c = { button: "menu", button_icon: "mdi:menu", title: "Zuhause", items: [{ icon: "mdi:bell-outline" }] };
+      this._preview = true;
+      this._bauen();
+    }
+
     getCardSize() { return 1; }
     getGridOptions() { return { columns: 12, rows: "auto" }; }
 
@@ -683,6 +712,6 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 
   customElements.define(NAME, KachelTopbar);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: NAME, name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: false });
+  window.customCards.push({ type: NAME, name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: true });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
