@@ -1,5 +1,11 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.28.0
+
+- MYHS Pop-up im Bearbeiten-Modus: eine kompakte Zeile je Pop-up. Antippen klappt den Inhalt wie einen Abschnitt auf, mit Bearbeiten, Ziehen, Löschen und „Karte hinzufügen“. Es ist immer nur eines offen. Das Pop-up selbst bearbeitest du über ⋮
+- MYHS Pop-up: deutlich sichtbares, weiches Einblenden. Der Hintergrund erscheint sofort, der Inhalt gleitet hinein, sobald er fertig aufgebaut ist. Auch das Schließen blendet weich aus
+- Läuft auch, wenn am iPhone „Bewegung reduzieren“ an ist, dann ohne Verschieben
+
 ## 1.27.0
 
 - MYHS Pop-up: Einblenden ist jetzt der Standard-Effekt. Der Navigationseffekt geht weiter mit `effect: page`

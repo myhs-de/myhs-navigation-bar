@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.27.0";
+  const NAME = "kachel-navbar", VERSION = "1.28.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.27.0";
+  const NAME = "kachel-topbar", VERSION = "1.28.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1060,6 +1060,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 `;
   const KARTEN = new Set(), stapel = [];   // stapel: offene Pop-ups, das letzte ist zu sehen
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+  /* Beim Bearbeiten ist höchstens ein Pop-up aufgeklappt. Bleibt nach dem Speichern offen */
+  const MERKER = { offen: "", karte: null };
+  try { MERKER.offen = sessionStorage.getItem("myhs-popup-offen") || ""; } catch (e) { /* ohne Speicher */ }
   const hashVon = (h) => { let x = String(h || ""); try { x = decodeURIComponent(x); } catch (e) { /* so lassen */ } return x && x[0] !== "#" ? `#${x}` : x; };
   const huiRoot = (el) => { for (let n = el; n; n = n.assignedSlot || n.parentNode || n.host) if (n.localName === "hui-root") return n.shadowRoot; return null; };
 
@@ -1077,6 +1080,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       default: return true;
     }
   };
+
+  /* Zwei Bilder abwarten: dann ist gezeichnet, was bis hier gebaut wurde */
+  const gezeichnet = () => new Promise((fertig) => { requestAnimationFrame(() => requestAnimationFrame(fertig)); setTimeout(fertig, 250); });
 
   /* Adresse und sichtbares Pop-up abgleichen */
   const abgleich = (sofort) => {
@@ -1117,7 +1123,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const erstes = !this._hass;
       this._hass = h;
       if (erstes && this.isConnected) abgleich(true);
-      if (this._flaeche && !this._flaeche.hidden) this._teile.forEach((t) => { t.hass = h; });
+      if (this._sektion) { this._sektionAktuell(); this._sektion.hass = h; }
+      if (this._flaeche && !this._flaeche.hidden) this._teile?.forEach((t) => { t.hass = h; });
     }
     get hass() { return this._hass; }
     _sichtbar() { return (this._c.visibility || []).every((b) => erfuellt(b, this._hass)); }
@@ -1143,19 +1150,124 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       }, 50);
     }
 
-    /* Beim Bearbeiten: antippbarer Hinweis, sonst belegt die Karte keinen Platz */
+    /* Beim Bearbeiten: Inhalt wie ein Abschnitt, sonst belegt die Karte keinen Platz */
     _platzhalter() {
       const zeigen = !!this._preview, vorher = this.hidden;
       this.hidden = !zeigen;
       this.style.display = zeigen ? "block" : "none";
-      if (!zeigen) this.replaceChildren();
-      else if (this._c) {
-        const k = document.createElement("ha-card"), kopf = (this._c.cards || []).find((x) => /header-card|topbar/.test(x?.type || ""));
-        k.style.cssText = "padding:14px 16px;font-size:14px";
-        k.textContent = `Pop-up „${kopf?.title || this._c.name || this._hash}“ · ${this._hash} · ${(this._c.cards || []).length} Karten`;
-        this.replaceChildren(k);
-      }
+      if (!zeigen || !this._c) { this._abschnittWeg(); this.replaceChildren(); }
+      else if (this.isConnected) this._abschnitt();
       if (vorher !== this.hidden && this.isConnected) this.dispatchEvent(new Event("card-visibility-changed", { bubbles: true, cancelable: true }));
+    }
+
+    _rahmen() { for (let n = this.parentNode; n; n = n.assignedSlot || n.parentNode || n.host) { if (n.localName === "hui-card-edit-mode") return n; if (n.localName === "hui-view") return null; } return null; }
+
+    _abschnittWeg() {
+      this._sektion = this._rahmenEl = this._inhalt = null;
+      if (MERKER.karte === this) MERKER.karte = null;
+    }
+
+    _abschnitt() {
+      const c = this._c, karten = c.cards || [], kopf = karten.find((x) => /header-card|topbar/.test(x?.type || ""));
+      const q = this._rahmenEl = this._rahmen(), neu = (art, stil, text) => { const e = document.createElement(art); e.style.cssText = stil; if (text) e.textContent = text; return e; };
+      const box = neu("div", "border-radius:var(--ha-card-border-radius,16px);box-sizing:border-box;border:1px dashed var(--divider-color,#555);background:var(--bubble-pop-up-main-background-color,var(--primary-background-color));--ha-card-background:var(--myhs-menu-card,var(--card-background-color));color:var(--primary-text-color)");
+      const titel = neu("div", "display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 48px 0 14px;font-size:14px;cursor:pointer;user-select:none;-webkit-user-select:none");
+      this._pfeil = neu("span", "flex:none;width:7px;height:7px;margin:0 6px 0 2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;opacity:.7;transition:transform .2s ease");
+      titel.append(this._pfeil, neu("span", "font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", kopf?.title || c.name || this._hash),
+        neu("span", "opacity:.6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", `${this._hash} · ${karten.length} Karten`));
+      this._inhalt = neu("div", "display:none;padding:0 12px 12px;box-sizing:border-box");
+      box.append(titel, this._inhalt);
+      this._sektion = null;
+      this.replaceChildren(box);
+      this._drehen(false);
+      if (!q || !customElements.get("hui-section")) { this._pfeil.style.display = "none"; titel.style.cursor = "default"; return; }     // z. B. Vorschau im Karten-Dialog
+      this._freigeben(q);
+      titel.setAttribute("role", "button");
+      titel.tabIndex = 0;
+      const umschalten = () => {
+        const oben = this.getBoundingClientRect().top, auf = !this._sektion;
+        if (auf && MERKER.karte && MERKER.karte !== this) MERKER.karte._zuklappen();
+        auf ? this._aufklappen() : this._zuklappen();
+        try { sessionStorage.setItem("myhs-popup-offen", MERKER.offen); } catch (e) { /* egal */ }
+        window.scrollBy(0, this.getBoundingClientRect().top - oben);      // die angetippte Zeile bleibt unter dem Finger
+      };
+      titel.addEventListener("click", umschalten);
+      titel.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); umschalten(); } });
+      for (const t of ["pointerdown", "touchstart", "dragstart"]) this._inhalt.addEventListener(t, () => this._sektionAktuell(), { capture: true, passive: true });
+      if (MERKER.offen === this._hash && !(MERKER.karte?.isConnected && MERKER.karte !== this)) this._aufklappen();     // nach dem Speichern sofort, damit nichts springt
+    }
+
+    _drehen(auf) { this._pfeil.style.transform = auf ? "translateY(-2px) rotate(45deg)" : "rotate(-45deg)"; }
+
+    _aufklappen() {
+      const h = this._sektion = document.createElement("hui-section"), q = this._rahmenEl;
+      h.style.display = "block";
+      h.hass = this._hass;
+      h.preview = true;
+      this._sektionAktuell();
+      h.config = { type: "grid", cards: this._c.cards || [] };
+      this._inhalt.replaceChildren(h);
+      this._inhalt.style.display = "block";
+      this._drehen(true);
+      MERKER.karte = this;
+      MERKER.offen = this._hash;
+      if (!this._neuePfade(q)) this._nurHier(h);
+    }
+
+    _zuklappen() {
+      this._sektion = null;
+      this._inhalt?.replaceChildren();
+      if (this._inhalt) { this._inhalt.style.display = "none"; this._drehen(false); }
+      if (MERKER.karte === this) { MERKER.karte = null; MERKER.offen = ""; }
+    }
+
+    /* Seit Home Assistant 2026.11 sind Pfade Listen wie ["views", 0, "sections", 1, "cards", 2] und beliebig tief */
+    _neuePfade(q) { return typeof q.path?.[0] === "string"; }
+
+    /* Immer den aktuellen Stand des Dashboards nutzen, nie einen alten überschreiben */
+    _sektionAktuell() {
+      const h = this._sektion, q = this._rahmenEl;
+      if (!h || !q) return;
+      const neu = this._neuePfade(q);
+      if (neu) {
+        if (JSON.stringify(h.path) !== JSON.stringify(q.path)) h.path = [...q.path];
+      } else { h.index = 0; h.viewIndex = 0; }
+      if (this._echt === q.lovelace && h.lovelace) return;
+      this._echt = q.lovelace;
+      if (neu) { h.lovelace = q.lovelace; return; }
+      // Ältere Versionen kennen nur Ansicht/Abschnitt/Karte: kleines Dashboard nur mit diesen Karten vorspiegeln
+      const l = q.lovelace;
+      h.lovelace = { ...l, editMode: true, config: { views: [{ title: "Pop-up", sections: [{ type: "grid", cards: this._c.cards || [] }] }] },
+        saveConfig: async (n) => {
+          const karten = n.views[0].sections[0].cards || [], [v, a, k] = q.path, c = q.lovelace.config, ansicht = { ...c.views[v] };
+          const setzen = (liste, i) => liste.map((x, m) => (m === i ? { ...x, cards: karten } : x));
+          if (k === undefined) ansicht.cards = setzen(ansicht.cards, a);
+          else ansicht.sections = ansicht.sections.map((x, m) => (m === a ? { ...x, cards: setzen(x.cards, k) } : x));
+          await q.lovelace.saveConfig({ ...c, views: c.views.map((x, m) => (m === v ? ansicht : x)) });
+        } };
+    }
+
+    /* Ältere Versionen: Ziehen nur innerhalb des Pop-ups, sonst würden Kartenplätze verwechselt */
+    async _nurHier(h) {
+      for (let n = 0; n < 40; n++) {
+        const s = h.querySelector("hui-grid-section")?.shadowRoot?.querySelector("ha-sortable");
+        if (s) { s.options = { ...s.options, group: `myhs${this._hash}` }; s.group = `myhs${this._hash}`; return; }
+        await new Promise((f) => setTimeout(f, 50));
+      }
+    }
+
+    /* Home Assistant sperrt den Inhalt einer Karte beim Bearbeiten. Hier bleibt nur das Menü ⋮ oben rechts für das Pop-up selbst */
+    async _freigeben(q) {
+      await q.updateComplete;
+      const s = q.shadowRoot;
+      if (!s || !this.isConnected) return;
+      s.querySelector(".card-wrapper")?.removeAttribute("inert");
+      if (!s.querySelector("style.myhs")) {
+        const st = document.createElement("style");
+        st.className = "myhs";
+st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !important; height: 44px !important; opacity: 1 !important; pointer-events: auto !important; } .card-overlay .control { display: none !important; } .card-overlay .more ha-icon-button { top: 6px !important; right: 6px !important; inset-inline-end: 6px !important; background: none !important; }";
+        s.append(st);
+      }
     }
 
     _aufbauen() {
@@ -1165,7 +1277,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       s.querySelector(".hinten").addEventListener("click", () => history.back());
       this._blatt = s.querySelector("#root");
       this._rolle = s.querySelector(".bubble-pop-up-container");
-      const g = s.querySelector(".bubble-cards-container");
+      (this._root || document.body).append(f);
+    }
+
+    _fuellen() {
+      if (!this._flaeche || this._teile) return;
+      const g = this._flaeche.shadowRoot.querySelector(".bubble-cards-container");
       this._teile = (this._c.cards || []).map((c) => {
         const w = document.createElement("div"), k = document.createElement("hui-card");
         w.className = "card";
@@ -1190,22 +1307,23 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         requestAnimationFrame(masse);
         return k;
       });
-      (this._root || document.body).append(f);
     }
 
     _abbauen() {
-      this._lauf?.cancel();
+      this._nr = (this._nr || 0) + 1;
+      this._laeufe?.forEach((l) => l.cancel());
       this._flaeche?.remove();
       this._flaeche = this._teile = null;
     }
 
-    _zeigen() {
+    _zeigen(nurHuelle) {
       clearTimeout(this._muell);
       if (!this._flaeche) this._aufbauen();
       else {
         this._flaeche.hidden = false;
-        this._teile.forEach((t) => { t.hass = this._hass; });
+        this._teile?.forEach((t) => { t.hass = this._hass; });
       }
+      if (!nurHuelle) this._fuellen();
     }
 
     _weg() {
@@ -1215,28 +1333,58 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._muell = setTimeout(() => this._abbauen(), 120000);   // zwei Minuten bereithalten, danach Speicher freigeben
     }
 
-    _bewegen(hinein, danach) {
-      this._lauf?.cancel();
-      const art = this._c.effect || "fade";
-      if (art === "none" || ruhig.matches || !this._blatt.animate) { danach(); return; }
-      const breit = innerWidth >= 768, weg = art === "fade" ? "none" : breit ? "translateY(16px)" : "translateX(56px)", da = art === "fade" ? "none" : "translate(0)";
-      const bilder = [{ opacity: 0, transform: weg }, { opacity: 1, transform: da }];
-      const l = this._lauf = this._blatt.animate(hinein ? bilder : bilder.reverse(), { duration: art === "fade" ? (hinein ? 200 : 160) : hinein ? 240 : 180, easing: art === "fade" ? "ease-out" : hinein ? "cubic-bezier(.2,.8,.2,1)" : "cubic-bezier(.4,0,1,1)", fill: hinein ? "none" : "forwards" });
-      l.onfinish = () => { danach(); l.cancel(); };
+    /* Alle Bewegungen laufen auf dem Grafikprozessor (nur Deckkraft und Verschiebung) */
+    _lauf(el, bilder, dauer, kurve) {
+      const l = el.animate(bilder, { duration: dauer, easing: kurve, fill: "both" });
+      this._laeufe.push(l);
+      return new Promise((fertig) => { l.onfinish = fertig; });
     }
 
-    _oeffnen(sofort, davor) {
-      this._zeigen();
+    async _oeffnen(sofort, davor) {
+      const art = this._c.effect || "fade", ohne = sofort || art === "none" || !this.animate;
+      this._zeigen(!ohne);
+      const nr = this._nr = (this._nr || 0) + 1, gilt = () => nr === this._nr && !!this._flaeche;
+      this._laeufe?.forEach((l) => l.cancel());
+      this._laeufe = [];
       this._flaeche.parentNode.append(this._flaeche);     // zuletzt geöffnet = oben
       this._rolle.scrollTop = 0;
       const fertig = () => { if (davor && stapel[stapel.length - 1] !== davor) davor._weg(); };
-      if (sofort) fertig(); else this._bewegen(true, fertig);
+      if (ohne) { fertig(); return; }
+      const still = ruhig.matches, breit = innerWidth >= 768, sanft = "cubic-bezier(.22,.61,.36,1)";
+      const grund = this._blatt.querySelector(".bubble-pop-up-background"), hinten = this._flaeche.shadowRoot.querySelector(".hinten");
+      // 1. Hintergrund blendet sofort ein, der Inhalt ist noch unsichtbar
+      this._rolle.style.opacity = "0";
+      if (breit) this._lauf(hinten, [{ opacity: 0 }, { opacity: 1 }], 240, "ease-out");
+      const da = this._lauf(grund, [{ opacity: 0 }, { opacity: 1 }], 240, "ease-out");
+      da.then(() => { if (gilt()) fertig(); });
+      // 2. Karten bauen, erst nach dem ersten gezeichneten Bild. 3. Den fertigen Inhalt einblenden
+      await gezeichnet();
+      if (!gilt()) return;
+      this._fuellen();
+      await gezeichnet();
+      if (!gilt()) return;
+      const weg = still ? "none" : art === "page" ? "translateX(56px)" : "translateY(14px)";
+      const inhalt = this._lauf(this._rolle, [{ opacity: 0, transform: weg }, { opacity: 1, transform: still ? "none" : "translate(0)" }], 340, sanft);
+      this._rolle.style.opacity = "";
+      await Promise.all([da, inhalt]);
+      if (gilt()) { this._laeufe.forEach((l) => l.cancel()); this._laeufe = []; }
     }
 
-    _schliessen(sofort) {
+    async _schliessen(sofort) {
       if (!this._flaeche) return;
-      const fertig = () => { if (stapel[stapel.length - 1] !== this) this._weg(); };
-      if (sofort) fertig(); else this._bewegen(false, fertig);
+      const art = this._c.effect || "fade", nr = this._nr = (this._nr || 0) + 1;
+      const fertig = () => {
+        this._laeufe?.forEach((l) => l.cancel());
+        this._laeufe = [];
+        if (this._rolle) this._rolle.style.opacity = "";
+        if (stapel[stapel.length - 1] !== this) this._weg();
+      };
+      if (sofort || art === "none" || !this.animate) { fertig(); return; }
+      this._laeufe = this._laeufe || [];
+      const weg = !ruhig.matches && art === "page" ? "translateX(56px)" : "translate(0)";
+      if (innerWidth >= 768) this._lauf(this._flaeche.shadowRoot.querySelector(".hinten"), [{ opacity: 1 }, { opacity: 0 }], 220, "ease-in-out");
+      await this._lauf(this._blatt, [{ opacity: 1, transform: "translate(0)" }, { opacity: 0, transform: weg }], 220, "ease-in-out");
+      if (nr === this._nr) fertig();
     }
 
     getCardSize() { return 0; }
@@ -1245,14 +1393,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigElement() { return document.createElement("myhs-popup-editor"); }
   }
 
-  /* Editor: Adresse und Effekt als Formular, darunter der Karten-Editor von Home Assistant */
+  /* Editor: Adresse und Effekt */
   class MyhsPopupEditor extends HTMLElement {
     setConfig(c) { this._c = c; this._bauen(); }
     set hass(h) { this._hass = h; this._bauen(); }
-    set lovelace(l) { this._ll = l; this._bauen(); }
     connectedCallback() { this._bauen(); }
     _melden(c) { this._c = c; this.dispatchEvent(new CustomEvent("config-changed", { bubbles: true, composed: true, detail: { config: c } })); }
-    async _bauen() {
+    _bauen() {
       if (!this._c || !this._hass || !this.isConnected) return;
       if (!this._form) {
         this._form = document.createElement("ha-form");
@@ -1261,23 +1408,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "fade", label: "Einblenden" }, { value: "page", label: "Wie eine Unterseite" }, { value: "none", label: "Ohne" }] } } }];
         this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const v = { ...this._c, ...e.detail.value }; if (v.effect === "fade") delete v.effect; this._melden(v); });
         this.append(this._form);
-        try {
-          const karte = await (await window.loadCardHelpers()).createCardElement({ type: "vertical-stack", cards: [] });
-          const ed = await karte.constructor.getConfigElement();
-          ed.addEventListener("config-changed", (e) => { if (e.target !== ed) return; e.stopPropagation(); this._melden({ ...this._c, cards: e.detail.config.cards }); });
-          this._stack = ed;
-          ed.style.cssText = "display:block;margin-top:16px";
-          this.append(ed);
-        } catch (e) { console.warn("MYHS Pop-up: Karten-Editor nicht verfügbar, bitte den Code-Editor nutzen", e); }
+        const hinweis = document.createElement("p");
+        hinweis.style.cssText = "margin:16px 0 0;font-size:14px;opacity:.7";
+        hinweis.textContent = "Die Karten bearbeitest du direkt auf der Seite: im Bearbeiten-Modus das Pop-up antippen, dann klappt sein Inhalt wie ein Abschnitt auf.";
+        this.append(hinweis);
       }
       this._form.hass = this._hass;
       this._form.data = { hash: this._c.hash, effect: this._c.effect || "fade" };
-      if (this._stack) {
-        this._stack.hass = this._hass;
-        this._stack.lovelace = this._ll;
-        const sig = JSON.stringify(this._c.cards || []);
-        if (sig !== this._sig) { this._sig = sig; this._stack.setConfig({ type: "vertical-stack", cards: this._c.cards || [] }); }
-      }
     }
   }
 
