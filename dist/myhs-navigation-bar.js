@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.12.0";
+  const NAME = "kachel-navbar", VERSION = "1.13.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.12.0";
+  const NAME = "kachel-topbar", VERSION = "1.13.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -851,4 +851,25 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "myhs-header-card", name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: true });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
+})();
+
+/*
+ * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
+ * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
+ */
+(() => {
+  if (window.myhsChipHaptik) return;
+  window.myhsChipHaptik = true;
+  const SELBST = ["none", "toggle", "perform-action", "call-service"];
+  window.addEventListener("action", (e) => {
+    const art = e.detail?.action, weg = e.composedPath();
+    if (!["tap", "hold", "double_tap"].includes(art) || weg[0]?.localName !== "mushroom-chip") return;
+    if (!weg.some((n) => n.classList?.contains("bubble-pop-up"))) return;
+    const chip = weg.find((n) => /^mushroom-.+-chip$/.test(n.localName || ""));
+    const aktion = chip?.localName === "mushroom-back-chip" ? "back" : chip?._config?.[`${art}_action`]?.action;
+    if (!aktion || SELBST.includes(aktion)) return;
+    const h = new Event("haptic", { bubbles: true, composed: true });
+    h.detail = art === "hold" ? "medium" : "light";
+    window.dispatchEvent(h);
+  }, true);
 })();

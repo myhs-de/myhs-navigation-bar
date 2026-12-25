@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.13.0
+
+- Pop-ups: Die Buttons im Kopf (Mushroom-Chips, z. B. Schließen) vibrieren in der App jetzt auch
+
 ## 1.12.0
 
 - Kopfleiste: Mit `button: back` steht der Titel in der Mitte, mit `title_align` frei wählbar (`left` oder `center`)
