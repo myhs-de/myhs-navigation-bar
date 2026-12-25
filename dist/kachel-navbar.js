@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.1.0";
+  const NAME = "kachel-navbar", VERSION = "1.2.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -497,4 +497,194 @@
   window.customCards = window.customCards || [];
   window.customCards.push({ type: NAME, name: "Kachel-Navbar", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
   console.info(`%c Kachel-Navbar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
+})();
+
+/*
+ * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
+ */
+(() => {
+  const NAME = "kachel-topbar", VERSION = "1.2.0";
+  if (customElements.get(NAME)) return;
+
+  const STIL = `
+:host { display: block; }
+.leiste {
+  position: fixed; z-index: 1; top: 0; left: 0; width: 100%; box-sizing: border-box;
+  display: flex; align-items: center; padding: var(--kt-oben, 56px) var(--kt-rand, 17px) 8px;
+  background: var(--background-color, var(--primary-background-color, #fff)); color: var(--primary-text-color);
+  font-family: inherit; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.leiste.fest { position: relative; padding: 8px; border-radius: 12px; }
+@media (min-width: 1000px) { .leiste:not(.fest) { width: calc(60% - 16px); left: calc(20% + 8px); } }
+.glas {
+  box-sizing: border-box; flex: none; height: 38px; border-radius: 19px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 7%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 9%, transparent) 100%);
+  border: .5px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.035), 0 1px 2px rgba(0,0,0,.025);
+}
+button {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none; margin: 0; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+button > * { pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
+button:active > * { transform: scale(.94); opacity: .82; }
+button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-text-color) 60%, transparent); border-radius: 19px; }
+button.links { width: 38px; --mdc-icon-size: 17px; }
+button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwas größere Tippfläche */
+.titel {
+  flex: 1; min-width: 0; margin: 0 12px 0 11.8px; padding-top: 2px; font-size: 23px; font-weight: 700; line-height: 1.3; letter-spacing: -.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.titel.erster { margin-left: 0; }
+.pille { display: flex; align-items: center; gap: 8px; padding: 0 5.5px; }
+.pille:empty { display: none; }
+.pille button { height: 37px; min-width: 24px; --mdc-icon-size: 20px; }
+.pille button::before { content: ""; position: absolute; inset: 0 -4px; }
+.pille .wert { min-width: 30px; }
+.pille .wert span { font-size: 19px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1px; }
+.pille ha-icon { position: relative; top: -1px; }
+.pille button:last-child:not(:first-child) ha-icon { left: -2px; }   /* optisch mittig in der Rundung */
+`;
+
+  const melden = (el, art, detail) => {
+    const e = new Event(art, { bubbles: true, composed: true });
+    e.detail = detail;
+    el.dispatchEvent(e);
+  };
+  const gueltig = (a) => (a && a.action && a.action !== "none" ? a : null);
+  const LINKS = { menu: ["local:navigation-drawer", "Menü"], back: ["mdi:chevron-left", "Zurück"], action: ["mdi:magnify", "Aktion"] };
+
+  class KachelTopbar extends HTMLElement {
+    setConfig(config) {
+      if (config.items && !Array.isArray(config.items)) throw new Error("„items“ muss eine Liste sein.");
+      this._c = { button: "menu", ...config };
+      this._bauen();
+    }
+
+    set hass(h) {
+      const alt = this._hass;
+      this._hass = h;
+      if (!alt || alt.locale !== h.locale || (this._c?.items || []).some((i) => i.entity && alt.states[i.entity] !== h.states[i.entity])) this._werte();
+    }
+
+    set preview(p) { this._preview = !!p; this._leiste?.classList.toggle("fest", this._preview); }
+    get preview() { return this._preview; }
+
+    _bauen() {
+      const c = this._c, s = this.shadowRoot || this.attachShadow({ mode: "open" });
+      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="titel"></div><div class="pille glas"></div></div>`;
+      const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), pille = s.querySelector(".pille");
+      l.classList.toggle("fest", !!this._preview);
+      if (c.top != null) l.style.setProperty("--kt-oben", `${c.top}px`);
+      if (c.margin != null) l.style.setProperty("--kt-rand", `${c.margin}px`);
+      titel.textContent = c.title || "";
+      const art = LINKS[c.button];
+      if (art) {
+        const b = this._knopf(c.button_icon || art[0], art[1]);
+        b.classList.add("links", "glas");
+        const tippen = c.button === "menu" ? () => melden(this, "hass-toggle-menu", {})
+          : c.button === "back" ? () => history.back() : null;
+        this._druecken(b, tippen, { tap_action: c.button_action, hold_action: c.button_hold_action });
+        l.prepend(b);
+      }
+      titel.classList.toggle("erster", !art);
+      this._teile = (c.items || []).map((i) => {
+        const b = this._knopf(i.icon, i.name || i.entity || "");
+        b.classList.toggle("wert", !i.icon);
+        this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
+        pille.append(b);
+        return b;
+      });
+      this._werte();
+    }
+
+    _knopf(icon, name) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", name);
+      const k = document.createElement(icon ? "ha-icon" : "span");
+      if (icon) k.setAttribute("icon", icon);
+      b.append(k);
+      return b;
+    }
+
+    /* Tippen und Gedrückthalten (0,5 s) */
+    _druecken(b, tippen, config) {
+      let uhr = 0, gehalten = false, x = 0, y = 0;
+      const vibrieren = (art) => { if (this._c.haptic !== false) melden(window, "haptic", art); };
+      const aus = () => clearTimeout(uhr);
+      b.addEventListener("pointerdown", (e) => {
+        gehalten = false; x = e.clientX; y = e.clientY; aus();
+        if (e.button || !gueltig(config.hold_action)) return;
+        uhr = setTimeout(() => { gehalten = true; vibrieren("medium"); melden(this, "hass-action", { config, action: "hold" }); }, 500);
+      });
+      b.addEventListener("pointermove", (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) aus(); });
+      for (const t of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(t, aus);
+      b.addEventListener("contextmenu", (e) => { if (gueltig(config.hold_action)) e.preventDefault(); });
+      b.addEventListener("click", () => {
+        if (gehalten) { gehalten = false; return; }
+        if (!tippen && !gueltig(config.tap_action)) return;
+        vibrieren("light");
+        if (tippen) tippen(); else melden(this, "hass-action", { config, action: "tap" });
+      });
+    }
+
+    _werte() {
+      const h = this._hass;
+      if (!h || !this._teile) return;
+      this._teile.forEach((b, n) => {
+        const i = this._c.items[n], st = i.entity ? h.states[i.entity] : undefined;
+        b.style.color = i.active_color && st?.state === "on" ? i.active_color : "";
+        if (i.icon) return;
+        const grad = /^°/.test(st?.attributes.unit_of_measurement || "");
+        const zahl = st && st.state !== "" ? Number(st.state) : NaN;
+        b.firstChild.textContent = Number.isFinite(zahl) && grad
+          ? `${zahl.toLocaleString(h.locale?.language || "de", { minimumFractionDigits: i.decimals || 0, maximumFractionDigits: i.decimals || 0 }).replace(/^-0$/, "0")}°`
+          : grad || !st || ["unknown", "unavailable"].includes(st.state) ? "–" : h.formatEntityState ? h.formatEntityState(st) : st.state;
+      });
+    }
+
+    getCardSize() { return 1; }
+    getGridOptions() { return { columns: 12, rows: "auto" }; }
+
+    static getStubConfig() {
+      return { title: "Favoriten", items: [{ icon: "mdi:bell-outline", tap_action: { action: "none" } }] };
+    }
+
+    static getConfigForm() {
+      const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
+      const namen = {
+        title: "Titel", button: "Button links", button_icon: "Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Pille rechts", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+      return {
+        schema: [
+          { name: "title", selector: { text: {} } },
+          { name: "button", selector: { select: { mode: "dropdown", options: [
+            { value: "menu", label: "Menü" }, { value: "back", label: "Zurück" }, { value: "action", label: "Eigene Aktion" }, { value: "none", label: "Keiner" }] } } },
+          { name: "button_icon", selector: { icon: {} } },
+          { name: "button_action", selector: { ui_action: { default_action: "none" } } },
+          { name: "button_hold_action", selector: { ui_action: { default_action: "none" } } },
+          { name: "items", selector: { object: { multiple: true, label_field: "entity", description_field: "icon", fields: {
+            entity: { label: "Entität", selector: { entity: {} } },
+            icon: { label: "Icon (leer = Wert anzeigen)", selector: { icon: {} } },
+            tap_action: { label: "Aktion beim Tippen", selector: { ui_action: { default_action: "more-info" } } },
+            hold_action: { label: "Aktion beim Gedrückthalten", selector: { ui_action: { default_action: "none" } } },
+            active_color: { label: "Farbe, wenn die Entität an ist", selector: { text: {} } },
+            decimals: { label: "Nachkommastellen", selector: { number: { min: 0, max: 2, mode: "box" } } },
+            name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },
+          { name: "top", selector: zahl(0, 120) },
+          { name: "margin", selector: zahl(0, 80) },
+          { name: "haptic", selector: { boolean: {} } },
+        ],
+        computeLabel: (s) => namen[s.name] || s.name,
+      };
+    }
+  }
+
+  customElements.define(NAME, KachelTopbar);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: NAME, name: "Kachel-Topbar", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: false });
+  console.info(`%c Kachel-Topbar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();

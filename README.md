@@ -63,3 +63,36 @@ routes:
 Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `more-info`, `assist`, `url`, `fire-dom-event`.
 
 `star`, `house-add`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
+
+# Kachel-Topbar
+
+Feste Kopfleiste, in derselben Datei enthalten: runder Button links, Titel, Pille rechts.
+
+```yaml
+type: custom:kachel-topbar
+title: Favoriten
+items:
+  - entity: sensor.aussentemperatur_visuell
+    tap_action:
+      action: navigate
+      navigation_path: '#wetter'
+  - entity: binary_sensor.fenster_zentral
+    icon: local:bell
+    tap_action:
+      action: navigate
+      navigation_path: /dashboard-mobil/ereignisse
+```
+
+| Option | Bedeutung | Standard |
+|---|---|---|
+| `title` | Titel | – |
+| `button` | `menu`, `back`, `action` (eigene Aktion) oder `none` | `menu` |
+| `button_icon` | Icon des Buttons | je nach Art |
+| `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |
+| `items` | Inhalte der Pille, ohne `icon` wird der Wert angezeigt | – |
+| `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
+| `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
+| `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
+| `top` | Abstand der Buttons oben in px | `56` |
+| `margin` | Abstand links und rechts in px | `17` |
+| `haptic` | Vibration in der App | `true` |
