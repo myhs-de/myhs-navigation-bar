@@ -495,7 +495,7 @@
 
   customElements.define(NAME, KachelNavbar);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: NAME, name: "MYHS Navigationsleiste", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
+  window.customCards.push({ type: NAME, name: "MYHS Navigation-Karte", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
   console.info(`%c MYHS Navigation Bar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 
@@ -683,6 +683,6 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 
   customElements.define(NAME, KachelTopbar);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: NAME, name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: false });
+  window.customCards.push({ type: NAME, name: "MYHS Kopfleiste-Karte", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: false });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
