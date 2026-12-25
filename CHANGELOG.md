@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.31.0
+
+- MYHS Pop-up: kein Aufblitzen mehr beim Zurückgehen. Beim Wischen vom Rand übernimmt iOS den Übergang allein
+- Die Seite ist schon während des Ausblendens wieder bedienbar
+
 ## 1.30.0
 
 - MYHS Pop-up: kräftigeres, längeres Überblenden. Der Hintergrund deckt die Seite zügig ab, der Inhalt kommt weich nach

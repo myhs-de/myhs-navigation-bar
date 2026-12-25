@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.30.0";
+  const NAME = "kachel-navbar", VERSION = "1.31.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.30.0";
+  const NAME = "kachel-topbar", VERSION = "1.31.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1105,7 +1105,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     stapel.push(ziel);
     ziel._oeffnen(sofort, oben);
   };
-  for (const t of ["location-changed", "popstate", "hashchange"]) window.addEventListener(t, () => abgleich());
+  // Zurückwischen am iPhone: iOS hat den Übergang dann schon selbst gezeigt, ein zweiter würde aufblitzen
+  window.addEventListener("popstate", (e) => abgleich(e.hasUAVisualTransition === true));
+  for (const t of ["location-changed", "hashchange"]) window.addEventListener(t, () => abgleich());
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && stapel.length && !e.defaultPrevented && !e.composedPath().some((n) => /dialog/.test(n.localName || ""))) history.back();
   });
@@ -1127,7 +1129,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._hass = h;
       if (erstes && this.isConnected) abgleich(true);
       if (this._sektion) { this._sektionAktuell(); this._sektion.hass = h; }
-      if (this._flaeche && !this._flaeche.hidden) this._teile?.forEach((t) => { t.hass = h; });
+      if (this._flaeche && !this._flaeche.hidden && stapel.includes(this)) this._teile?.forEach((t) => { t.hass = h; });
     }
     get hass() { return this._hass; }
     passt() { return this._hash === hashVon(location.hash) && !!this._hass && !this._preview && this._sichtbar(); }
@@ -1324,6 +1326,11 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       clearTimeout(this._muell);
       if (!this._flaeche) this._aufbauen();
       else {
+        this._nr = (this._nr || 0) + 1;
+        this._laeufe?.forEach((l) => l.cancel());
+        this._laeufe = [];
+        this._blatt.style.opacity = this._flaeche.shadowRoot.querySelector(".hinten").style.opacity = nurHuelle ? "0.001" : "";
+        this._flaeche.style.pointerEvents = "";
         this._flaeche.hidden = false;
         this._teile?.forEach((t) => { t.hass = this._hass; });
       }
@@ -1332,7 +1339,9 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
 
     _weg() {
       if (!this._flaeche) return;
-      this._flaeche.hidden = true;
+      this._flaeche.hidden = true;                             // erst verstecken, dann zurücksetzen
+      this._laeufe?.forEach((l) => l.cancel());
+      this._laeufe = [];
       clearTimeout(this._muell);
       this._muell = setTimeout(() => this._abbauen(), 120000);   // zwei Minuten bereithalten, danach Speicher freigeben
     }
@@ -1387,19 +1396,21 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
 
     async _schliessen(sofort) {
       if (!this._flaeche) return;
-      const art = this._c.effect || "fade", nr = this._nr = (this._nr || 0) + 1;
-      const fertig = () => {
-        this._laeufe?.forEach((l) => l.cancel());
-        this._laeufe = [];
-        if (this._blatt) this._blatt.style.opacity = "";
-        if (stapel[stapel.length - 1] !== this) this._weg();
-      };
-      if (sofort || art === "none" || !this.animate) { fertig(); return; }
+      const art = this._c.effect || "fade", nr = this._nr = (this._nr || 0) + 1, gilt = () => nr === this._nr && !!this._flaeche;
+      const hinten = this._flaeche.shadowRoot.querySelector(".hinten");
+      this._flaeche.style.pointerEvents = "none";              // die Seite darunter ist sofort wieder bedienbar
+      if (sofort || art === "none" || !this.animate) { this._weg(); return; }
       this._laeufe = this._laeufe || [];
-      const weg = art === "page" && !ruhig.matches ? "translateX(56px)" : null;
-      if (innerWidth >= 768) this._lauf(this._flaeche.shadowRoot.querySelector(".hinten"), [{ opacity: 1 }, { opacity: 0 }], 360, "cubic-bezier(.4,0,.2,1)");
-      await this._lauf(this._blatt, weg ? [{ opacity: 1, transform: "translate(0)" }, { opacity: 0, transform: weg }] : [{ opacity: 1 }, { opacity: 0 }], 360, "cubic-bezier(.4,0,.2,1)");
-      if (nr === this._nr) fertig();
+      const weg = art === "page" && !ruhig.matches ? "translateX(56px)" : null, kurve = "cubic-bezier(.45,.05,.35,1)", dauer = 380;
+      // Von der gerade sichtbaren Deckkraft aus, falls das Einblenden noch läuft
+      const da = Number(getComputedStyle(this._blatt).opacity);
+      if (innerWidth >= 768) this._lauf(hinten, [{ opacity: 1 }, { opacity: 0 }], dauer, kurve);
+      const lauf = this._lauf(this._blatt, weg ? [{ opacity: da, transform: "translate(0)" }, { opacity: 0, transform: weg }] : [{ opacity: da }, { opacity: 0 }], dauer, kurve);
+      // Der Endzustand steht schon jetzt fest: auch wenn die Bewegung endet, kann nichts mehr aufblitzen
+      this._blatt.style.opacity = hinten.style.opacity = "0";
+      await lauf;
+      await gezeichnet();
+      if (gilt() && stapel[stapel.length - 1] !== this) this._weg();
     }
 
     getCardSize() { return 0; }
