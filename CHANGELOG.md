@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.18.0
+
+- Kopfleiste: Zeitung für Ereignisse, neu gezeichnet. Uhr und Glocke gibt es weiter mit `icon: history` und `icon: bell`
+
 ## 1.17.0
 
 - Kopfleiste: Verlaufs-Symbol (Uhr mit Pfeil) für Ereignisse. Die Glocke gibt es weiter mit `icon: bell`
