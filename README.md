@@ -18,14 +18,14 @@ Im Editor heißen die Karten **MYHS Navigation** und **MYHS Kopfleiste**.
 
 ## Neu in 1.6.0
 
-- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-navigation-bar`. Die bisherigen (`custom:kachel-navbar`) funktionieren weiter
+- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-navigation-card`. Die bisherigen (`custom:kachel-navbar`) funktionieren weiter
 
 ## Verwendung
 
 Die Karte in jede Ansicht einfügen, in der die Leiste erscheinen soll:
 
 ```yaml
-type: custom:myhs-navigation-bar
+type: custom:myhs-navigation-card
 routes:
   - icon: local:star
     url: /dashboard-mobil/favoriten
@@ -50,7 +50,7 @@ routes:
 ### Aktion beim Gedrückthalten
 
 ```yaml
-type: custom:myhs-navigation-bar
+type: custom:myhs-navigation-card
 routes:
   - icon: local:house-add
     url: /dashboard-mobil/zentral
@@ -75,7 +75,7 @@ Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `m
 Feste Kopfleiste, in derselben Datei enthalten: runder Button links, Titel, Pille rechts.
 
 ```yaml
-type: custom:myhs-navigation-header
+type: custom:myhs-header-card
 title: Favoriten
 items:
   - entity: sensor.aussentemperatur_visuell

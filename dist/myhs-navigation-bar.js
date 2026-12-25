@@ -511,9 +511,9 @@
   }
 
   customElements.define(NAME, KachelNavbar);
-  if (!customElements.get("myhs-navigation-bar")) customElements.define("myhs-navigation-bar", class extends KachelNavbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
+  if (!customElements.get("myhs-navigation-card")) customElements.define("myhs-navigation-card", class extends KachelNavbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "myhs-navigation-bar", name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: true });
+  window.customCards.push({ type: "myhs-navigation-card", name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: true });
   console.info(`%c MYHS Navigation Bar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 
@@ -712,8 +712,8 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   }
 
   customElements.define(NAME, KachelTopbar);
-  if (!customElements.get("myhs-navigation-header")) customElements.define("myhs-navigation-header", class extends KachelTopbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
+  if (!customElements.get("myhs-header-card")) customElements.define("myhs-header-card", class extends KachelTopbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "myhs-navigation-header", name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: true });
+  window.customCards.push({ type: "myhs-header-card", name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: true });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
