@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.30.0
+
+- MYHS Pop-up: kräftigeres, längeres Überblenden. Der Hintergrund deckt die Seite zügig ab, der Inhalt kommt weich nach
+- Kein Zittern mehr unter dem Pop-up: Die Navigationsleiste bleibt beim Öffnen und Schließen ruhig stehen und wird mit überblendet
+
 ## 1.29.0
 
 - MYHS Pop-up: reines, weiches Überblenden. Das ganze Pop-up wird erst fertig aufgebaut und dann in einem Zug über die Seite geblendet, nichts rutscht mehr nach oben

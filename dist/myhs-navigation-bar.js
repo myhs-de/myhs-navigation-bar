@@ -10,6 +10,7 @@
  * Gelesen wird das fertige Ergebnis von Home Assistant, daher egal ob Theme, Bild, Farbe,
  * Hell/Dunkel oder ein eigener Hintergrund der Ansicht.
  */
+var MyhsPopups = new Set();   // alle MYHS Pop-ups der gerade sichtbaren Ansicht
 var MyhsSeitengrund = class {
   constructor(feld) {
     this.feld = feld;
@@ -72,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.29.0";
+  const NAME = "kachel-navbar", VERSION = "1.30.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -221,8 +222,8 @@ var MyhsSeitengrund = class {
     }
 
     zeigen(sofort) {
-      // Offene Pop-ups (#…) sollen nicht verdeckt werden
-      const an = this.karten.size > 0 && location.hash.length < 2;
+      // Offene Pop-ups (#…) sollen nicht verdeckt werden. MYHS Pop-ups liegen darüber: dort bleibt die Leiste ruhig stehen
+      const an = this.karten.size > 0 && (location.hash.length < 2 || [...MyhsPopups].some((k) => k.passt()));
       this.huelle.classList.toggle("sofort", !!sofort);
       this.huelle.classList.toggle("an", an);
       this.platz.textContent = this.karten.size ? PLATZ : "";
@@ -621,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.29.0";
+  const NAME = "kachel-topbar", VERSION = "1.30.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1045,6 +1046,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .bubble-pop-up-container::-webkit-scrollbar { display: none; }
+/* Eigene Ebenen von Anfang an: beim Überblenden muss nichts neu gezeichnet werden */
+.bubble-pop-up, .bubble-pop-up-background, .bubble-pop-up-container { will-change: opacity; }
 /* 1 px höher als der Bildschirm: so scrollt nie die Seite dahinter mit */
 .bubble-cards-container {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-content: start; box-sizing: border-box;
@@ -1058,7 +1061,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   .bubble-pop-up { left: calc(50% - 280px); right: auto; width: 560px; top: 5vh; bottom: 5vh; border-radius: 24px; transform: translate(0); }
 }
 `;
-  const KARTEN = new Set(), stapel = [];   // stapel: offene Pop-ups, das letzte ist zu sehen
+  const KARTEN = MyhsPopups, stapel = [];   // stapel: offene Pop-ups, das letzte ist zu sehen
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
   /* Beim Bearbeiten ist höchstens ein Pop-up aufgeklappt. Bleibt nach dem Speichern offen */
   const MERKER = { offen: "", karte: null };
@@ -1087,7 +1090,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   /* Adresse und sichtbares Pop-up abgleichen */
   const abgleich = (sofort) => {
     const h = hashVon(location.hash), oben = stapel[stapel.length - 1];
-    const ziel = h.length > 1 ? [...KARTEN].reverse().find((k) => k._hash === h && k._hass && !k.preview && k._sichtbar()) : null;
+    const ziel = h.length > 1 ? [...KARTEN].reverse().find((k) => k.passt()) : null;
     if (ziel === oben || (!ziel && !oben)) return;
     if (!ziel) {
       for (const k of stapel.splice(0)) k === oben ? k._schliessen(sofort) : k._weg();
@@ -1127,6 +1130,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this._flaeche && !this._flaeche.hidden) this._teile?.forEach((t) => { t.hass = h; });
     }
     get hass() { return this._hass; }
+    passt() { return this._hash === hashVon(location.hash) && !!this._hass && !this._preview && this._sichtbar(); }
     _sichtbar() { return (this._c.visibility || []).every((b) => erfuellt(b, this._hass)); }
     set preview(p) { this._preview = !!p; this._platzhalter(); if (p && stapel.includes(this)) { stapel.splice(stapel.indexOf(this), 1); this._weg(); } }
     get preview() { return this._preview; }
@@ -1357,11 +1361,13 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       await this._bereit();
       if (!gilt()) return;
       const weg = art === "page" && !ruhig.matches ? "translateX(56px)" : null, kurve = "cubic-bezier(.4,0,.2,1)";
-      const bilder = weg ? [{ opacity: 0, transform: weg }, { opacity: 1, transform: "translate(0)" }] : [{ opacity: 0 }, { opacity: 1 }];
-      const da = this._lauf(this._blatt, bilder, 320, kurve);
-      if (breit) this._lauf(hinten, [{ opacity: 0 }, { opacity: 1 }], 320, kurve);
+      const alle = weg ? [this._lauf(this._blatt, [{ opacity: 0, transform: weg }, { opacity: 1, transform: "translate(0)" }], 340, kurve)]
+        // Der Grund deckt die Seite zügig ab, der Inhalt kommt langsamer und weicher nach
+        : [this._lauf(this._blatt.querySelector(".bubble-pop-up-background"), [{ opacity: 0 }, { opacity: 1 }], 280, "cubic-bezier(.3,0,.3,1)"),
+          this._lauf(this._rolle, [{ opacity: 0 }, { opacity: 1 }], 520, kurve)];
+      if (breit) this._lauf(hinten, [{ opacity: 0 }, { opacity: 1 }], 340, kurve);
       this._blatt.style.opacity = hinten.style.opacity = "";
-      await da;
+      await Promise.all(alle);
       if (gilt()) { this._laeufe.forEach((l) => l.cancel()); this._laeufe = []; fertig(); }
     }
 
@@ -1391,8 +1397,8 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       if (sofort || art === "none" || !this.animate) { fertig(); return; }
       this._laeufe = this._laeufe || [];
       const weg = art === "page" && !ruhig.matches ? "translateX(56px)" : null;
-      if (innerWidth >= 768) this._lauf(this._flaeche.shadowRoot.querySelector(".hinten"), [{ opacity: 1 }, { opacity: 0 }], 260, "cubic-bezier(.4,0,.2,1)");
-      await this._lauf(this._blatt, weg ? [{ opacity: 1, transform: "translate(0)" }, { opacity: 0, transform: weg }] : [{ opacity: 1 }, { opacity: 0 }], 260, "cubic-bezier(.4,0,.2,1)");
+      if (innerWidth >= 768) this._lauf(this._flaeche.shadowRoot.querySelector(".hinten"), [{ opacity: 1 }, { opacity: 0 }], 360, "cubic-bezier(.4,0,.2,1)");
+      await this._lauf(this._blatt, weg ? [{ opacity: 1, transform: "translate(0)" }, { opacity: 0, transform: weg }] : [{ opacity: 1 }, { opacity: 0 }], 360, "cubic-bezier(.4,0,.2,1)");
       if (nr === this._nr) fertig();
     }
 
