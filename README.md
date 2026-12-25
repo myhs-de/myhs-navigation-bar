@@ -1,26 +1,35 @@
+![MYHS Navigation Bar](images/banner.png)
+
 # MYHS Navigation Bar
 
-Schwebende Navigationsleiste für Home Assistant, zum Tippen und Ziehen.
+Schwebende Navigationsleiste und feste Kopfleiste für Home Assistant. Damit fühlt sich dein Dashboard am Handy wie eine richtige App an.
 
-- Eine Leiste für das ganze Dashboard: bleibt beim Seitenwechsel stehen und blendet nicht mit über
-- Kapsel lässt sich mit dem Finger verschieben und rastet auf dem nächsten Icon ein
-- Ausgewähltes Icon wird gefüllt
-- Blendet sich bei offenen Pop-ups (`#…`) aus
-- Bleibt auch im hellen Modus dunkel
+- **Bleibt stehen:** eine Leiste für das ganze Dashboard, ohne Flackern beim Seitenwechsel
+- **Ziehen statt nur tippen:** Die Kapsel folgt dem Finger und rastet auf dem nächsten Icon ein
+- **Gedrückt halten** startet eine eigene Aktion, z. B. alle Lichter aus
+- **Kopfleiste** mit Menü- oder Zurück-Button, Titel und Pille für Werte und Meldungen
+- **Pop-ups:** Bei offenen Pop-ups (`#…`) blendet sich die Navigationsleiste aus
 
-## Installation über HACS
+![Vorschau hell und dunkel](images/vorschau.png)
 
-1. HACS öffnen, oben rechts ⋮ → **Benutzerdefinierte Repositories**.
-2. Adresse dieses Repositorys eintragen, Typ **Dashboard**, hinzufügen.
-3. **MYHS Navigation Bar** suchen und herunterladen, danach die Seite neu laden.
+| Karte | Typ |
+|---|---|
+| MYHS Navigation | `custom:myhs-navigation-bar` |
+| MYHS Kopfleiste | `custom:myhs-header-card` |
 
-Im Editor heißen die Karten **MYHS Navigation** und **MYHS Kopfleiste**.
+## Installation
 
-## Neu in 1.6.1
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=myhs-de&repository=myhs-navigation-bar&category=plugin)
 
-- Neue Bezeichnungen im YAML-Code, z. B. `custom:myhs-navigation-bar`. Die bisherigen (`custom:kachel-navbar`) funktionieren weiter
+Oder von Hand:
 
-## Verwendung
+1. In HACS oben rechts ⋮ → **Benutzerdefinierte Repositories** öffnen.
+2. `https://github.com/myhs-de/myhs-navigation-bar` eintragen, Typ **Dashboard**.
+3. **MYHS Navigation Bar** herunterladen und Home Assistant neu laden.
+
+Danach „Karte hinzufügen“ öffnen und nach **MYHS** suchen.
+
+## Navigationsleiste
 
 Die Karte in jede Ansicht einfügen, in der die Leiste erscheinen soll:
 
@@ -70,7 +79,7 @@ Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `m
 
 `star`, `house-add`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
 
-# Kopfleiste
+## Kopfleiste
 
 Feste Kopfleiste, in derselben Datei enthalten: runder Button links, Titel, Pille rechts.
 
@@ -102,3 +111,10 @@ items:
 | `top` | Abstand der Buttons oben in px | `56` |
 | `margin` | Abstand links und rechts in px | `17` |
 | `haptic` | Vibration in der App | `true` |
+
+## Weitere MYHS-Karten
+
+- [MYHS Entity Card](https://github.com/myhs-de/myhs-entity-card): Kacheln für einzelne Geräte
+- [MYHS Control Card](https://github.com/myhs-de/myhs-control-card): große Auswahlkacheln für Szenen, Modi und Räume
+
+Ältere Bezeichnungen wie `custom:kachel-navbar` funktionieren weiter. Alle Änderungen stehen im [Änderungsprotokoll](CHANGELOG.md).

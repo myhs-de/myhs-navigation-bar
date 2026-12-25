@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.6.1";
+  const NAME = "kachel-navbar", VERSION = "1.6.2";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -522,7 +522,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.6.1";
+  const NAME = "kachel-topbar", VERSION = "1.6.2";
   if (customElements.get(NAME)) return;
 
   const STIL = `
