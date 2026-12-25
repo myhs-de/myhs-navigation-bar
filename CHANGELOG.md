@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.44.0
+
+- Kopfleiste: Hauptansichten zeigen das MYHS-Logo statt des Home-Assistant-Logos, in der Textfarbe des Themes (`myhs-header-logo-color`, `myhs-header-logo-size`, vorgegeben 38)
+
 ## 1.43.0
 
 - Kopfleiste: Hauptansichten (mit Menü-Button) zeigen in der Mitte das Home-Assistant-Logo statt des Namens. `logo: false` zeigt wieder den Namen. Im Theme einstellbar: `myhs-header-logo-color` (vorgegeben das Blau des Themes) und `myhs-header-logo-size` (vorgegeben 36)
