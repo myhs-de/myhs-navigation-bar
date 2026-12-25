@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.2.0";
+  const NAME = "kachel-navbar", VERSION = "1.2.1";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -503,7 +503,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.2.0";
+  const NAME = "kachel-topbar", VERSION = "1.2.1";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -538,14 +538,12 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .titel.erster { margin-left: 0; }
-.pille { display: flex; align-items: center; gap: 8px; padding: 0 5.5px; }
+.pille { display: flex; align-items: center; gap: 12px; padding: 0 12px; }   /* überall 12 px, egal ob Wert oder Icon */
 .pille:empty { display: none; }
-.pille button { height: 37px; min-width: 24px; --mdc-icon-size: 20px; }
-.pille button::before { content: ""; position: absolute; inset: 0 -4px; }
-.pille .wert { min-width: 30px; }
-.pille .wert span { font-size: 19px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1px; }
+.pille button { height: 37px; --mdc-icon-size: 20px; }
+.pille button::before { content: ""; position: absolute; inset: 0 -6px; }
+.pille .wert span { font-size: 19px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1px; margin: 0 -1px; }
 .pille ha-icon { position: relative; top: -1px; }
-.pille button:last-child:not(:first-child) ha-icon { left: -2px; }   /* optisch mittig in der Rundung */
 `;
 
   const melden = (el, art, detail) => {
