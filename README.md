@@ -113,9 +113,18 @@ items:
       navigation_path: /dashboard-mobil/ereignisse
 ```
 
+Für Unterseiten mit Zurück-Button, der Titel steht dann in der Mitte:
+
+```yaml
+type: custom:myhs-header-card
+title: Beleuchtung
+button: back
+```
+
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `title` | Titel | – |
+| `title_align` | Titel `left` oder `center` | bei `button: back` mittig, sonst links |
 | `button` | `menu`, `back`, `action` (eigene Aktion) oder `none` | `menu` |
 | `button_icon` | Icon des Buttons | je nach Art |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |

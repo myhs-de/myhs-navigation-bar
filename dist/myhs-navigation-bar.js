@@ -16,7 +16,8 @@ var MyhsSeitengrund = class {
     this.bild = document.createElement("i");
     feld.append(this.bild);
     this.bald = () => { this.uhr ||= requestAnimationFrame(() => { this.uhr = 0; this.zeichnen(); }); };
-    this.rollen = () => { if (this.mit) this.bald(); };
+    this.schieben = () => { this.rollt ||= requestAnimationFrame(() => { this.rollt = 0; this.lage(); }); };
+    this.rollen = () => { if (this.mit) this.schieben(); };
   }
 
   start(root) {
@@ -39,31 +40,39 @@ var MyhsSeitengrund = class {
     window.removeEventListener("scroll", this.rollen, { capture: true });
     (this.spaeter || []).forEach(clearTimeout);
     cancelAnimationFrame(this.uhr);
-    this.uhr = 0;
+    cancelAnimationFrame(this.rollt);
+    this.uhr = this.rollt = 0;
     this.q = null;
   }
 
   zeichnen() {
     const q = this.q;
     if (!q?.isConnected) return;
-    const c = getComputedStyle(q), b = this.bild.style, f = this.feld.getBoundingClientRect();
-    if (!f.width) return;
-    // Steht der Hintergrund fest, oder rollt er mit der Seite mit?
-    const fest = /fixed/.test(c.backgroundAttachment) && c.position !== "fixed";
-    this.mit = c.position !== "fixed" && !fest;
-    const g = fest ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : q.getBoundingClientRect();
-    if (!g.width || !g.height) return;
+    const c = getComputedStyle(q), b = this.bild.style;
+    // Fest am Bildschirm (background-attachment: fixed) oder am Element? Am Element zählt immer dessen gemessene Lage
+    this.fest = /fixed/.test(c.backgroundAttachment) && c.position !== "fixed";
+    this.mit = !this.fest;
     for (const k of ["backgroundImage", "backgroundColor", "backgroundSize", "backgroundPosition", "backgroundRepeat", "backgroundBlendMode", "opacity", "filter"]) if (b[k] !== c[k]) b[k] = c[k];
-    b.width = `${g.width}px`;
-    b.height = `${g.height}px`;
-    b.left = `${g.left - f.left}px`;
-    b.top = `${g.top - f.top}px`;
+    this.lage();
+  }
+
+  /* Nur Lage und Größe: läuft beim Scrollen in jedem Bild mit */
+  lage() {
+    const q = this.q;
+    if (!q?.isConnected) return;
+    const b = this.bild.style, f = this.feld.getBoundingClientRect();
+    const g = this.fest ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : q.getBoundingClientRect();
+    if (!f.width || !g.width || !g.height) return;
+    const w = `${g.width}px`, h = `${g.height}px`;
+    if (b.width !== w) b.width = w;
+    if (b.height !== h) b.height = h;
+    b.transform = `translate(${g.left - f.left}px, ${g.top - f.top}px)`;
     this.feld.classList.add("echt");
   }
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.11.0";
+  const NAME = "kachel-navbar", VERSION = "1.12.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -118,7 +127,7 @@ var MyhsSeitengrund = class {
 }
 .auslauf.echt { background: var(--primary-background-color); }
 .auslauf.echt::before { display: none; }
-.auslauf i { position: absolute; }
+.auslauf i { position: absolute; top: 0; left: 0; }
 .leiste {
   position: relative; box-sizing: border-box; max-width: 388px; height: 58px; margin: 0 auto; padding: 5px 10px;
   display: flex; border-radius: 29px; color: #fff;
@@ -612,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.11.0";
+  const NAME = "kachel-topbar", VERSION = "1.12.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -634,7 +643,7 @@ var MyhsSeitengrund = class {
 }
 .grund.echt { background: var(--primary-background-color); }
 .grund.echt::before { display: none; }
-.grund i { position: absolute; }
+.grund i { position: absolute; top: 0; left: 0; }
 .leiste.fest { position: relative; padding: 8px; border-radius: 12px; background: var(--background-color, var(--primary-background-color, #fff)); }
 .leiste.fest .grund { display: none; }
 @media (min-width: 1000px) {
@@ -662,6 +671,11 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .titel.erster { margin-left: 0; }
+/* Titel in der Mitte des Bildschirms, solange Button und Pille Platz lassen */
+.leiste.mitte { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+.mitte .links { grid-area: 1 / 1; justify-self: start; }
+.mitte .titel { grid-area: 1 / 2; margin: 0 12px; text-align: center; }
+.mitte .pille { grid-area: 1 / 3; justify-self: end; }
 .pille { display: flex; align-items: center; gap: 13.5px; padding: 0 13px; }   /* überall gleich, egal ob Wert oder Icon */
 .pille:empty { display: none; }
 .pille button { height: 37px; --mdc-icon-size: 20px; }
@@ -715,6 +729,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
         l.prepend(b);
       }
       titel.classList.toggle("erster", !art);
+      l.classList.toggle("mitte", (c.title_align || (c.button === "back" ? "center" : "left")) === "center");
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.toggle("wert", !i.icon);
@@ -803,11 +818,12 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", button: "Button links", button_icon: "Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        title: "Titel", title_align: "Titel ausrichten (leer = bei „Zurück“ mittig, sonst links)", button: "Button links", button_icon: "Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Pille rechts", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
+          { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
           { name: "button", selector: { select: { mode: "dropdown", options: [
             { value: "menu", label: "Menü" }, { value: "back", label: "Zurück" }, { value: "action", label: "Eigene Aktion" }, { value: "none", label: "Keiner" }] } } },
           { name: "button_icon", selector: { icon: {} } },

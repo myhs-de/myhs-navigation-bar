@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.12.0
+
+- Kopfleiste: Mit `button: back` steht der Titel in der Mitte, mit `title_align` frei wählbar (`left` oder `center`)
+- Kopfleiste: Der Hintergrund folgt der Seite beim Scrollen jetzt immer, auch wenn eine Ansicht mit Überblendung (`transform`) angezeigt wird
+
 ## 1.11.0
 
 - Navigationsleiste: die vier vorgegebenen Icons sind in der Karte enthalten, normal und gefüllt. Sie erscheinen sofort und fehlen nicht mehr, wenn die Dateien in `custom_icons` nicht vorhanden sind
