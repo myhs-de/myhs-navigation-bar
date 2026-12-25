@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.33.0";
+  const NAME = "kachel-navbar", VERSION = "1.34.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.33.0";
+  const NAME = "kachel-topbar", VERSION = "1.34.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -654,7 +654,6 @@ var MyhsSeitengrund = class {
 .popup .grund { display: none; }
 .ton { display: none; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .popup .ton { display: block; }
-.popup .titel { font-size: calc(24 * var(--kt-e)); }
 .titel.tippbar { cursor: pointer; }
 .leiste.fest { position: relative; padding: 8px; border-radius: 12px; background: var(--background-color, var(--primary-background-color, #fff)); }
 .leiste.fest .grund { display: none; }
@@ -683,9 +682,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
 .wert[hidden] { display: none; }
 .titel {
-  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(26 * var(--kt-e)); font-weight: var(--myhs-header-font-weight, 700); line-height: 1.3; letter-spacing: var(--myhs-header-letter-spacing, .01em);
+  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(24 * var(--kt-e)); font-weight: var(--myhs-header-font-weight, 700); line-height: 1.3; letter-spacing: -.3px;
   text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* Hauptansichten (mit Menü-Button): Titel größer und luftiger als auf Unterseiten und in Pop-ups */
+.haupt .titel { font-size: calc(var(--myhs-header-font-size, 29) * var(--kt-e)); letter-spacing: var(--myhs-header-letter-spacing, .02em); }
 .leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
 .linksbuendig .titel { text-align: left; }
 `;
@@ -765,6 +766,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (c.top != null) l.style.setProperty("--kt-oben", `${c.top}px`);
       if (c.margin != null) l.style.setProperty("--kt-rand", `${c.margin}px`);
       titel.textContent = c.title || "";
+      l.classList.toggle("haupt", c.button === "menu");
       const art = LINKS[c.button];
       if (art) {
         const b = this._knopf(c.button_icon || art[0], art[1]);

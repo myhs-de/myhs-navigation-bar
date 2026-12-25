@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.34.0
+
+- Kopfleiste: Der Titel sieht in den Hauptansichten (mit Menü-Button) jetzt bewusst anders aus: größer und mit mehr Buchstabenabstand. Auf Unterseiten mit Zurück-Button und in Pop-ups ist er kleiner und enger
+- Im Theme einstellbar, nur für die Hauptansichten: `myhs-header-font-size` (vorgegeben 29) und `myhs-header-letter-spacing` (vorgegeben 0.02em)
+
 ## 1.33.0
 
 - Kopfleiste: wieder die Glocke für Ereignisse statt der Zeitung (diese gibt es weiter mit `icon: news`)
