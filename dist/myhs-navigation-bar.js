@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.13.0";
+  const NAME = "kachel-navbar", VERSION = "1.13.1";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.13.0";
+  const NAME = "kachel-topbar", VERSION = "1.13.1";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -863,7 +863,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   const SELBST = ["none", "toggle", "perform-action", "call-service"];
   window.addEventListener("action", (e) => {
     const art = e.detail?.action, weg = e.composedPath();
-    if (!["tap", "hold", "double_tap"].includes(art) || weg[0]?.localName !== "mushroom-chip") return;
+    if (!["tap", "hold", "double_tap"].includes(art) || !weg.some((n) => n.localName === "mushroom-chip")) return;   // Absender ist oft das Symbol im Chip
     if (!weg.some((n) => n.classList?.contains("bubble-pop-up"))) return;
     const chip = weg.find((n) => /^mushroom-.+-chip$/.test(n.localName || ""));
     const aktion = chip?.localName === "mushroom-back-chip" ? "back" : chip?._config?.[`${art}_action`]?.action;

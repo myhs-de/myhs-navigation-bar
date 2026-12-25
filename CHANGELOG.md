@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.13.1
+
+- Pop-ups: Vibration kommt jetzt auch, wenn man genau auf das Symbol tippt (z. B. × oder …)
+
 ## 1.13.0
 
 - Pop-ups: Die Buttons im Kopf (Mushroom-Chips, z. B. Schließen) vibrieren in der App jetzt auch
