@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.47.0
+
+- Kopfleiste: Schein um das Logo im Theme einstellbar, z. B. `myhs-header-logo-glow: "drop-shadow(0 0 5px rgba(255, 255, 255, 0.4))"` (vorgegeben ohne)
+
 ## 1.46.0
 
 - Kopfleiste: Das vorgegebene Logo der Hauptansichten ist jetzt der Schriftzug MYHS ohne Haus, größer lesbar und in der Textfarbe des Themes. Breite im Theme: `myhs-header-logo-width` (vorgegeben 76)

@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.46.0";
+  const NAME = "kachel-navbar", VERSION = "1.47.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.46.0";
+  const NAME = "kachel-topbar", VERSION = "1.47.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -694,7 +694,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 }
 /* Hauptansichten: MYHS-Logo statt des Namens */
 .haupt .titel.logo { background: none; -webkit-text-fill-color: currentColor; padding-left: 0; line-height: 0; overflow: visible; color: var(--myhs-header-logo-color, var(--primary-text-color)); }
-.titel.logo svg { display: inline-block; vertical-align: middle; width: calc(var(--myhs-header-logo-width, 76) * var(--kt-e)); height: auto; pointer-events: none; }
+.titel.logo svg { display: inline-block; vertical-align: middle; width: calc(var(--myhs-header-logo-width, 76) * var(--kt-e)); height: auto; pointer-events: none; overflow: visible; }
+.titel.logo > * { filter: var(--myhs-header-logo-glow, none); }   /* Schein um das Logo */
 .titel.logo img { display: inline-block; vertical-align: middle; width: auto; height: auto; pointer-events: none;
   max-height: calc(var(--myhs-header-logo-size, 38) * var(--kt-e)); max-width: calc(var(--myhs-header-logo-width, 76) * var(--kt-e)); }
 .titel.logo ha-icon { display: inline-flex; pointer-events: none; --mdc-icon-size: calc(var(--myhs-header-logo-size, 36) * var(--kt-e)); color: inherit; }
