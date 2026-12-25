@@ -113,11 +113,25 @@ title: Beleuchtung
 button: back
 ```
 
+In einem Bubble-Pop-up als erste Karte, mit Schließen-Button und drei Punkten:
+
+```yaml
+type: custom:myhs-header-card
+title: Licht Bad
+button: close
+items:
+  - icon: more
+    tap_action:
+      action: url
+      url_path: hue://
+```
+
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `title` | Titel | – |
+| `title_action` | Aktion beim Tippen auf den Titel | – |
 | `title_align` | Titel `left` oder `center` | `center` |
-| `button` | `menu`, `back`, `action` (eigene Aktion) oder `none` | `menu` |
+| `button` | `menu`, `back`, `close` (Pop-up), `action` (eigene Aktion) oder `none` | `menu` |
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |
 | `temperature` | Andere Entität für die Außentemperatur | `sensor.aussentemperatur_zentral` |

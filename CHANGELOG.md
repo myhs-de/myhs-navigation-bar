@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.22.0
+
+- Kopfleiste auch für Bubble-Pop-ups: mit `button: close` runder Schließen-Button links, Name in der Mitte, rechts z. B. `icon: more` (drei Punkte). Sitzt auf derselben Höhe wie die Kopfleiste der Seite und hält den Platz darunter selbst frei
+- Kopfleiste: `title_action` für einen Tipp auf den Titel, lange Titel werden etwas kleiner statt abgeschnitten
+
 ## 1.21.0
 
 - Kopfleiste: Die Zeitung ist nur noch gefüllt, solange ihre Entität an ist (`events_entity`, vorgegeben `binary_sensor.fenster_zentral`), sonst grau wie die Suche

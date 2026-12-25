@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.21.0";
+  const NAME = "kachel-navbar", VERSION = "1.22.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.21.0";
+  const NAME = "kachel-topbar", VERSION = "1.22.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -645,10 +645,18 @@ var MyhsSeitengrund = class {
 .grund.echt { background: var(--primary-background-color); }
 .grund.echt::before { display: none; }
 .grund i { position: absolute; top: 0; left: 0; }
+/* Kopf eines Bubble-Pop-ups: sitzt auf derselben Höhe wie die Kopfleiste der Seite, die Karte hält den Platz darunter frei */
+.leiste.popup {
+  z-index: 10; padding: var(--kt-oben-popup, 18px) var(--kt-rand, calc(16 * var(--kt-e))) 6px;
+  background: var(--bubble-pop-up-main-background-color, var(--bubble-pop-up-background-color, var(--background-color, var(--primary-background-color))));
+}
+.popup .grund { display: none; }
+.popup .titel { font-size: calc(23 * var(--kt-e)); }
+.titel.tippbar { cursor: pointer; }
 .leiste.fest { position: relative; padding: 8px; border-radius: 12px; background: var(--background-color, var(--primary-background-color, #fff)); }
 .leiste.fest .grund { display: none; }
 @media (min-width: 1000px) {
-  .leiste:not(.fest) { width: calc(60% - 16px); left: calc(20% + 8px); }
+  .leiste:not(.fest):not(.popup) { width: calc(60% - 16px); left: calc(20% + 8px); }
   .grund::before { left: calc(-20vw - 8px); }
 }
 .links, .rechts { display: flex; align-items: center; }
@@ -686,17 +694,19 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     el.dispatchEvent(e);
   };
   const gueltig = (a) => (a && a.action && a.action !== "none" ? a : null);
-  const LINKS = { menu: ["menu", "Menü"], back: ["back", "Zurück"], action: ["search", "Aktion"] };
+  const LINKS = { menu: ["menu", "Menü"], back: ["back", "Zurück"], close: ["close", "Schließen"], action: ["search", "Aktion"] };
   // Vorgegebene Icons im 48er-Kreis: [Zeichnung, Strichstärke]. Ohne custom_icons nutzbar
   const FORMEN = {
     menu: ["M14.7 16.4H33.3M14.7 24H26.7M14.7 31.6H30", 1.35],
     back: ["M27.4 15.6 19 24 27.4 32.4", 1.5],
+    close: ["M16.9 16.9 31.1 31.1M31.1 16.9 16.9 31.1", 1.4],
+    more: ["M16.7 24H16.71M24 24H24.01M31.3 24H31.31", 3.3],
     news: ["M17.6 31.2V16.4A2 2 0 0 1 19.6 14.4H33A2 2 0 0 1 35 16.4V31.6A2 2 0 0 1 33 33.6H15.2A2.4 2.4 0 0 1 12.8 31.2V21.4A1.4 1.4 0 0 1 14.2 20H17.6M17.6 31.2A2.4 2.4 0 0 1 15.2 33.6M21.4 18.4H31.2V23.6H21.4ZM21.4 27H31.2M21.4 30H27.6", 1.25],
     history: ["M14.9 19.8A10 10 0 1 1 14.6 27.4M14.2 14.6V20H19.6M24 18.2V24L28 26.4", 1.25],
     bell: ["M24 13.7C19.4 13.7 16.3 17 16.3 21.4C16.3 25.8 15.2 27.8 13.7 29.4C12.8 30.4 13.4 31.6 14.6 31.6H33.4C34.6 31.6 35.2 30.4 34.3 29.4C32.8 27.8 31.7 25.8 31.7 21.4C31.7 17 28.6 13.7 24 13.7ZM20.8 31.6A3.2 3.2 0 0 0 27.2 31.6", 1.3],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
-  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "news", "local:search": "search" };
+  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:bell": "news", "local:search": "search" };
   const TEMPERATUR = "sensor.aussentemperatur_zentral", EREIGNISSE = "binary_sensor.fenster_zentral";
   const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, #69c350)" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);
   const istAn = (st) => !!st && (["on", "open", "opening", "unlocked", "home", "playing", "triggered", "active"].includes(st.state) || Number(st.state) > 0);
@@ -740,10 +750,15 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         const b = this._knopf(c.button_icon || art[0], art[1]);
         b.classList.add("rund");
         const tippen = c.button === "menu" ? () => melden(this, "hass-toggle-menu", {})
-          : c.button === "back" ? () => history.back() : null;
+          : ["back", "close"].includes(c.button) ? () => history.back() : null;
         this._druecken(b, tippen, { tap_action: c.button_action, hold_action: c.button_hold_action });
         links.append(b);
       }
+      titel.classList.toggle("tippbar", !!gueltig(c.title_action));
+      if (gueltig(c.title_action)) this._druecken(titel, null, { tap_action: c.title_action });
+      this._breite?.disconnect();
+      this._breite = new ResizeObserver(() => { this._popup(); this._passt(); });
+      if (this.isConnected) this._breite.observe(l);
       l.classList.toggle("linksbuendig", c.title_align === "left");
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
@@ -824,18 +839,53 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       });
     }
 
+    /* Langer Titel: Schrift etwas verkleinern statt abschneiden */
+    _passt() {
+      const t = this._leiste?.querySelector(".titel");
+      if (!t || !t.clientWidth) return;
+      t.style.fontSize = "";
+      const voll = parseFloat(getComputedStyle(t).fontSize);
+      for (let k = .95; k > .68 && t.scrollWidth > t.clientWidth; k -= .05) t.style.fontSize = `${voll * k}px`;
+    }
+
+    /* In einem Bubble-Pop-up: Kopf auf die Höhe der Kopfleiste setzen und Platz darunter freihalten */
+    _popup() {
+      const l = this._leiste;
+      if (!l || this._preview || !this.isConnected) return;
+      let p = this;
+      const dazwischen = [];
+      while (p && !p.classList?.contains("bubble-pop-up")) { if (p !== this && p.style) dazwischen.push(p); p = p.assignedSlot || p.parentNode || p.host; }
+      const innen = !!p && !p.classList.contains("editor");
+      l.classList.toggle("popup", innen);
+      if (!innen) { this.style.height = ""; return; }
+      // Bubble kapselt Karten zum Teil ein, dann wäre „fest“ nicht mehr fest
+      for (const e of dazwischen) {
+        const c = getComputedStyle(e);
+        if (c.contain && c.contain !== "none") e.style.setProperty("contain", "none", "important");
+        if (c.contentVisibility && c.contentVisibility !== "visible") e.style.setProperty("content-visibility", "visible", "important");
+        if (c.transform !== "none") e.style.setProperty("transform", "none", "important");
+      }
+      const e = Math.min(innerWidth, 430) / 430, oben = this._c.top ?? 62 * e;
+      const y = Math.min(90, Math.max(10, oben - (parseFloat(getComputedStyle(p).top) || 0)));
+      l.style.setProperty("--kt-oben-popup", `${y}px`);
+      this.style.height = `${Math.max(0, y + 48 * e + 12 - 8 - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
+    }
+
     /* Hintergrund der Seite hinter der Leiste */
     _hinter() {
+      this._popup();
+      if (this._leiste?.classList.contains("popup")) { this._grund?.stopp(); return; }
       let n = this;
       while (n && n.localName !== "hui-root") n = n.assignedSlot || n.parentNode || n.host;
       if (this._preview) this._grund?.stopp(); else this._grund?.start(n?.shadowRoot);
     }
 
-    disconnectedCallback() { this._grund?.stopp(); }
+    disconnectedCallback() { this._grund?.stopp(); this._breite?.disconnect(); }
 
     // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
     connectedCallback() {
       this._hinter();
+      if (this._leiste) this._breite?.observe(this._leiste);
       let host = this.getRootNode()?.host;
       for (let n = 0; host && n < 4 && host.localName !== "hui-card-picker"; n++) host = host.getRootNode()?.host;
       if (host?.localName !== "hui-card-picker" || this._bild) return;
@@ -856,14 +906,15 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        title: "Titel", title_action: "Aktion beim Tippen auf den Titel", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Zeitung einfärben, wenn diese Entität an ist", events_color: "Farbe der Zeitung", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
+          { name: "title_action", selector: { ui_action: { default_action: "none" } } },
           { name: "button", selector: { select: { mode: "dropdown", options: [
-            { value: "menu", label: "Menü" }, { value: "back", label: "Zurück" }, { value: "action", label: "Eigene Aktion" }, { value: "none", label: "Keiner" }] } } },
+            { value: "menu", label: "Menü" }, { value: "back", label: "Zurück" }, { value: "close", label: "Schließen (Pop-up)" }, { value: "action", label: "Eigene Aktion" }, { value: "none", label: "Keiner" }] } } },
           { name: "button_icon", selector: { icon: {} } },
           { name: "button_action", selector: { ui_action: { default_action: "none" } } },
           { name: "button_hold_action", selector: { ui_action: { default_action: "none" } } },
