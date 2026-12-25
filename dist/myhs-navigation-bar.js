@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.16.0";
+  const NAME = "kachel-navbar", VERSION = "1.17.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.16.0";
+  const NAME = "kachel-topbar", VERSION = "1.17.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -690,6 +690,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     menu: ["M14.7 16.4H33.3M14.7 24H26.7M14.7 31.6H30", 1.35],
     back: ["M27.4 15.6 19 24 27.4 32.4", 1.5],
     news: ["M35.3 19V30.3A2.3 2.3 0 0 1 30.7 30.3V17.2A1.8 1.8 0 0 0 28.9 15.4H14.5A1.8 1.8 0 0 0 12.7 17.2V30.8A1.8 1.8 0 0 0 14.5 32.6H33M16.4 19.7H27M16.4 24H20.6V28.3H16.4ZM24 24H27M24 28.3H27", 1.25],
+    history: ["M14.9 19.8A10 10 0 1 1 14.6 27.4M14.2 14.6V20H19.6M24 18.2V24L28 26.4", 1.25],
     bell: ["M24 13.2A7 7 0 0 0 17 20.2V24.1C17 25.4 16.6 26.7 15.9 27.8L15.2 28.9A1.4 1.4 0 0 0 16.4 31H31.6A1.4 1.4 0 0 0 32.8 28.9L32.1 27.8C31.4 26.7 31 25.4 31 24.1V20.2A7 7 0 0 0 24 13.2ZM21.2 33.7A2.9 2.9 0 0 0 26.8 33.7", 1.25],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
@@ -698,7 +699,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (grün) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "bell", highlight: true, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "history", highlight: true, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -821,7 +822,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell", highlight: true }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "history", highlight: true }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }
