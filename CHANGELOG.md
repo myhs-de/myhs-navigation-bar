@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.40.0
+
+- Kopfleiste: Der Verlauf im Titel der Hauptansichten läuft im Blau des Home-Assistant-Logos aus (`#18bcf2`)
+
 ## 1.39.0
 
 - Kopfleiste: Der Verlauf im Titel der Hauptansichten läuft jetzt in Blau aus statt in Grün
