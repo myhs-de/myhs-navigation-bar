@@ -1,5 +1,11 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.33.0
+
+- Kopfleiste: wieder die Glocke für Ereignisse statt der Zeitung (diese gibt es weiter mit `icon: news`)
+- Kopfleiste: Solange die Entität an ist, wird nur das Icon rot, der Button bleibt wie er ist. Andere Farbe mit `events_color`
+- Kopfleiste: mehr Abstand zwischen den Buchstaben im Titel, auch in den Pop-ups. Im Theme einstellbar mit `myhs-header-letter-spacing`
+
 ## 1.32.0
 
 - MYHS Pop-up: Beim Zurückwischen vom Bildschirmrand schließt das Pop-up jetzt auch dann ohne zweites Ausblenden, wenn iOS die Geste nicht meldet oder Home Assistant schneller reagiert. Über × und die Zurück-Schaltfläche wird weiter weich überblendet

@@ -103,7 +103,7 @@ type: custom:myhs-header-card
 title: Favoriten
 ```
 
-Menü-Button, Außentemperatur, Ereignisse und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`, die Zeitung zur Ansicht `ereignisse` des Dashboards, die Suche öffnet Assist.
+Menü-Button, Außentemperatur, Ereignisse und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`, die Glocke zur Ansicht `ereignisse` des Dashboards, die Suche öffnet Assist.
 
 Für Unterseiten mit Zurück-Button:
 
@@ -137,13 +137,13 @@ items:
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |
 | `temperature` | Andere Entität für die Außentemperatur | `sensor.aussentemperatur_zentral` |
-| `events_entity` | Zeitung ist gefüllt, solange diese Entität an ist | `binary_sensor.fenster_zentral` |
-| `events_color` | Füllfarbe der Zeitung, z. B. `red` oder `#ff005c` | Grün |
+| `events_entity` | Glocke ist gefärbt, solange diese Entität an ist | `binary_sensor.fenster_zentral` |
+| `events_color` | Farbe der Glocke, z. B. `amber` oder `#ff005c` | Rot |
 | `pipeline_id` | Assist-Pipeline der Suche | bevorzugte |
 | `items` | Eigene Inhalte: mit `icon` runder Button rechts, ohne `icon` Wert links | Temperatur, Ereignisse, Suche (bei `button: menu`) |
 | `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
-| `items[].color` | Füllfarbe des Buttons, solange die Entität an ist | Zeitung: `events_color` |
-| `items[].highlight` | `true` = immer gefüllt, `false` = nie | – |
+| `items[].color` | Farbe des Icons, solange die Entität an ist | Glocke: `events_color` |
+| `items[].highlight` | `true` = Icon immer gefärbt, `false` = nie | – |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
 | `top` | Abstand der Buttons oben in px | wie iOS |

@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.32.0";
+  const NAME = "kachel-navbar", VERSION = "1.33.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.32.0";
+  const NAME = "kachel-topbar", VERSION = "1.33.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -677,14 +677,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   background: var(--myhs-header-button, color-mix(in srgb, var(--primary-text-color) 2.2%, transparent));
 }
 .rund { transition: background-color .25s ease, color .25s ease; }
-.rund.voll { background: var(--voll); color: #fff; }
-.rund.voll.dunkel { color: #1c1c1c; }   /* helle Farben: Symbol dunkel, sonst nicht zu erkennen */
+.rund.an { color: var(--an); }   /* nur das Icon färben, der Button bleibt wie er ist */
 .rund svg { display: block; width: 100%; height: 100%; }
 .wert { height: calc(48 * var(--kt-e)); padding: 0 calc(8 * var(--kt-e)) 0 calc(13 * var(--kt-e)); }
 .wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
 .wert[hidden] { display: none; }
 .titel {
-  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(26 * var(--kt-e)); font-weight: var(--myhs-header-font-weight, 700); line-height: 1.3; letter-spacing: -.3px;
+  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(26 * var(--kt-e)); font-weight: var(--myhs-header-font-weight, 700); line-height: 1.3; letter-spacing: var(--myhs-header-letter-spacing, .01em);
   text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
@@ -709,14 +708,14 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     bell: ["M24 13.7C19.4 13.7 16.3 17 16.3 21.4C16.3 25.8 15.2 27.8 13.7 29.4C12.8 30.4 13.4 31.6 14.6 31.6H33.4C34.6 31.6 35.2 30.4 34.3 29.4C32.8 27.8 31.7 25.8 31.7 21.4C31.7 17 28.6 13.7 24 13.7ZM20.8 31.6A3.2 3.2 0 0 0 27.2 31.6", 1.3],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
-  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:bell": "news", "local:search": "search" };
+  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:bell": "bell", "local:search": "search" };
   const TEMPERATUR = "sensor.aussentemperatur_zentral", EREIGNISSE = "binary_sensor.fenster_zentral";
-  const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, #69c350)" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);
+  const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, var(--custom_red, #f44336))" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);
   const istAn = (st) => !!st && (["on", "open", "opening", "unlocked", "home", "playing", "triggered", "active"].includes(st.state) || Number(st.state) > 0);
-  // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (grün) und Suche
+  // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (Glocke, rot bei an) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "news", entity: c.events_entity || EREIGNISSE, color: c.events_color, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "bell", entity: c.events_entity || EREIGNISSE, color: c.events_color, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -835,19 +834,10 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         const i = this._c.items[n], st = i.entity ? h.states[i.entity] : undefined;
         const ereignis = ["news", "bell"].includes(GLEICH[i.icon] || i.icon);
         if (i.icon) {
-          // Ereignisse: gefüllt, solange die Entität an ist. highlight: true = immer, false = nie
-          const voll = i.highlight === true || (i.highlight !== false && (ereignis || !!i.color) && istAn(st));
-          b.style.setProperty("--voll", farbe(i.color || (ereignis ? i.active_color || this._c.events_color : "")));
-          b.classList.toggle("voll", voll);
-          b.style.color = !voll && !ereignis && i.active_color && istAn(st) ? i.active_color : "";
-          if (voll) requestAnimationFrame(() => {
-            const p = document.createElement("i");   // Zielfarbe messen, unabhängig vom Überblenden
-            p.style.cssText = "display:none;background:var(--voll)";
-            b.append(p);
-            const m = getComputedStyle(p).backgroundColor.match(/[\d.]+/g);
-            p.remove();
-            b.classList.toggle("dunkel", !!m && m[0] * .299 + m[1] * .587 + m[2] * .114 > 175);
-          });
+          // Icon gefärbt, solange die Entität an ist. highlight: true = immer, false = nie
+          const an = i.highlight === true || (i.highlight !== false && (ereignis || !!i.color || !!i.active_color) && istAn(st));
+          b.style.setProperty("--an", farbe(i.color || i.active_color || (ereignis ? this._c.events_color : "")));
+          b.classList.toggle("an", an);
           return;
         }
         b.style.color = i.active_color && st?.state === "on" ? i.active_color : "";
@@ -943,7 +933,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "news", highlight: true }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell", highlight: true }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }
@@ -959,7 +949,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
         title: "Titel", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
-        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Zeitung einfärben, wenn diese Entität an ist", events_color: "Farbe der Zeitung", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
@@ -979,8 +969,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
             icon: { label: "Icon (leer = Wert anzeigen)", selector: { icon: {} } },
             tap_action: { label: "Aktion beim Tippen", selector: { ui_action: { default_action: "more-info" } } },
             hold_action: { label: "Aktion beim Gedrückthalten", selector: { ui_action: { default_action: "none" } } },
-            color: { label: "Füllfarbe, wenn die Entität an ist", selector: { ui_color: {} } },
-            highlight: { label: "Immer gefüllt", selector: { boolean: {} } },
+            color: { label: "Farbe des Icons, wenn die Entität an ist", selector: { ui_color: {} } },
+            highlight: { label: "Immer gefärbt", selector: { boolean: {} } },
             active_color: { label: "Farbe, wenn die Entität an ist", selector: { text: {} } },
             decimals: { label: "Nachkommastellen", selector: { number: { min: 0, max: 2, mode: "box" } } },
             name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },
