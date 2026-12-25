@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.18.1";
+  const NAME = "kachel-navbar", VERSION = "1.19.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.18.1";
+  const NAME = "kachel-topbar", VERSION = "1.19.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -662,7 +662,7 @@ button > * { pointer-events: none; transition: transform .25s ease, opacity .25s
 button:active > * { transform: scale(.94); opacity: .82; }
 button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-text-color) 60%, transparent); border-radius: 50%; }
 .rund {
-  width: calc(48 * var(--kt-e)); height: calc(48 * var(--kt-e)); border-radius: 50%; --mdc-icon-size: calc(25 * var(--kt-e));
+  width: calc(48 * var(--kt-e)); height: calc(48 * var(--kt-e)); border-radius: 50%; --mdc-icon-size: calc(22 * var(--kt-e));
   background: var(--myhs-header-button, color-mix(in srgb, var(--primary-text-color) 2.2%, transparent));
 }
 .rund.gruen { background: var(--myhs-header-highlight, #69c350); color: #fff; }
@@ -691,7 +691,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     back: ["M27.4 15.6 19 24 27.4 32.4", 1.5],
     news: ["M17.6 31.2V16.4A2 2 0 0 1 19.6 14.4H33A2 2 0 0 1 35 16.4V31.6A2 2 0 0 1 33 33.6H15.2A2.4 2.4 0 0 1 12.8 31.2V21.4A1.4 1.4 0 0 1 14.2 20H17.6M17.6 31.2A2.4 2.4 0 0 1 15.2 33.6M21.4 18.4H31.2V23.6H21.4ZM21.4 27H31.2M21.4 30H27.6", 1.25],
     history: ["M14.9 19.8A10 10 0 1 1 14.6 27.4M14.2 14.6V20H19.6M24 18.2V24L28 26.4", 1.25],
-    bell: ["M24 13.2A7 7 0 0 0 17 20.2V24.1C17 25.4 16.6 26.7 15.9 27.8L15.2 28.9A1.4 1.4 0 0 0 16.4 31H31.6A1.4 1.4 0 0 0 32.8 28.9L32.1 27.8C31.4 26.7 31 25.4 31 24.1V20.2A7 7 0 0 0 24 13.2ZM21.2 33.7A2.9 2.9 0 0 0 26.8 33.7", 1.25],
+    bell: ["M24 13.7C19.4 13.7 16.3 17 16.3 21.4C16.3 25.8 15.2 27.8 13.7 29.4C12.8 30.4 13.4 31.6 14.6 31.6H33.4C34.6 31.6 35.2 30.4 34.3 29.4C32.8 27.8 31.7 25.8 31.7 21.4C31.7 17 28.6 13.7 24 13.7ZM20.8 31.6A3.2 3.2 0 0 0 27.2 31.6", 1.3],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
   const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "bell", "local:search": "search" };
@@ -699,7 +699,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (grün) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "news", highlight: true, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "bell", name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -744,7 +744,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
-        b.classList.toggle("gruen", !!i.highlight);
+        b.classList.toggle("gruen", i.highlight ?? (GLEICH[i.icon] || i.icon) === "bell");   // die Glocke ist von sich aus grün
         this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
         (i.icon ? rechts : links).append(b);   // Werte stehen links neben dem Button, Icons rechts
         return b;
@@ -759,7 +759,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const form = FORMEN[GLEICH[icon] || icon], NS = "http://www.w3.org/2000/svg";
       const k = form ? document.createElementNS(NS, "svg") : document.createElement(icon ? "ha-icon" : "span");
       if (form) {
-        k.setAttribute("viewBox", "3 3 42 42");   // Zeichnung etwas größer als im 48er-Raster
+        k.setAttribute("viewBox", "0 0 48 48");
         const p = document.createElementNS(NS, "path");
         for (const [n, w] of Object.entries({ d: form[0], fill: "none", stroke: "currentColor", "stroke-width": form[1], "stroke-linecap": "round", "stroke-linejoin": "round" })) p.setAttribute(n, w);
         k.append(p);
@@ -822,7 +822,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "news", highlight: true }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell" }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }

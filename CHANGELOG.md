@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.19.0
+
+- Kopfleiste: neu gezeichnete Glocke für Ereignisse, immer im grünen Button, auch wenn sie unter `items` eingetragen ist (`highlight: false` schaltet das Grün ab)
+- Kopfleiste: Icongrößen genau abgestimmt
+
 ## 1.18.1
 
 - Erneut veröffentlicht, damit die Zeitung in der Kopfleiste überall ankommt
