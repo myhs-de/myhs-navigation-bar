@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.13.1";
+  const NAME = "kachel-navbar", VERSION = "1.14.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.13.1";
+  const NAME = "kachel-topbar", VERSION = "1.14.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -664,7 +664,8 @@ button {
 button > * { pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
 button:active > * { transform: scale(.94); opacity: .82; }
 button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-text-color) 60%, transparent); border-radius: 19px; }
-button.links { width: 38px; --mdc-icon-size: 17px; }
+button svg { display: block; width: 20px; height: 20px; overflow: visible; }
+button.links { width: 38px; --mdc-icon-size: 20px; }
 button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwas größere Tippfläche */
 .titel {
   flex: 1; min-width: 0; margin: 0 12px 0 11.8px; padding-top: 2px; font-size: 23px; font-weight: 700; line-height: 1.3; letter-spacing: -.5px;
@@ -676,12 +677,15 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 .mitte .links { grid-area: 1 / 1; justify-self: start; }
 .mitte .titel { grid-area: 1 / 2; margin: 0 12px; text-align: center; }
 .mitte .pille { grid-area: 1 / 3; justify-self: end; }
-.pille { display: flex; align-items: center; gap: 13.5px; padding: 0 13px; }   /* überall gleich, egal ob Wert oder Icon */
+/* Pille: jedes Symbol hat dieselbe 36 px breite Fläche, dadurch sind alle Abstände gleich */
+.pille { display: flex; align-items: center; padding: 0 5px; }
 .pille:empty { display: none; }
-.pille button { height: 37px; --mdc-icon-size: 20px; }
-.pille button::before { content: ""; position: absolute; inset: 0 -6.75px; }
-.pille .wert span { font-size: 23px; font-weight: 400; line-height: 1; letter-spacing: -.2px; white-space: nowrap; position: relative; top: 1.2px; margin: 0 -1px; }
-.pille ha-icon { position: relative; top: -1px; }
+.pille button { width: 36px; height: 37px; --mdc-icon-size: 20px; }
+.pille button[hidden] { display: none; }
+.pille button::before { content: ""; position: absolute; inset: -4px 0; }
+.pille .wert { width: auto; padding: 0 7px 0 9px; }
+.pille .wert:last-child { padding-right: 9px; }
+.pille .wert span { font-size: 18px; font-weight: 500; line-height: 1; letter-spacing: -.1px; white-space: nowrap; font-variant-numeric: tabular-nums; position: relative; top: .5px; }
 `;
 
   const melden = (el, art, detail) => {
@@ -690,12 +694,28 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
     el.dispatchEvent(e);
   };
   const gueltig = (a) => (a && a.action && a.action !== "none" ? a : null);
-  const LINKS = { menu: ["local:navigation-drawer", "Menü"], back: ["mdi:chevron-left", "Zurück"], action: ["mdi:magnify", "Aktion"] };
+  const LINKS = { menu: ["menu", "Menü"], back: ["back", "Zurück"], action: ["search", "Aktion"] };
+  // Vorgegebene Icons, alle mit gleicher Strichstärke und gleich groß wirkend. Ohne custom_icons nutzbar
+  const FORMEN = {
+    menu: "M3 5.8H21M3 12H14.5M3 18.2H18",
+    back: "M15 4.4 7.4 12 15 19.6",
+    bell: "M12 2.9A6.3 6.3 0 0 0 5.7 9.2V12.7Q5.7 14 5 15.1L4.1 16.5A.9 .9 0 0 0 4.9 17.9H19.1A.9 .9 0 0 0 19.9 16.5L19 15.1Q18.3 14 18.3 12.7V9.2A6.3 6.3 0 0 0 12 2.9ZM9.7 21.1H14.3",
+    search: "M10.7 3.2A7.5 7.5 0 1 1 10.7 18.2 7.5 7.5 0 1 1 10.7 3.2ZM16.1 16.1 21 21",
+  };
+  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "bell", "local:search": "search" };
+  const TEMPERATUR = "sensor.aussentemperatur_zentral";
+  // Pille ohne eigene Angaben: Temperatur, Glocke, Suche
+  const vorgabe = (c) => [
+    { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
+    { icon: "bell", name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
+  ];
 
   class KachelTopbar extends HTMLElement {
     setConfig(config) {
       if (config.items && !Array.isArray(config.items)) throw new Error("„items“ muss eine Liste sein.");
       this._c = { button: "menu", ...config };
+      if (!config.items) this._c.items = this._c.button === "menu" ? vorgabe(config) : [];
       this._bauen();
     }
 
@@ -744,8 +764,14 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       const b = document.createElement("button");
       b.type = "button";
       b.setAttribute("aria-label", name);
-      const k = document.createElement(icon ? "ha-icon" : "span");
-      if (icon) k.setAttribute("icon", icon);
+      const form = FORMEN[GLEICH[icon] || icon], NS = "http://www.w3.org/2000/svg";
+      const k = form ? document.createElementNS(NS, "svg") : document.createElement(icon ? "ha-icon" : "span");
+      if (form) {
+        k.setAttribute("viewBox", "0 0 24 24");
+        const p = document.createElementNS(NS, "path");
+        for (const [n, w] of Object.entries({ d: form, fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round" })) p.setAttribute(n, w);
+        k.append(p);
+      } else if (icon) k.setAttribute("icon", icon);
       b.append(k);
       return b;
     }
@@ -778,6 +804,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
         const i = this._c.items[n], st = i.entity ? h.states[i.entity] : undefined;
         b.style.color = i.active_color && st?.state === "on" ? i.active_color : "";
         if (i.icon) return;
+        if (i.fest) b.hidden = !st;   // vorgegebene Temperatur: ohne passende Entität ausblenden
         const grad = /^°/.test(st?.attributes.unit_of_measurement || "");
         const zahl = st && st.state !== "" ? Number(st.state) : NaN;
         b.firstChild.textContent = Number.isFinite(zahl) && grad
@@ -803,7 +830,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", button_icon: "mdi:menu", title: "Zuhause", items: [{ icon: "mdi:bell-outline" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell" }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }
@@ -812,14 +839,14 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
     getGridOptions() { return { columns: 12, rows: "auto" }; }
 
     static getStubConfig() {
-      return { title: "Favoriten", items: [{ icon: "mdi:bell-outline", tap_action: { action: "none" } }] };
+      return { title: "Favoriten" };
     }
 
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", title_align: "Titel ausrichten (leer = bei „Zurück“ mittig, sonst links)", button: "Button links", button_icon: "Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
-        button_hold_action: "Aktion beim Gedrückthalten", items: "Pille rechts", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+        title: "Titel", title_align: "Titel ausrichten (leer = bei „Zurück“ mittig, sonst links)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Pille (leer = Temperatur, Glocke, Suche)", temperature: "Andere Außentemperatur", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
@@ -829,6 +856,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
           { name: "button_icon", selector: { icon: {} } },
           { name: "button_action", selector: { ui_action: { default_action: "none" } } },
           { name: "button_hold_action", selector: { ui_action: { default_action: "none" } } },
+          { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
           { name: "items", selector: { object: { multiple: true, label_field: "entity", description_field: "icon", fields: {
             entity: { label: "Entität", selector: { entity: {} } },
             icon: { label: "Icon (leer = Wert anzeigen)", selector: { icon: {} } },

@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.14.0
+
+- Kopfleiste: Temperatur, Glocke und Suche sind vorgegeben, ebenso die Icons für Menü und Zurück. Es reicht der Titel, `items` und `button_icon` sind nur noch für Abweichungen nötig
+- Kopfleiste: alle Icons gleich groß und gleich stark, Temperatur passend dazu kleiner, gleichmäßige Abstände in der Pille
+
 ## 1.13.1
 
 - Pop-ups: Vibration kommt jetzt auch, wenn man genau auf das Symbol tippt (z. B. × oder …)

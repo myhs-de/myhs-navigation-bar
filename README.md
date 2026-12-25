@@ -101,17 +101,9 @@ Feste Kopfleiste, in derselben Datei enthalten: runder Button links, Titel, Pill
 ```yaml
 type: custom:myhs-header-card
 title: Favoriten
-items:
-  - entity: sensor.aussentemperatur_visuell
-    tap_action:
-      action: navigate
-      navigation_path: '#wetter'
-  - entity: binary_sensor.fenster_zentral
-    icon: local:bell
-    tap_action:
-      action: navigate
-      navigation_path: /dashboard-mobil/ereignisse
 ```
+
+Menü-Button, Außentemperatur, Glocke und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`, die Glocke zur Ansicht `ereignisse` des Dashboards, die Suche öffnet Assist.
 
 Für Unterseiten mit Zurück-Button, der Titel steht dann in der Mitte:
 
@@ -126,9 +118,11 @@ button: back
 | `title` | Titel | – |
 | `title_align` | Titel `left` oder `center` | bei `button: back` mittig, sonst links |
 | `button` | `menu`, `back`, `action` (eigene Aktion) oder `none` | `menu` |
-| `button_icon` | Icon des Buttons | je nach Art |
+| `button_icon` | Anderes Icon des Buttons | vorgegeben |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |
-| `items` | Inhalte der Pille, ohne `icon` wird der Wert angezeigt | – |
+| `temperature` | Andere Entität für die Außentemperatur | `sensor.aussentemperatur_zentral` |
+| `pipeline_id` | Assist-Pipeline der Suche | bevorzugte |
+| `items` | Eigene Inhalte der Pille, ohne `icon` wird der Wert angezeigt | Temperatur, Glocke, Suche (bei `button: menu`) |
 | `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
