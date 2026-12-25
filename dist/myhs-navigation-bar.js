@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.25.0";
+  const NAME = "kachel-navbar", VERSION = "1.26.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.25.0";
+  const NAME = "kachel-topbar", VERSION = "1.26.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -879,6 +879,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       l.classList.toggle("popup", innen);
       this._toenen(innen ? p : null);
       if (!innen) { this.style.height = ""; return; }
+      this._ganzOben(p);
       // Bubble kapselt Karten zum Teil ein, dann wäre „fest“ nicht mehr fest
       for (const e of dazwischen) {
         const c = getComputedStyle(e);
@@ -890,6 +891,21 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const y = Math.min(90, Math.max(10, oben - (parseFloat(getComputedStyle(p).top) || 0)));
       l.style.setProperty("--kt-oben-popup", `${y}px`);
       this.style.height = `${Math.max(0, y + 48 * e + 12 - 8 - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
+    }
+
+    /* Am Handy reicht das Pop-up bis an den oberen Bildschirmrand, hinter Uhr und Dynamic Island */
+    _ganzOben(p) {
+      if (this._c.full_height === false || p.classList.contains("popup-mode-centered") || p.classList.contains("popup-mode-adaptive-dialog")) return;
+      const n = "--custom-height-offset-mobile", w = "calc(-56px - var(--bubble-pop-up-safe-area-top, var(--safe-area-inset-top, 0px)))";
+      if (p.style.getPropertyValue(n) !== w) p.style.setProperty(n, w);
+      // Der kleine Strich zum Ziehen läge sonst mitten in der Statusleiste. Ziehen geht weiterhin
+      const k = innerWidth < 768 && p.classList.contains("no-header") ? p.querySelector(".bubble-header-container") : null;
+      if (k) {
+        const zug = Math.round(54 * Math.min(innerWidth, 430) / 430 + 4);
+        k.style.setProperty("opacity", "0", "important");
+        k.style.setProperty("margin-bottom", `${24 - zug}px`, "important");
+        k.style.setProperty("height", `${zug}px`, "important");   // Fläche zum Herunterwischen bis knapp über die runden Buttons
+      }
     }
 
     _toenen(p) {
@@ -1002,4 +1018,271 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     h.detail = art === "hold" ? "medium" : "light";
     window.dispatchEvent(h);
   }, true);
+})();
+
+/*
+ * MYHS Pop-up – öffnet sich über die Adresse (#name) wie eine Unterseite, die Karten bleiben in derselben Ansicht.
+ * Versteht die Angaben eines Pop-ups der Bubble Card (hash, cards, styles). Aufgebaut wird es erst beim Öffnen.
+ */
+(() => {
+  if (customElements.get("myhs-popup-card")) return;
+  const STIL = `
+:host { position: fixed; inset: 0; z-index: 5; display: block; }
+:host([hidden]) { display: none; }
+.hinten { display: none; }
+.bubble-pop-up {
+  --ha-card-background: var(--myhs-menu-card, var(--card-background-color)); --kt-rand: var(--myhs-menu-padding, 18px);
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; color: var(--primary-text-color);
+  font-family: var(--ha-font-family-body, inherit); font-size: var(--ha-font-size-m, 14px); -webkit-font-smoothing: antialiased;
+}
+.bubble-pop-up-background {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  background: var(--myhs-menu-background, var(--bubble-pop-up-main-background-color, var(--primary-background-color)));
+}
+.bubble-pop-up-container {
+  position: absolute; inset: 0; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px var(--myhs-menu-padding, 18px) calc(40px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.bubble-pop-up-container::-webkit-scrollbar { display: none; }
+/* 1 px höher als der Bildschirm: so scrollt nie die Seite dahinter mit */
+.bubble-cards-container {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-content: start; box-sizing: border-box;
+  min-height: calc(100% + 23px + var(--safe-area-inset-bottom, 0px));
+}
+.card { position: relative; min-width: 0; grid-column: span var(--spalten, 12); }
+.card:has(> [hidden]) { display: none; }
+.card.hoehe > *, .card.hoehe > * > *, .card.hoehe > * > * > * { height: 100%; }
+@media (min-width: 768px) {
+  .hinten { display: block; position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+  .bubble-pop-up { left: calc(50% - 280px); right: auto; width: 560px; top: 5vh; bottom: 5vh; border-radius: 24px; transform: translate(0); }
+}
+`;
+  const KARTEN = new Set(), stapel = [];   // stapel: offene Pop-ups, das letzte ist zu sehen
+  const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+  const hashVon = (h) => { let x = String(h || ""); try { x = decodeURIComponent(x); } catch (e) { /* so lassen */ } return x && x[0] !== "#" ? `#${x}` : x; };
+  const huiRoot = (el) => { for (let n = el; n; n = n.assignedSlot || n.parentNode || n.host) if (n.localName === "hui-root") return n.shadowRoot; return null; };
+
+  /* „visibility“ wie bei jeder Karte. Home Assistant prüft sie hier nicht, weil die Karte selbst immer versteckt ist */
+  const erfuellt = (b, h) => {
+    const liste = (x) => (x == null ? [] : [].concat(x)).map((v) => h?.states?.[v]?.state ?? String(v)), st = h?.states?.[b.entity || b.entity_id]?.state;
+    switch (b.condition || (b.entity ? "state" : "")) {
+      case "state": return b.state != null ? liste(b.state).includes(st) : b.state_not != null ? !liste(b.state_not).includes(st) : true;
+      case "numeric_state": { const n = Number(st); return Number.isFinite(n) && (b.above == null || n > Number(liste(b.above)[0])) && (b.below == null || n < Number(liste(b.below)[0])); }
+      case "and": return (b.conditions || []).every((x) => erfuellt(x, h));
+      case "or": return (b.conditions || []).some((x) => erfuellt(x, h));
+      case "not": return !(b.conditions || []).some((x) => erfuellt(x, h));
+      case "user": return (b.users || []).includes(h?.user?.id);
+      case "screen": return !b.media_query || matchMedia(b.media_query).matches;
+      default: return true;
+    }
+  };
+
+  /* Adresse und sichtbares Pop-up abgleichen */
+  const abgleich = (sofort) => {
+    const h = hashVon(location.hash), oben = stapel[stapel.length - 1];
+    const ziel = h.length > 1 ? [...KARTEN].reverse().find((k) => k._hash === h && k._hass && !k.preview && k._sichtbar()) : null;
+    if (ziel === oben || (!ziel && !oben)) return;
+    if (!ziel) {
+      for (const k of stapel.splice(0)) k === oben ? k._schliessen(sofort) : k._weg();
+      return;
+    }
+    const i = stapel.indexOf(ziel);
+    if (i >= 0) {                      // zurück zum Pop-up davor
+      for (const k of stapel.splice(i + 1)) k === oben ? k._schliessen(sofort) : k._weg();
+      ziel._zeigen();
+      return;
+    }
+    stapel.push(ziel);
+    ziel._oeffnen(sofort, oben);
+  };
+  for (const t of ["location-changed", "popstate", "hashchange"]) window.addEventListener(t, () => abgleich());
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && stapel.length && !e.defaultPrevented && !e.composedPath().some((n) => /dialog/.test(n.localName || ""))) history.back();
+  });
+
+  class MyhsPopup extends HTMLElement {
+    connectedWhileHidden = true;       // Home Assistant soll die Karte trotz „hidden“ eingehängt lassen
+
+    setConfig(c) {
+      if (!c.hash) throw new Error("Bitte „hash“ angeben, z. B. #licht");
+      if (c.cards && !Array.isArray(c.cards)) throw new Error("„cards“ muss eine Liste sein.");
+      this._c = c;
+      this._hash = hashVon(c.hash);
+      if (this._flaeche) { const offen = stapel.includes(this); this._abbauen(); if (offen) this._zeigen(); }
+      this._platzhalter();
+    }
+
+    set hass(h) {
+      const erstes = !this._hass;
+      this._hass = h;
+      if (erstes && this.isConnected) abgleich(true);
+      if (this._flaeche && !this._flaeche.hidden) this._teile.forEach((t) => { t.hass = h; });
+    }
+    get hass() { return this._hass; }
+    _sichtbar() { return (this._c.visibility || []).every((b) => erfuellt(b, this._hass)); }
+    set preview(p) { this._preview = !!p; this._platzhalter(); if (p && stapel.includes(this)) { stapel.splice(stapel.indexOf(this), 1); this._weg(); } }
+    get preview() { return this._preview; }
+
+    connectedCallback() {
+      clearTimeout(this._uhr);
+      this._root = huiRoot(this);
+      KARTEN.delete(this);
+      KARTEN.add(this);
+      this._platzhalter();
+      abgleich(true);
+    }
+
+    disconnectedCallback() {
+      KARTEN.delete(this);
+      // Kurz warten: Home Assistant hängt Karten beim Aufbau manchmal nur um
+      this._uhr = setTimeout(() => {
+        const i = stapel.indexOf(this);
+        if (i >= 0) stapel.splice(i, 1);
+        this._abbauen();
+      }, 50);
+    }
+
+    /* Beim Bearbeiten: antippbarer Hinweis, sonst belegt die Karte keinen Platz */
+    _platzhalter() {
+      const zeigen = !!this._preview, vorher = this.hidden;
+      this.hidden = !zeigen;
+      this.style.display = zeigen ? "block" : "none";
+      if (!zeigen) this.replaceChildren();
+      else if (this._c) {
+        const k = document.createElement("ha-card"), kopf = (this._c.cards || []).find((x) => /header-card|topbar/.test(x?.type || ""));
+        k.style.cssText = "padding:14px 16px;font-size:14px";
+        k.textContent = `Pop-up „${kopf?.title || this._c.name || this._hash}“ · ${this._hash} · ${(this._c.cards || []).length} Karten`;
+        this.replaceChildren(k);
+      }
+      if (vorher !== this.hidden && this.isConnected) this.dispatchEvent(new Event("card-visibility-changed", { bubbles: true, cancelable: true }));
+    }
+
+    _aufbauen() {
+      const f = this._flaeche = document.createElement("myhs-popup-flaeche"), s = f.attachShadow({ mode: "open" });
+      s.innerHTML = `<style>${STIL}</style><div class="hinten"></div><div id="root" class="bubble-pop-up no-header"><div class="bubble-pop-up-background"></div><div class="bubble-pop-up-container"><div class="bubble-cards-container bubble-cards-grid-container"></div></div></div>`;
+      if (typeof this._c.styles === "string" && !/\$\{/.test(this._c.styles)) { const st = document.createElement("style"); st.textContent = this._c.styles; s.append(st); }
+      s.querySelector(".hinten").addEventListener("click", () => history.back());
+      this._blatt = s.querySelector("#root");
+      this._rolle = s.querySelector(".bubble-pop-up-container");
+      const g = s.querySelector(".bubble-cards-container");
+      this._teile = (this._c.cards || []).map((c) => {
+        const w = document.createElement("div"), k = document.createElement("hui-card");
+        w.className = "card";
+        const masse = () => {
+          let o = {};
+          try { o = k.getGridOptions?.() || {}; } catch (e) { /* Karte noch nicht geladen */ }
+          o = { ...o, ...c.grid_options };
+          const n = o.columns === "full" ? 12 : Math.min(12, Math.max(1, Number(o.columns) || 12)), z = Number(o.rows);
+          w.style.setProperty("--spalten", n);
+          w.classList.toggle("hoehe", z > 0);
+          w.style.height = z > 0 ? `${z * 64 - 8}px` : "";
+        };
+        k.hass = this._hass;
+        k.layout = "grid";
+        k.preview = false;
+        k.config = c;
+        k.addEventListener("card-updated", masse);
+        k.load?.();
+        masse();
+        w.append(k);
+        g.append(w);
+        requestAnimationFrame(masse);
+        return k;
+      });
+      (this._root || document.body).append(f);
+    }
+
+    _abbauen() {
+      this._lauf?.cancel();
+      this._flaeche?.remove();
+      this._flaeche = this._teile = null;
+    }
+
+    _zeigen() {
+      clearTimeout(this._muell);
+      if (!this._flaeche) this._aufbauen();
+      else {
+        this._flaeche.hidden = false;
+        this._teile.forEach((t) => { t.hass = this._hass; });
+      }
+    }
+
+    _weg() {
+      if (!this._flaeche) return;
+      this._flaeche.hidden = true;
+      clearTimeout(this._muell);
+      this._muell = setTimeout(() => this._abbauen(), 120000);   // zwei Minuten bereithalten, danach Speicher freigeben
+    }
+
+    _bewegen(hinein, danach) {
+      this._lauf?.cancel();
+      const art = this._c.effect || "page";
+      if (art === "none" || ruhig.matches || !this._blatt.animate) { danach(); return; }
+      const breit = innerWidth >= 768, weg = art === "fade" ? "none" : breit ? "translateY(16px)" : "translateX(56px)", da = art === "fade" ? "none" : "translate(0)";
+      const bilder = [{ opacity: 0, transform: weg }, { opacity: 1, transform: da }];
+      const l = this._lauf = this._blatt.animate(hinein ? bilder : bilder.reverse(), { duration: hinein ? 240 : 180, easing: hinein ? "cubic-bezier(.2,.8,.2,1)" : "cubic-bezier(.4,0,1,1)", fill: hinein ? "none" : "forwards" });
+      l.onfinish = () => { danach(); l.cancel(); };
+    }
+
+    _oeffnen(sofort, davor) {
+      this._zeigen();
+      this._flaeche.parentNode.append(this._flaeche);     // zuletzt geöffnet = oben
+      this._rolle.scrollTop = 0;
+      const fertig = () => { if (davor && stapel[stapel.length - 1] !== davor) davor._weg(); };
+      if (sofort) fertig(); else this._bewegen(true, fertig);
+    }
+
+    _schliessen(sofort) {
+      if (!this._flaeche) return;
+      const fertig = () => { if (stapel[stapel.length - 1] !== this) this._weg(); };
+      if (sofort) fertig(); else this._bewegen(false, fertig);
+    }
+
+    getCardSize() { return 0; }
+    getGridOptions() { return { columns: 12, rows: "auto" }; }
+    static getStubConfig() { return { hash: "#neu", cards: [{ type: "custom:myhs-header-card", title: "Neu", button: "close" }] }; }
+    static getConfigElement() { return document.createElement("myhs-popup-editor"); }
+  }
+
+  /* Editor: Adresse und Effekt als Formular, darunter der Karten-Editor von Home Assistant */
+  class MyhsPopupEditor extends HTMLElement {
+    setConfig(c) { this._c = c; this._bauen(); }
+    set hass(h) { this._hass = h; this._bauen(); }
+    set lovelace(l) { this._ll = l; this._bauen(); }
+    connectedCallback() { this._bauen(); }
+    _melden(c) { this._c = c; this.dispatchEvent(new CustomEvent("config-changed", { bubbles: true, composed: true, detail: { config: c } })); }
+    async _bauen() {
+      if (!this._c || !this._hass || !this.isConnected) return;
+      if (!this._form) {
+        this._form = document.createElement("ha-form");
+        this._form.computeLabel = (s) => ({ hash: "Adresse, z. B. #licht", effect: "Effekt beim Öffnen" })[s.name] || s.name;
+        this._form.schema = [{ name: "hash", required: true, selector: { text: {} } },
+          { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "page", label: "Wie eine Unterseite" }, { value: "fade", label: "Einblenden" }, { value: "none", label: "Ohne" }] } } }];
+        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const v = { ...this._c, ...e.detail.value }; if (v.effect === "page") delete v.effect; this._melden(v); });
+        this.append(this._form);
+        try {
+          const karte = await (await window.loadCardHelpers()).createCardElement({ type: "vertical-stack", cards: [] });
+          const ed = await karte.constructor.getConfigElement();
+          ed.addEventListener("config-changed", (e) => { if (e.target !== ed) return; e.stopPropagation(); this._melden({ ...this._c, cards: e.detail.config.cards }); });
+          this._stack = ed;
+          ed.style.cssText = "display:block;margin-top:16px";
+          this.append(ed);
+        } catch (e) { console.warn("MYHS Pop-up: Karten-Editor nicht verfügbar, bitte den Code-Editor nutzen", e); }
+      }
+      this._form.hass = this._hass;
+      this._form.data = { hash: this._c.hash, effect: this._c.effect || "page" };
+      if (this._stack) {
+        this._stack.hass = this._hass;
+        this._stack.lovelace = this._ll;
+        const sig = JSON.stringify(this._c.cards || []);
+        if (sig !== this._sig) { this._sig = sig; this._stack.setConfig({ type: "vertical-stack", cards: this._c.cards || [] }); }
+      }
+    }
+  }
+
+  customElements.define("myhs-popup-editor", MyhsPopupEditor);
+  customElements.define("myhs-popup-card", MyhsPopup);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: "myhs-popup-card", name: "MYHS Pop-up", description: "Pop-up über die Adresse (#name), öffnet sich wie eine Unterseite" });
 })();

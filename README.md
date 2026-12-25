@@ -130,6 +130,7 @@ items:
 |---|---|---|
 | `title` | Titel | – |
 | `title_action` | Aktion beim Tippen auf den Titel | – |
+| `full_height` | Pop-up am Handy bis an den oberen Bildschirmrand, `false` = Abstand aus der Bubble Card | `true` |
 | `tint` | Farbschein oben im Pop-up: `yellow`, `amber`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`, `green`, `light_green` oder `none` | am Titel erkannt |
 | `title_align` | Titel `left` oder `center` | `center` |
 | `button` | `menu`, `back`, `close` (Pop-up), `action` (eigene Aktion) oder `none` | `menu` |
@@ -155,3 +156,25 @@ items:
 - [MYHS Control Card](https://github.com/myhs-de/myhs-control-card): große Auswahlkacheln für Szenen, Modi und Räume
 
 Ältere Bezeichnungen wie `custom:kachel-navbar` funktionieren weiter. Alle Änderungen stehen im [Änderungsprotokoll](CHANGELOG.md).
+
+## MYHS Pop-up
+
+Pop-up ohne Bubble Card. Es liegt wie bisher in der Ansicht und öffnet sich über seine Adresse, zum Beispiel mit `navigation_path: "#licht"`.
+
+```yaml
+type: custom:myhs-popup-card
+hash: "#licht"
+cards:
+  - type: custom:myhs-header-card
+    title: Licht
+    button: close
+```
+
+| Option | Bedeutung | Vorgabe |
+|---|---|---|
+| `hash` | Adresse des Pop-ups | nötig |
+| `cards` | Karten im Pop-up, Breite über `grid_options` | – |
+| `effect` | `page` = wie eine Unterseite, `fade` = einblenden, `none` = ohne | `page` |
+| `styles` | eigenes CSS, z. B. aus einem Bubble-Pop-up (ohne `${…}`-Vorlagen) | – |
+
+Vorhandene Bubble-Pop-ups: nur `type: custom:bubble-card` in `type: custom:myhs-popup-card` ändern, übrige Bubble-Optionen werden ignoriert.

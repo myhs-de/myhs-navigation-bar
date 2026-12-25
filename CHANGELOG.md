@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.26.0
+
+- Neue Karte MYHS Pop-up (`custom:myhs-popup-card`): eigenes Pop-up ohne Bubble Card. Öffnet sich über `#name` wie eine Unterseite, wird erst beim Öffnen aufgebaut und versteht vorhandene Bubble-Pop-ups (nur `type` ändern)
+- Pop-ups reichen am Handy bis an den oberen Bildschirmrand, der Hintergrund läuft also auch hinter Uhr und Dynamic Island. Kopf und Kacheln bleiben an ihrer Stelle. Abschalten mit `full_height: false`
+
 ## 1.25.0
 
 - Pop-ups: farbiger Schein oben, der nach unten ausläuft, passend zur Kategorie (Licht gelb, Heizung orange, Klima blau …). Die Farbe wird am Titel erkannt, mit `tint: purple` fest wählbar, mit `tint: none` aus
