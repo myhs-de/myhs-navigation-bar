@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.37.0";
+  const NAME = "kachel-navbar", VERSION = "1.38.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.37.0";
+  const NAME = "kachel-topbar", VERSION = "1.38.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -685,10 +685,10 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(24 * var(--kt-e)); font-weight: var(--myhs-header-font-weight, 700); line-height: 1.3; letter-spacing: -.3px;
   text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-/* Hauptansichten (mit Menü-Button): Titel in weit gesetzten Großbuchstaben, Unterseiten und Pop-ups in normaler Schreibweise */
+/* Hauptansichten (mit Menü-Button): Titel größer, mit mehr Buchstabenabstand und Verlauf, Unterseiten und Pop-ups schlicht */
 .haupt .titel {
-  --kt-weit: var(--myhs-header-letter-spacing, .15em); text-transform: var(--myhs-header-text-transform, uppercase);
-  font-size: calc(var(--myhs-header-font-size, 20.5) * var(--kt-e)); line-height: 1.5; letter-spacing: var(--kt-weit); padding-left: var(--kt-weit);   /* gleicht den Abstand nach dem letzten Buchstaben aus */
+  --kt-weit: var(--myhs-header-letter-spacing, .04em); text-transform: var(--myhs-header-text-transform, none);
+  font-size: calc(var(--myhs-header-font-size, 28) * var(--kt-e)); line-height: 1.5; letter-spacing: var(--kt-weit); padding-left: var(--kt-weit);   /* gleicht den Abstand nach dem letzten Buchstaben aus */
   background: linear-gradient(100deg, var(--primary-text-color) 25%, var(--myhs-header-gradient-color, var(--custom_green, #69c350)));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }

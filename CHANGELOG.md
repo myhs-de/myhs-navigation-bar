@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.38.0
+
+- Kopfleiste: Titel der Hauptansichten wieder in normaler Schreibweise statt in Großbuchstaben, größer, mit Verlauf und etwas mehr Buchstabenabstand. Großbuchstaben gibt es weiter mit `myhs-header-text-transform: uppercase` im Theme
+
 ## 1.37.0
 
 - Kopfleiste: Der Titel der Hauptansichten läuft von der Textfarbe in Grün aus. Farbe im Theme wählbar mit `myhs-header-gradient-color`, mit `var(--primary-text-color)` ist der Verlauf aus
