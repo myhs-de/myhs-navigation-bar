@@ -63,7 +63,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.8.0";
+  const NAME = "kachel-navbar", VERSION = "1.9.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Aussehen ---------- */
@@ -451,6 +451,30 @@ var MyhsSeitengrund = class {
     return null;
   };
 
+  /* ---------- Vorgaben ohne „routes“ ---------- */
+  // Ziele im gerade geöffneten Dashboard: erste vorhandene Ansicht mit passendem Pfad oder Titel, sonst der erste Pfad
+  const VORGABEN = [
+    { icon: "local:star", name: "Favoriten", pfade: ["favoriten"] },
+    { icon: "local:house-add", name: "Zentral", pfade: ["zentral"] },
+    { icon: "local:rooms", name: "Räume", pfade: ["gebaude", "gebaeude", "raeume", "raume", "räume"] },
+    { icon: "local:categories", name: "Gewerke", pfade: ["gewerke", "kategorien"] },
+  ];
+  const vorgaben = (root) => {
+    const hui = root?.host, basis = `/${location.pathname.split("/")[1] || "lovelace"}`;
+    const nutzer = hui?.hass?.user?.id;
+    const sichtbar = (v) => v.visible === undefined || v.visible === true || (Array.isArray(v.visible) && v.visible.some((x) => x.user === nutzer));
+    const views = (hui?.lovelace?.config?.views || []).map((v, i) => ({ v, ziel: `${basis}/${v.path || i}` })).filter((x) => sichtbar(x.v));
+    const klein = (t) => String(t || "").toLowerCase();
+    return VORGABEN.map(({ icon, name, pfade }, i) => {
+      let x;
+      for (const p of pfade) if ((x = views.find(({ v }) => klein(v.path) === p))) break;
+      x = x || views.find(({ v }) => klein(v.title) === klein(name) || pfade.includes(klein(v.title)));
+      // Ohne eigene Favoriten-Ansicht führt der Stern auf die Startseite des Dashboards
+      if (!x && i === 0) x = views.find(({ v }) => !v.subview);
+      return { icon, name, url: x ? x.ziel : `${basis}/${pfade[0]}` };
+    });
+  };
+
   /* ---------- Karte im Dashboard ---------- */
   // In „Karte hinzufügen“: kleines Bild der Leiste statt der echten, schwebenden Leiste
   const inAuswahl = (el) => {
@@ -459,10 +483,19 @@ var MyhsSeitengrund = class {
   };
   class KachelNavbar extends HTMLElement {
     setConfig(config) {
-      if (!Array.isArray(config.routes) || !config.routes.length) throw new Error("Bitte mindestens einen Eintrag unter „routes“ anlegen.");
-      this._config = config;
+      if (config.routes != null && !Array.isArray(config.routes)) throw new Error("„routes“ muss eine Liste sein. Ohne „routes“ nutzt die Karte die vier Standard-Icons.");
+      this._eigene = config;
+      this._config = this._mitVorgaben(huiRoot(this));
       if (this._l) this._l.anmelden(this);
       this._platzhalter();
+    }
+
+    // Eigene „routes“ gehen immer vor
+    _mitVorgaben(root) {
+      const c = this._eigene;
+      if (!c.routes?.length) return { ...c, routes: vorgaben(root) };
+      // Fehlt nur das Icon, gilt das vorgegebene an dieser Stelle
+      return { ...c, routes: c.routes.map((r, i) => (r.icon || !VORGABEN[i] ? r : { ...r, icon: VORGABEN[i].icon })) };
     }
 
     set hass(h) { this._hass = h; }
@@ -503,6 +536,7 @@ var MyhsSeitengrund = class {
       let l = LEISTEN.get(root);
       if (!l) LEISTEN.set(root, l = new Leiste(root));
       this._l = l;
+      this._config = this._mitVorgaben(root);
       l.anmelden(this);
     }
 
@@ -519,16 +553,14 @@ var MyhsSeitengrund = class {
     getCardSize() { return 1; }
 
     static getStubConfig() {
-      return { routes: [
-        { icon: "local:star", url: "/lovelace/0" }, { icon: "local:house-add", url: "/lovelace/1" },
-        { icon: "local:door-open", url: "/lovelace/2" }, { icon: "local:octagon", url: "/lovelace/3" }] };
+      return {};
     }
 
     static getConfigForm() {
       return {
         schema: [
-          { name: "routes", required: true, selector: { object: { multiple: true, label_field: "icon", description_field: "url", fields: {
-            icon: { label: "Icon", required: true, selector: { icon: {} } },
+          { name: "routes", selector: { object: { multiple: true, label_field: "icon", description_field: "url", fields: {
+            icon: { label: "Icon (leer = vorgegeben)", selector: { icon: {} } },
             url: { label: "Ziel", required: true, selector: { navigation: {} } },
             hold_action: { label: "Aktion beim Gedrückthalten", selector: { ui_action: { default_action: "none" } } },
             icon_selected: { label: "Icon, wenn ausgewählt", selector: { icon: {} } },
@@ -537,7 +569,7 @@ var MyhsSeitengrund = class {
           { name: "bottom", selector: { number: { min: 0, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
           { name: "haptic", selector: { boolean: {} } },
         ],
-        computeLabel: (s) => ({ routes: "Icons", margin: "Abstand links und rechts", bottom: "Abstand unten", haptic: "Vibration" })[s.name] || s.name,
+        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", haptic: "Vibration" })[s.name] || s.name,
       };
     }
   }
@@ -554,7 +586,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.8.0";
+  const NAME = "kachel-topbar", VERSION = "1.9.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `

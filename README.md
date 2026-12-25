@@ -35,20 +35,33 @@ Die Karte in jede Ansicht einfügen, in der die Leiste erscheinen soll:
 
 ```yaml
 type: custom:myhs-navigation-bar
+```
+
+Mehr ist nicht nötig. Die vier Icons sind vorgegeben und zeigen auf das Dashboard, in dem die Karte liegt:
+
+| Icon | Ansicht (Pfad) |
+|---|---|
+| `local:star` | `favoriten`, sonst die Startseite des Dashboards |
+| `local:house-add` | `zentral` |
+| `local:rooms` | `gebaude`, `gebaeude`, `raeume`, `raume` oder `räume` |
+| `local:categories` | `gewerke` oder `kategorien` |
+
+Passt kein Pfad, zählt der Titel der Ansicht. Für andere Icons oder Ziele eine eigene Liste angeben, sie ersetzt die Vorgabe komplett:
+
+```yaml
+type: custom:myhs-navigation-bar
 routes:
   - icon: local:star
     url: /dashboard-mobil/favoriten
   - icon: local:house-add
     url: /dashboard-mobil/zentral
-  - icon: local:rooms
-    url: /dashboard-mobil/gebaude
-  - icon: local:categories
-    url: /dashboard-mobil/gewerke
 ```
+
+Fehlt bei einem Eintrag das `icon`, gilt das vorgegebene an dieser Stelle (1. Stern, 2. Haus, 3. Räume, 4. Gewerke).
 
 | Option | Bedeutung | Standard |
 |---|---|---|
-| `routes` | Liste der Icons mit `icon` und `url` | – |
+| `routes` | eigene Liste der Icons mit `icon` und `url` | vier Icons, siehe oben |
 | `routes[].hold_action` | Aktion beim Gedrückthalten (0,5 s), z. B. Pop-up öffnen oder Szene starten | – |
 | `routes[].icon_selected` | anderes Icon, wenn ausgewählt | – |
 | `routes[].name` | Name für die Vorlesefunktion | – |

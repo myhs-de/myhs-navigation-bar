@@ -1,5 +1,11 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.9.0
+
+- Navigationsleiste: Favoriten, Zentral, Räume und Gewerke sind vorgegeben, `type: custom:myhs-navigation-bar` reicht. Die Ziele gelten automatisch für das Dashboard, in dem die Karte liegt
+- Bei eigenen `routes` kann `icon` entfallen, dann gilt das vorgegebene Icon an dieser Stelle
+- Eigene `routes` gehen weiterhin vor, bestehende Karten ändern sich nicht
+
 ## 1.8.0
 
 - Navigationsleiste: die fest eingebauten, eigenen Icons sind entfernt (`star`, `house-add`, `door-open`, `octagon`, `rooms`, `categories`). Die Karte nutzt jetzt immer die in Home Assistant hinterlegten Icons
