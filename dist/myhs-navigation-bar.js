@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.42.0";
+  const NAME = "kachel-navbar", VERSION = "1.43.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.42.0";
+  const NAME = "kachel-topbar", VERSION = "1.43.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -692,6 +692,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   background: linear-gradient(100deg, var(--primary-text-color) 25%, var(--myhs-header-gradient-color, var(--custom_blue, #2196f3)));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
+/* Hauptansichten: Home-Assistant-Logo statt des Namens. Das Symbol kommt aus Home Assistant selbst */
+.haupt .titel.logo { background: none; -webkit-text-fill-color: currentColor; padding-left: 0; line-height: 0; overflow: visible; color: var(--myhs-header-logo-color, var(--custom_blue, #2196f3)); }
+.titel.logo ha-icon { display: inline-flex; pointer-events: none; --mdc-icon-size: calc(var(--myhs-header-logo-size, 36) * var(--kt-e)); color: inherit; }
 .leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
 .linksbuendig .titel { text-align: left; }
 `;
@@ -770,7 +773,15 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this.isConnected) this._hinter();
       if (c.top != null) l.style.setProperty("--kt-oben", `${c.top}px`);
       if (c.margin != null) l.style.setProperty("--kt-rand", `${c.margin}px`);
-      titel.textContent = c.title || "";
+      const logo = c.logo ?? (c.button === "menu");   // Hauptansichten zeigen das Logo, logo: false = wieder den Namen
+      titel.classList.toggle("logo", !!logo);
+      if (logo) {
+        const bild = document.createElement("ha-icon");
+        bild.setAttribute("icon", typeof logo === "string" ? logo : "mdi:home-assistant");
+        titel.setAttribute("role", gueltig(c.title_action) ? "button" : "img");
+        titel.setAttribute("aria-label", c.title || "Home Assistant");
+        titel.replaceChildren(bild);
+      } else titel.textContent = c.title || "";
       document.fonts?.ready.then(() => this._passt());
       l.classList.toggle("haupt", c.button === "menu");
       const art = LINKS[c.button];
@@ -980,11 +991,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        title: "Titel", logo: "Home-Assistant-Logo statt Titel (vorgegeben in Hauptansichten)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
+          { name: "logo", selector: { boolean: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
           { name: "title_action", selector: { ui_action: { default_action: "none" } } },
           { name: "tint", selector: { select: { mode: "dropdown", options: [["none", "Aus"], ["yellow", "Gelb"], ["amber", "Amber"], ["orange", "Orange"], ["red", "Rot"], ["pink", "Pink"], ["purple", "Lila"], ["blue", "Blau"], ["cyan", "Türkis"], ["green", "Grün"], ["light_green", "Hellgrün"]].map(([value, label]) => ({ value, label })) } } },

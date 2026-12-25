@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.43.0
+
+- Kopfleiste: Hauptansichten (mit Menü-Button) zeigen in der Mitte das Home-Assistant-Logo statt des Namens. `logo: false` zeigt wieder den Namen. Im Theme einstellbar: `myhs-header-logo-color` (vorgegeben das Blau des Themes) und `myhs-header-logo-size` (vorgegeben 36)
+
 ## 1.42.0
 
 - Kopfleiste: Sie überlappt die oberen Kacheln nicht mehr, z. B. auf dem iPhone 17. Die Karte misst den Platz nach und rückt die Seite nur dann nach unten, wenn er nicht reicht. Abstand zwischen Leiste und Kacheln im Theme: `myhs-header-space` (vorgegeben 8px)
