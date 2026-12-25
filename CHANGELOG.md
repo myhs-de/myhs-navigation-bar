@@ -1,5 +1,12 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.48.0
+
+- Pop-up: Jedes MYHS Pop-up muss nur noch einmal angelegt sein. `navigation_path: "#name"` öffnet es aus jeder Ansicht und aus jedem anderen Dashboard, die Seite dahinter bleibt stehen. Liegt in der eigenen Ansicht eines mit derselben Adresse, hat dieses Vorrang
+- Pop-up: Untermenüs. Ein Pop-up kann in den `cards` eines anderen liegen, z. B. Senderliste und Programm im Fernseher. Beim Bearbeiten klappt es dort eine Ebene tiefer auf
+- Kopfleiste: Aus einem anderen Pop-up geöffnet zeigt der Knopf oben links einen Pfeil zurück statt des Kreuzes
+- Kopfleiste: Führt der Titel zu der Ansicht, die schon offen ist, passiert beim Tippen nichts mehr (bisher schloss sich das Pop-up)
+
 ## 1.47.0
 
 - Kopfleiste: Schein um das Logo im Theme einstellbar, z. B. `myhs-header-logo-glow: "drop-shadow(0 0 5px rgba(255, 255, 255, 0.4))"` (vorgegeben ohne)

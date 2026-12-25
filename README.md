@@ -178,4 +178,32 @@ cards:
 | `effect` | `fade` = einblenden, `page` = wie eine Unterseite, `none` = ohne | `fade` |
 | `styles` | eigenes CSS, z. B. aus einem Bubble-Pop-up (ohne `${…}`-Vorlagen) | – |
 
+### Einmal anlegen, überall öffnen
+
+Ein Pop-up muss nur in einer Ansicht liegen. `navigation_path: "#licht"` öffnet es aus jeder anderen Ansicht, die Seite dahinter bleibt stehen. Gesucht wird zuerst in der eigenen Ansicht, dann im ganzen Dashboard, dann in den anderen Dashboards.
+
+### Untermenüs
+
+Ein Pop-up in den `cards` eines anderen ist ein Untermenü. Es erscheint nicht als Karte, sondern öffnet sich über seine Adresse. Der Pfeil oben links führt zurück.
+
+```yaml
+type: custom:myhs-popup-card
+hash: "#fernseher"
+cards:
+  - type: custom:myhs-header-card
+    title: Fernseher
+    button: close
+  - type: button
+    name: Senderliste
+    tap_action:
+      action: navigate
+      navigation_path: "#sender"
+  - type: custom:myhs-popup-card
+    hash: "#sender"
+    cards:
+      - type: custom:myhs-header-card
+        title: Senderliste
+        button: close
+```
+
 Vorhandene Bubble-Pop-ups: nur `type: custom:bubble-card` in `type: custom:myhs-popup-card` ändern, übrige Bubble-Optionen werden ignoriert.

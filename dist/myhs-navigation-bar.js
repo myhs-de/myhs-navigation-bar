@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.47.0";
+  const NAME = "kachel-navbar", VERSION = "1.48.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.47.0";
+  const NAME = "kachel-topbar", VERSION = "1.48.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -678,6 +678,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .rund { transition: background-color .25s ease, color .25s ease; }
 .rund.an { color: var(--an); }   /* nur das Icon färben, der Button bleibt wie er ist */
 .rund svg { display: block; width: 100%; height: 100%; }
+/* Pop-up, das aus einem anderen geöffnet wurde: Pfeil zurück statt Kreuz (Werte setzt das MYHS Pop-up) */
+.rund svg.zu { display: var(--myhs-popup-zu, block); }
+.rund svg.zurueck { display: var(--myhs-popup-zurueck, none); }
 .wert { height: calc(48 * var(--kt-e)); padding: 0 calc(8 * var(--kt-e)) 0 calc(13 * var(--kt-e)); }
 .wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
 .wert[hidden] { display: none; }
@@ -802,13 +805,21 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (art) {
         const b = this._knopf(c.button_icon || art[0], art[1]);
         b.classList.add("rund");
+        if (c.button === "close" && !c.button_icon) {
+          b.firstChild.classList.add("zu");
+          const pfeil = this._knopf("back", "").firstChild;
+          pfeil.classList.add("zurueck");
+          b.append(pfeil);
+        }
         const tippen = c.button === "menu" ? () => melden(this, "hass-toggle-menu", {})
           : ["back", "close"].includes(c.button) ? () => history.back() : null;
         this._druecken(b, tippen, { tap_action: c.button_action, hold_action: c.button_hold_action });
         links.append(b);
       }
       titel.classList.toggle("tippbar", !!gueltig(c.title_action));
-      if (gueltig(c.title_action)) this._druecken(titel, null, { tap_action: c.title_action });
+      // Führt der Titel zu der Ansicht, die schon offen ist, passiert nichts. So passt dasselbe Pop-up in jede Ansicht
+      const hier = () => c.title_action.action === "navigate" && c.title_action.navigation_path === location.pathname;
+      if (gueltig(c.title_action)) this._druecken(titel, null, { get tap_action() { return hier() ? { action: "none" } : c.title_action; } });
       this._breite?.disconnect();
       this._breite = new ResizeObserver(() => { this._popup(); this._passt(); this._platz(); });
       if (this.isConnected) this._breite.observe(l);
@@ -1111,9 +1122,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 `;
   const KARTEN = MyhsPopups, stapel = [];   // stapel: offene Pop-ups, das letzte ist zu sehen
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
-  /* Beim Bearbeiten ist höchstens ein Pop-up aufgeklappt. Bleibt nach dem Speichern offen */
-  const MERKER = { offen: "", karte: null };
-  try { MERKER.offen = sessionStorage.getItem("myhs-popup-offen") || ""; } catch (e) { /* ohne Speicher */ }
+  /* Beim Bearbeiten ist höchstens ein Pop-up aufgeklappt, dazu die Pop-ups, in denen es liegt (Untermenü).
+     Beide Listen von außen nach innen. Bleibt nach dem Speichern offen */
+  const MERKER = { offen: [], karten: [] };
+  try { MERKER.offen = JSON.parse(sessionStorage.getItem("myhs-popup-offen") || "[]"); } catch (e) { /* ohne Speicher */ }
+  if (!Array.isArray(MERKER.offen)) MERKER.offen = [];
   const hashVon = (h) => { let x = String(h || ""); try { x = decodeURIComponent(x); } catch (e) { /* so lassen */ } return x && x[0] !== "#" ? `#${x}` : x; };
   const huiRoot = (el) => { for (let n = el; n; n = n.assignedSlot || n.parentNode || n.host) if (n.localName === "hui-root") return n.shadowRoot; return null; };
 
@@ -1135,10 +1148,122 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   /* Zwei Bilder abwarten: dann ist gezeichnet, was bis hier gebaut wurde */
   const gezeichnet = () => new Promise((fertig) => { requestAnimationFrame(() => requestAnimationFrame(fertig)); setTimeout(fertig, 250); });
 
+  /*
+   * Pop-ups aus anderen Ansichten und Dashboards: Jedes Pop-up muss nur einmal angelegt sein.
+   * Reihenfolge: eigene Ansicht, übrige Ansichten dieses Dashboards, andere Dashboards.
+   * Gesucht wird in der Konfiguration, die Home Assistant ohnehin geladen hat.
+   */
+  const istPopup = (c) => c?.type === "custom:myhs-popup-card";
+  const VERZEICHNIS = new WeakMap(), GAESTE = new WeakMap(), bretter = new Map();
+  const verzeichnis = (config) => {
+    let v = VERZEICHNIS.get(config);
+    if (v) return v;
+    v = new Map();
+    const lesen = (o, ansicht, eltern) => {
+      if (!o || typeof o !== "object") return;
+      if (Array.isArray(o)) { for (const x of o) lesen(x, ansicht, eltern); return; }
+      let innen = eltern;
+      if (typeof o.hash === "string" && typeof o.type === "string") {
+        const h = hashVon(o.hash);
+        if (!v.has(h)) v.set(h, []);
+        v.get(h).push({ c: o, ansicht, eltern, eigen: istPopup(o) });
+        if (istPopup(o)) innen = o;
+      }
+      for (const k in o) if (o[k] && typeof o[k] === "object") lesen(o[k], ansicht, innen);
+    };
+    (config.views || []).forEach((a, i) => lesen(a, i, null));
+    VERZEICHNIS.set(config, v);
+    return v;
+  };
+
+  const haupt = () => document.querySelector("home-assistant");
+  const huiRootJetzt = () => {
+    let n = haupt();
+    for (const s of ["home-assistant-main", "ha-panel-lovelace", "hui-root"]) n = n?.shadowRoot?.querySelector(s);
+    return n || null;
+  };
+
+  /* Bekommt jede Änderung von Home Assistant und reicht sie an die offenen Pop-ups aus anderen Ansichten weiter */
+  const BOTE = { set hass(h) {
+    if (!h) return;
+    for (const k of stapel) if (k._gast) k.hass = h;
+  } };
+  let gemeldet = false, warten = 0, versuche = 0;
+  const anmelden = () => {
+    const ha = haupt();
+    if (gemeldet || !ha?.provideHass) return;
+    gemeldet = true;
+    ha.provideHass(BOTE);
+  };
+  /* Dashboard noch nicht geladen, z. B. direkt nach dem Start: gleich noch einmal, höchstens 15 Sekunden */
+  const spaeter = () => {
+    clearTimeout(warten);
+    if (versuche++ < 100) warten = setTimeout(() => abgleich(true), 150);
+    return undefined;
+  };
+
+  /* Andere Dashboards werden erst geladen, wenn die Adresse im eigenen nicht vorkommt */
+  let geaendert = null;
+  const fremde = (h, eigenes) => {
+    geaendert ||= h.connection?.subscribeEvents?.(() => bretter.clear(), "lovelace_updated")?.catch?.(() => {}) || true;
+    return Object.values(h.panels || {}).filter((p) => p.component_name === "lovelace" && p.url_path !== eigenes && (!p.require_admin || h.user?.is_admin)).map((p) => {
+      let b = bretter.get(p.url_path);
+      if (!b) {
+        b = { fertig: false, config: null };
+        bretter.set(p.url_path, b);
+        h.callWS({ type: "lovelace/config", url_path: p.url_path === "lovelace" ? null : p.url_path, force: false })
+          .then((c) => { b.config = c; }, () => { /* kein eigenes Dashboard angelegt */ })
+          .then(() => { b.fertig = true; abgleich(); });
+      }
+      return b;
+    });
+  };
+
+  /* Pop-up aus einer anderen Ansicht. null = gibt es nicht, undefined = wird noch geladen */
+  const gast = (hash) => {
+    anmelden();
+    const root = huiRootJetzt(), h = haupt()?.hass, config = root?.lovelace?.config;
+    if (!location.pathname || !h) return spaeter();
+    if (!root) return h.panels?.[location.pathname.split("/")[1]]?.component_name === "lovelace" ? spaeter() : null;
+    if (!config) return spaeter();
+    const [, brett, pfad] = location.pathname.split("/");
+    if (root.panel?.url_path && root.panel.url_path !== brett) return spaeter();
+    versuche = 0;
+    if (root.lovelace.editMode) return null;
+    const ansichten = config.views || [], name = (() => { try { return decodeURIComponent(pfad || ""); } catch (e) { return pfad; } })();
+    let da = ansichten.findIndex((a) => a.path && a.path === name);
+    if (da < 0) da = Number(name) || 0;
+    const treffer = verzeichnis(config).get(hash) || [];
+    // Liegt es in der sichtbaren Ansicht, öffnet es sich selbst, auch ein Pop-up der Bubble Card
+    if (treffer.some((x) => x.ansicht === da && !x.eltern)) return null;
+    const passend = (liste) => liste.filter((x) => x.eigen && (x.c.visibility || []).every((b) => erfuellt(b, h)));
+    const offen = stapel.map((k) => k._c), hier = passend(treffer);
+    let t = hier.find((x) => offen.includes(x.eltern)) || hier.find((x) => x.ansicht === da) || hier[0];
+    if (!t && !treffer.some((x) => x.eigen)) {
+      const andere = fremde(h, brett);
+      for (const b of andere) if (!t && b.config) t = passend(verzeichnis(b.config).get(hash) || [])[0];
+      if (!t && andere.some((b) => !b.fertig)) return undefined;
+    }
+    if (!t) return null;
+    let k = GAESTE.get(t.c);
+    if (!k) {
+      k = document.createElement("myhs-popup-card");
+      k._gast = true;
+      k.setConfig(t.c);
+      GAESTE.set(t.c, k);
+    }
+    if (k._root !== root.shadowRoot) { k._abbauen(); k._root = root.shadowRoot; }
+    k.hass = h;
+    return k;
+  };
+
   /* Adresse und sichtbares Pop-up abgleichen */
   const abgleich = (sofort) => {
     const h = hashVon(location.hash), oben = stapel[stapel.length - 1];
-    const ziel = h.length > 1 ? [...KARTEN].reverse().find((k) => k.passt()) : null;
+    clearTimeout(warten);
+    if (oben?._gast && oben._hash === h && oben._flaeche?.isConnected && !oben._flaeche.hidden) return;   // schon zu sehen
+    const ziel = h.length > 1 ? [...KARTEN].reverse().find((k) => k.passt()) || gast(h) : null;
+    if (ziel === undefined) return;
     if (ziel === oben || (!ziel && !oben)) return;
     if (!ziel) {
       for (const k of stapel.splice(0)) k === oben ? k._schliessen(sofort) : k._weg();
@@ -1167,7 +1292,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     if (e.hasUAVisualTransition === true || (IOS && e.isTrusted && performance.now() - getippt > 1000)) gewischt = performance.now();
     getippt = -1e9;
   }, true);
-  for (const t of ["popstate", "location-changed", "hashchange"]) window.addEventListener(t, () => abgleich(wischen()));
+  for (const t of ["popstate", "location-changed", "hashchange"]) window.addEventListener(t, () => { versuche = 0; abgleich(wischen()); });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && stapel.length && !e.defaultPrevented && !e.composedPath().some((n) => /dialog/.test(n.localName || ""))) history.back();
   });
@@ -1201,7 +1326,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       clearTimeout(this._uhr);
       this._root = huiRoot(this);
       KARTEN.delete(this);
-      KARTEN.add(this);
+      if (!this._imPopup()) KARTEN.add(this);      // Untermenüs öffnet „gast“, unabhängig vom Pop-up darüber
       this._platzhalter();
       abgleich(true);
     }
@@ -1215,6 +1340,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         this._abbauen();
       }, 50);
     }
+
+    _imPopup() { for (let n = this.parentNode; n; n = n.parentNode || n.host) if (n.localName === "myhs-popup-flaeche") return true; return false; }
+
+    /* Pop-ups, in denen dieses beim Bearbeiten liegt, von außen nach innen */
+    _darueber() { const l = []; for (let n = this.parentNode; n; n = n.assignedSlot || n.parentNode || n.host) if (n instanceof MyhsPopup) l.unshift(n); return l; }
 
     /* Beim Bearbeiten: Inhalt wie ein Abschnitt, sonst belegt die Karte keinen Platz */
     _platzhalter() {
@@ -1230,7 +1360,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 
     _abschnittWeg() {
       this._sektion = this._rahmenEl = this._inhalt = null;
-      if (MERKER.karte === this) MERKER.karte = null;
+      const i = MERKER.karten.indexOf(this);
+      if (i >= 0) MERKER.karten.length = i;
     }
 
     _abschnitt() {
@@ -1240,7 +1371,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const titel = neu("div", "display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 48px 0 14px;font-size:14px;cursor:pointer;user-select:none;-webkit-user-select:none");
       this._pfeil = neu("span", "flex:none;width:7px;height:7px;margin:0 6px 0 2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;opacity:.7;transition:transform .2s ease");
       titel.append(this._pfeil, neu("span", "font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", kopf?.title || c.name || this._hash),
-        neu("span", "opacity:.6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", `${this._hash} · ${karten.length} Karten`));
+        neu("span", "opacity:.6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", `${this._darueber().length ? "Untermenü " : ""}${this._hash} · ${karten.length} Karten`));
       this._inhalt = neu("div", "display:none;padding:0 12px 12px;box-sizing:border-box");
       box.append(titel, this._inhalt);
       this._sektion = null;
@@ -1252,15 +1383,17 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       titel.tabIndex = 0;
       const umschalten = () => {
         const oben = this.getBoundingClientRect().top, auf = !this._sektion;
-        if (auf && MERKER.karte && MERKER.karte !== this) MERKER.karte._zuklappen();
+        const bleiben = this._darueber();
+        if (auf) MERKER.karten.find((k, i) => k !== bleiben[i] && k !== this)?._zuklappen();
         auf ? this._aufklappen() : this._zuklappen();
-        try { sessionStorage.setItem("myhs-popup-offen", MERKER.offen); } catch (e) { /* egal */ }
+        try { sessionStorage.setItem("myhs-popup-offen", JSON.stringify(MERKER.offen)); } catch (e) { /* egal */ }
         window.scrollBy(0, this.getBoundingClientRect().top - oben);      // die angetippte Zeile bleibt unter dem Finger
       };
       titel.addEventListener("click", umschalten);
       titel.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); umschalten(); } });
       for (const t of ["pointerdown", "touchstart", "dragstart"]) this._inhalt.addEventListener(t, () => this._sektionAktuell(), { capture: true, passive: true });
-      if (MERKER.offen === this._hash && !(MERKER.karte?.isConnected && MERKER.karte !== this)) this._aufklappen();     // nach dem Speichern sofort, damit nichts springt
+      const tiefe = this._darueber().length, schon = MERKER.karten[tiefe];
+      if (MERKER.offen[tiefe] === this._hash && !(schon?.isConnected && schon !== this)) this._aufklappen();     // nach dem Speichern sofort, damit nichts springt
     }
 
     _drehen(auf) { this._pfeil.style.transform = auf ? "translateY(-2px) rotate(45deg)" : "rotate(-45deg)"; }
@@ -1275,8 +1408,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._inhalt.replaceChildren(h);
       this._inhalt.style.display = "block";
       this._drehen(true);
-      MERKER.karte = this;
-      MERKER.offen = this._hash;
+      const oben = this._darueber(), tiefer = MERKER.offen[oben.length] === this._hash ? MERKER.offen.slice(oben.length + 1) : [];
+      MERKER.karten = [...oben, this];
+      MERKER.offen = [...oben.map((k) => k._hash), this._hash, ...tiefer];     // tiefer: nach dem Speichern klappt auch das Untermenü wieder auf
       if (!this._neuePfade(q)) this._nurHier(h);
     }
 
@@ -1284,7 +1418,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._sektion = null;
       this._inhalt?.replaceChildren();
       if (this._inhalt) { this._inhalt.style.display = "none"; this._drehen(false); }
-      if (MERKER.karte === this) { MERKER.karte = null; MERKER.offen = ""; }
+      const i = MERKER.karten.indexOf(this);
+      if (i >= 0) { MERKER.karten.length = i; MERKER.offen.length = Math.min(i, MERKER.offen.length); }
     }
 
     /* Seit Home Assistant 2026.11 sind Pfade Listen wie ["views", 0, "sections", 1, "cards", 2] und beliebig tief */
@@ -1349,7 +1484,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
     _fuellen() {
       if (!this._flaeche || this._teile) return;
       const g = this._flaeche.shadowRoot.querySelector(".bubble-cards-container");
-      this._teile = (this._c.cards || []).map((c) => {
+      this._teile = (this._c.cards || []).filter((c) => !istPopup(c)).map((c) => {
         const w = document.createElement("div"), k = document.createElement("hui-card");
         w.className = "card";
         const masse = () => {
@@ -1421,6 +1556,9 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       this._laeufe = [];
       this._flaeche.parentNode.append(this._flaeche);     // zuletzt geöffnet = oben
       this._rolle.scrollTop = 0;
+      // Aus einem anderen Pop-up geöffnet: Der Knopf oben links führt dorthin zurück und zeigt deshalb einen Pfeil
+      this._blatt.style.setProperty("--myhs-popup-zu", davor ? "none" : "block");
+      this._blatt.style.setProperty("--myhs-popup-zurueck", davor ? "block" : "none");
       const fertig = () => { if (davor && stapel[stapel.length - 1] !== davor) davor._weg(); };
       if (ohne) { fertig(); return; }
       // Erst unsichtbar fertig bauen, dann das ganze Pop-up in einem Zug über die Seite blenden. Nichts bewegt oder verschiebt sich dabei
@@ -1506,6 +1644,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
 
   customElements.define("myhs-popup-editor", MyhsPopupEditor);
   customElements.define("myhs-popup-card", MyhsPopup);
+  abgleich(true);      // auch in Ansichten ohne eigenes Pop-up, z. B. nach dem Start mit #name in der Adresse
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "myhs-popup-card", name: "MYHS Pop-up", description: "Pop-up über die Adresse (#name), öffnet sich wie eine Unterseite" });
 })();
