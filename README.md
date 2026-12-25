@@ -77,7 +77,7 @@ routes:
 
 Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `more-info`, `assist`, `url`, `fire-dom-event`.
 
-`star`, `house-add`, `rooms`, `categories`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
+Die Karte zeigt genau die Icons, die in Home Assistant hinterlegt sind (`mdi:`, `local:` usw.), eigene Zeichnungen enthält sie nicht. Soll ein Icon ausgewählt gefüllt sein, die gefüllte Variante über `icon_selected` angeben.
 
 ## Kopfleiste
 

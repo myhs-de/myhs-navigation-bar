@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.8.0
+
+- Navigationsleiste: die fest eingebauten, eigenen Icons sind entfernt (`star`, `house-add`, `door-open`, `octagon`, `rooms`, `categories`). Die Karte nutzt jetzt immer die in Home Assistant hinterlegten Icons
+- Ein gefülltes Icon bei Auswahl gibt es nur noch, wenn `icon_selected` angegeben ist
+
 ## 1.7.0
 
 - Navigationsleiste: `rooms` und `categories` sind jetzt fest eingebaut, als Linie und gefüllt, in Größe und Linienstärke passend zu `star` und `house-add`
