@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.10.0
+
+- Navigationsleiste: die vier vorgegebenen Icons sind ausgewählt wieder gefüllt, ohne `icon_selected` anzugeben. Genutzt werden die hinterlegten Icons `star-filled`, `house-add-filled`, `rooms-filled` und `categories-filled`
+
 ## 1.9.0
 
 - Navigationsleiste: Favoriten, Zentral, Räume und Gewerke sind vorgegeben, `type: custom:myhs-navigation-bar` reicht. Die Ziele gelten automatisch für das Dashboard, in dem die Karte liegt

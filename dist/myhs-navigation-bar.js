@@ -63,7 +63,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.9.0";
+  const NAME = "kachel-navbar", VERSION = "1.10.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Aussehen ---------- */
@@ -493,9 +493,14 @@ var MyhsSeitengrund = class {
     // Eigene „routes“ gehen immer vor
     _mitVorgaben(root) {
       const c = this._eigene;
-      if (!c.routes?.length) return { ...c, routes: vorgaben(root) };
-      // Fehlt nur das Icon, gilt das vorgegebene an dieser Stelle
-      return { ...c, routes: c.routes.map((r, i) => (r.icon || !VORGABEN[i] ? r : { ...r, icon: VORGABEN[i].icon })) };
+      const routes = c.routes?.length ? c.routes : vorgaben(root);
+      return { ...c, routes: routes.map((r, i) => {
+        // Fehlt nur das Icon, gilt das vorgegebene an dieser Stelle
+        const icon = r.icon || VORGABEN[i]?.icon;
+        // Die vier vorgegebenen Icons sind ausgewählt gefüllt
+        const voll = r.icon_selected || (VORGABEN.some((v) => v.icon === icon) ? `${icon}-filled` : undefined);
+        return { ...r, icon, icon_selected: voll };
+      }) };
     }
 
     set hass(h) { this._hass = h; }
@@ -586,7 +591,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.9.0";
+  const NAME = "kachel-topbar", VERSION = "1.10.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `

@@ -57,6 +57,8 @@ routes:
     url: /dashboard-mobil/zentral
 ```
 
+Ausgewählt zeigen die vier Icons ihre gefüllte Version (`local:star-filled`, `local:house-add-filled`, `local:rooms-filled`, `local:categories-filled`). Alle acht SVGs müssen im Ordner `custom_icons` liegen.
+
 Fehlt bei einem Eintrag das `icon`, gilt das vorgegebene an dieser Stelle (1. Stern, 2. Haus, 3. Räume, 4. Gewerke).
 
 | Option | Bedeutung | Standard |
@@ -90,7 +92,7 @@ routes:
 
 Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `more-info`, `assist`, `url`, `fire-dom-event`.
 
-Die Karte zeigt genau die Icons, die in Home Assistant hinterlegt sind (`mdi:`, `local:` usw.), eigene Zeichnungen enthält sie nicht. Soll ein Icon ausgewählt gefüllt sein, die gefüllte Variante über `icon_selected` angeben.
+Die Karte zeigt genau die Icons, die in Home Assistant hinterlegt sind (`mdi:`, `local:` usw.), eigene Zeichnungen enthält sie nicht. Soll ein anderes als die vier vorgegebenen Icons ausgewählt gefüllt sein, die gefüllte Variante über `icon_selected` angeben.
 
 ## Kopfleiste
 
