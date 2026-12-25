@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.45.0";
+  const NAME = "kachel-navbar", VERSION = "1.46.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.45.0";
+  const NAME = "kachel-topbar", VERSION = "1.46.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -694,7 +694,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 }
 /* Hauptansichten: MYHS-Logo statt des Namens */
 .haupt .titel.logo { background: none; -webkit-text-fill-color: currentColor; padding-left: 0; line-height: 0; overflow: visible; color: var(--myhs-header-logo-color, var(--primary-text-color)); }
-.titel.logo svg { display: inline-block; vertical-align: middle; height: calc(var(--myhs-header-logo-size, 38) * var(--kt-e)); width: auto; pointer-events: none; }
+.titel.logo svg { display: inline-block; vertical-align: middle; width: calc(var(--myhs-header-logo-width, 76) * var(--kt-e)); height: auto; pointer-events: none; }
 .titel.logo img { display: inline-block; vertical-align: middle; width: auto; height: auto; pointer-events: none;
   max-height: calc(var(--myhs-header-logo-size, 38) * var(--kt-e)); max-width: calc(var(--myhs-header-logo-width, 76) * var(--kt-e)); }
 .titel.logo ha-icon { display: inline-flex; pointer-events: none; --mdc-icon-size: calc(var(--myhs-header-logo-size, 36) * var(--kt-e)); color: inherit; }
@@ -720,8 +720,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     bell: ["M24 13.7C19.4 13.7 16.3 17 16.3 21.4C16.3 25.8 15.2 27.8 13.7 29.4C12.8 30.4 13.4 31.6 14.6 31.6H33.4C34.6 31.6 35.2 30.4 34.3 29.4C32.8 27.8 31.7 25.8 31.7 21.4C31.7 17 28.6 13.7 24 13.7ZM20.8 31.6A3.2 3.2 0 0 0 27.2 31.6", 1.3],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
-  // MYHS-Logo in der Farbe des Textes
-  const LOGO = `<svg viewBox="0 0 195.5 100" aria-hidden="true"><g fill="none" stroke="currentColor"><path stroke-width="7.4" stroke-miterlimit="10" d="M3.9 100V56.6L78.5 4.6L137.4 45.9H158.5"/><circle cx="166.8" cy="45.1" r="7" stroke-width="4.8"/><path stroke-width="8.4" d="M193.7 67.7H165.9A6.95 6.95 0 0 0 165.9 81.6H184.3A6.95 6.95 0 0 1 184.3 95.5H155.7"/></g><path fill="currentColor" d="M14.8 100V63.5H23.2L37.1 78.2L51.3 63.5H59.9V100H50.8V78.6L37.1 91L23.8 78.6V100ZM62.5 63.5H73.4L84.6 76.6L95.8 63.5H107.1L89.2 84.6V100H80V84.6ZM109.8 100V63.5H118.6V77.1H140.4V63.5H149.5V100H140.4V86.2H118.6V100Z"/></svg>`;
+  // MYHS-Schriftzug in der Farbe des Textes
+  const LOGO = `<svg viewBox="14.8 63.5 180.7 36.5" aria-hidden="true"><path fill="currentColor" d="M14.8 100V63.5H23.2L37.1 78.2L51.3 63.5H59.9V100H50.8V78.6L37.1 91L23.8 78.6V100ZM62.5 63.5H73.4L84.6 76.6L95.8 63.5H107.1L89.2 84.6V100H80V84.6ZM109.8 100V63.5H118.6V77.1H140.4V63.5H149.5V100H140.4V86.2H118.6V100Z"/><path fill="none" stroke="currentColor" stroke-width="8.4" d="M193.7 67.7H165.9A6.95 6.95 0 0 0 165.9 81.6H184.3A6.95 6.95 0 0 1 184.3 95.5H155.7"/></svg>`;
   const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:bell": "bell", "local:search": "search" };
   const TEMPERATUR = "sensor.aussentemperatur_zentral", EREIGNISSE = "binary_sensor.fenster_zentral";
   const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, var(--custom_red, #f44336))" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);

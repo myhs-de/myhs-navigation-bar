@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.46.0
+
+- Kopfleiste: Das vorgegebene Logo der Hauptansichten ist jetzt der Schriftzug MYHS ohne Haus, größer lesbar und in der Textfarbe des Themes. Breite im Theme: `myhs-header-logo-width` (vorgegeben 76)
+
 ## 1.45.0
 
 - Kopfleiste: `logo` nimmt auch ein eigenes Bild, z. B. `logo: /local/logo.png`. Größte Breite und Höhe im Theme: `myhs-header-logo-width` (vorgegeben 76) und `myhs-header-logo-size` (vorgegeben 38)
