@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.11.0
+
+- Navigationsleiste: die vier vorgegebenen Icons sind in der Karte enthalten, normal und gefüllt. Sie erscheinen sofort und fehlen nicht mehr, wenn die Dateien in `custom_icons` nicht vorhanden sind
+
 ## 1.10.0
 
 - Navigationsleiste: die vier vorgegebenen Icons sind ausgewählt wieder gefüllt, ohne `icon_selected` anzugeben. Genutzt werden die hinterlegten Icons `star-filled`, `house-add-filled`, `rooms-filled` und `categories-filled`
