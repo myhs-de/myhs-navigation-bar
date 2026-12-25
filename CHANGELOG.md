@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.16.0
+
+- Kopfleiste: Glocke für Ereignisse, neu gezeichnet im Linienstil der übrigen Icons. Das Zeitungs-Symbol gibt es weiter mit `icon: news`
+- Kopfleiste: alle Icons größer
+
 ## 1.15.1
 
 - Kopfleiste: Buttons sitzen etwas höher, Titel etwas größer
