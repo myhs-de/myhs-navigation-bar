@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.19.0";
+  const NAME = "kachel-navbar", VERSION = "1.20.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -621,7 +621,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.19.0";
+  const NAME = "kachel-topbar", VERSION = "1.20.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -694,12 +694,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     bell: ["M24 13.7C19.4 13.7 16.3 17 16.3 21.4C16.3 25.8 15.2 27.8 13.7 29.4C12.8 30.4 13.4 31.6 14.6 31.6H33.4C34.6 31.6 35.2 30.4 34.3 29.4C32.8 27.8 31.7 25.8 31.7 21.4C31.7 17 28.6 13.7 24 13.7ZM20.8 31.6A3.2 3.2 0 0 0 27.2 31.6", 1.3],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
-  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "bell", "local:search": "search" };
+  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "news", "local:search": "search" };
   const TEMPERATUR = "sensor.aussentemperatur_zentral";
   // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (grün) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "bell", name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "news", name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -744,7 +744,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
-        b.classList.toggle("gruen", i.highlight ?? (GLEICH[i.icon] || i.icon) === "bell");   // die Glocke ist von sich aus grün
+        b.classList.toggle("gruen", i.highlight ?? ["news", "bell"].includes(GLEICH[i.icon] || i.icon));   // Ereignisse sind von sich aus grün
         this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
         (i.icon ? rechts : links).append(b);   // Werte stehen links neben dem Button, Icons rechts
         return b;
@@ -822,7 +822,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell" }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "news" }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }

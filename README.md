@@ -124,7 +124,7 @@ button: back
 | `pipeline_id` | Assist-Pipeline der Suche | bevorzugte |
 | `items` | Eigene Inhalte: mit `icon` runder Button rechts, ohne `icon` Wert links | Temperatur, Ereignisse, Suche (bei `button: menu`) |
 | `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
-| `items[].highlight` | Button grün füllen | bei der Glocke `true`, sonst `false` |
+| `items[].highlight` | Button grün füllen | bei Zeitung und Glocke `true`, sonst `false` |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
 | `top` | Abstand der Buttons oben in px | wie iOS |

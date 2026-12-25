@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.20.0
+
+- Kopfleiste: Zeitung für Ereignisse, auch wenn unter `items` noch `local:bell` eingetragen ist. Die Glocke gibt es mit `icon: bell`
+
 ## 1.19.0
 
 - Kopfleiste: neu gezeichnete Glocke für Ereignisse, immer im grünen Button, auch wenn sie unter `items` eingetragen ist (`highlight: false` schaltet das Grün ab)
