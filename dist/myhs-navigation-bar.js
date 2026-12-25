@@ -63,12 +63,13 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.6.4";
+  const NAME = "kachel-navbar", VERSION = "1.7.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
   const L = 'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
   const F = 'fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+  const S = L.replace('linecap="round"', 'linecap="butt"'); // gerade Linienenden
   const ACHT = "M7.36 .875H16.64L23.125 7.36V16.64L16.64 23.125H7.36L.875 16.64V7.36Z";
   const PLUS = `<path ${L} d="M18.45 13.75V23.1M13.75 18.45H23.1"/>`;
   const FLUEGEL = `<path ${L} d="M19.7 2.65Q21.4 2.9 21.4 4.8V19.2Q21.4 21.1 19.7 21.45"/>`;
@@ -91,6 +92,12 @@ var MyhsSeitengrund = class {
       `<path ${L} d="${TUER}"/><path ${L} d="M11.95 12.9H12.95"/>${FLUEGEL}`,
       maske('<path d="M11.95 12.9H12.95" stroke="#000" stroke-width="1.9" stroke-linecap="round"/>', `<path ${F} d="${TUER}"/>`) + FLUEGEL],
     octagon: () => [`<path ${L} d="${ACHT}"/>`, `<path ${F} d="${ACHT}"/>`],
+    rooms: () => [
+      `<path ${S} d="M4.29 3.08H19.71C20.38 3.08 20.93 3.62 20.93 4.29V19.71C20.93 20.38 20.38 20.93 19.71 20.93H4.29C3.62 20.93 3.08 20.38 3.08 19.71V4.29C3.08 3.62 3.62 3.08 4.29 3.08ZM12.82 3.08V11.77C12.82 12.35 12.35 12.82 11.77 12.82H3.08"/>`,
+      `<path fill="currentColor" d="M13.69 5H13.69V2.2H19.71Q20.58 2.2 21.19 2.81Q21.8 3.42 21.8 4.29V19.71Q21.8 20.58 21.19 21.19Q20.58 21.8 19.71 21.8H4.29Q3.42 21.8 2.81 21.19Q2.2 20.58 2.2 19.71L2.2 13.69H5V13.69H11.77Q12.57 13.69 13.13 13.13Q13.69 12.57 13.69 11.77ZM4.29 2.2H11.94V3.08H11.94V11.77Q11.94 11.94 11.77 11.94H3.08V11.94H2.2L2.2 4.29Q2.2 3.42 2.81 2.81Q3.42 2.2 4.29 2.2Z"/>`],
+    categories: () => [
+      `<path ${S} d="M9.84 1.43C4.6 1.43 1.43 4.6 1.43 9.84M14.16 1.43C19.4 1.43 22.57 4.6 22.57 9.84M22.57 14.16C22.57 19.4 19.4 22.57 14.16 22.57M9.84 22.57C4.6 22.57 1.43 19.4 1.43 14.16"/>`,
+      `<path fill="currentColor" d="M13.1 23.45V13.1H23.45V14.16Q23.45 18.45 20.95 20.95Q18.45 23.45 14.16 23.45ZM10.9 13.1V23.45H9.84Q5.55 23.45 3.05 20.95Q0.55 18.45 0.55 14.16L0.55 13.1ZM23.45 10.9H13.1V0.55L14.16 0.55Q18.45 0.55 20.95 3.05Q23.45 5.55 23.45 9.84ZM9.84 0.55 10.9 0.55V10.9H0.55L0.55 9.84Q0.55 5.55 3.05 3.05Q5.55 0.55 9.84 0.55Z"/>`],
   };
 
   /* ---------- Aussehen ---------- */
@@ -587,7 +594,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.6.4";
+  const NAME = "kachel-topbar", VERSION = "1.7.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `

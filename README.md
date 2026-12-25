@@ -40,9 +40,9 @@ routes:
     url: /dashboard-mobil/favoriten
   - icon: local:house-add
     url: /dashboard-mobil/zentral
-  - icon: local:door-open
+  - icon: local:rooms
     url: /dashboard-mobil/gebaude
-  - icon: local:octagon
+  - icon: local:categories
     url: /dashboard-mobil/gewerke
 ```
 
@@ -66,7 +66,7 @@ routes:
     hold_action:
       action: navigate
       navigation_path: /dashboard-mobil/zentral#lichtzentral
-  - icon: local:octagon
+  - icon: local:categories
     url: /dashboard-mobil/gewerke
     hold_action:
       action: perform-action
@@ -77,7 +77,7 @@ routes:
 
 Möglich sind alle Aktionen aus Home Assistant: `navigate`, `perform-action`, `more-info`, `assist`, `url`, `fire-dom-event`.
 
-`star`, `house-add`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
+`star`, `house-add`, `rooms`, `categories`, `door-open` und `octagon` (mit oder ohne `local:`) sind fest eingebaut, als Linie und gefüllt. Bei allen anderen Icons lässt sich die gefüllte Variante über `icon_selected` angeben.
 
 ## Kopfleiste
 

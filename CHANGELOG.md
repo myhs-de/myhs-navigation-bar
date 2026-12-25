@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.7.0
+
+- Navigationsleiste: `rooms` und `categories` sind jetzt fest eingebaut, als Linie und gefüllt, in Größe und Linienstärke passend zu `star` und `house-add`
+- `icon_selected` ist für diese beiden Icons nicht mehr nötig
+
 ## 1.6.4
 
 - Kopfleiste und Navigationsleiste übernehmen den tatsächlich sichtbaren Hintergrund der Ansicht, unabhängig vom Theme: Farbe, Verlauf, Bild, Deckkraft, Hell/Dunkel und eigene Hintergründe einzelner Ansichten
