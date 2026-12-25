@@ -4,8 +4,66 @@
  * Pro Dashboard gibt es nur eine Leiste. Sie liegt neben den Ansichten, nicht darin:
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
+
+/*
+ * Seitengrund – zeichnet in „feld“ genau den Hintergrund, den die Ansicht gerade wirklich zeigt.
+ * Gelesen wird das fertige Ergebnis von Home Assistant, daher egal ob Theme, Bild, Farbe,
+ * Hell/Dunkel oder ein eigener Hintergrund der Ansicht.
+ */
+var MyhsSeitengrund = class {
+  constructor(feld) {
+    this.feld = feld;
+    this.bild = document.createElement("i");
+    feld.append(this.bild);
+    this.bald = () => { this.uhr ||= requestAnimationFrame(() => { this.uhr = 0; this.zeichnen(); }); };
+    this.rollen = () => { if (this.mit) this.bald(); };
+  }
+
+  start(root) {
+    this.stopp();
+    const q = this.q = root?.querySelector("hui-view-background");
+    if (!q) return;
+    this.waechter = new MutationObserver(this.bald);
+    for (const e of [q, q.parentElement, document.documentElement, document.body]) if (e) this.waechter.observe(e, { attributes: true, attributeFilter: ["style", "class", "fixed-background"] });
+    this.groesse = new ResizeObserver(this.bald);
+    this.groesse.observe(q);
+    this.groesse.observe(this.feld);
+    window.addEventListener("scroll", this.rollen, { passive: true, capture: true });
+    this.spaeter = [300, 1500].map((ms) => setTimeout(this.bald, ms));   // falls UIX oder card-mod später dazukommt
+    this.zeichnen();
+  }
+
+  stopp() {
+    this.waechter?.disconnect();
+    this.groesse?.disconnect();
+    window.removeEventListener("scroll", this.rollen, { capture: true });
+    (this.spaeter || []).forEach(clearTimeout);
+    cancelAnimationFrame(this.uhr);
+    this.uhr = 0;
+    this.q = null;
+  }
+
+  zeichnen() {
+    const q = this.q;
+    if (!q?.isConnected) return;
+    const c = getComputedStyle(q), b = this.bild.style, f = this.feld.getBoundingClientRect();
+    if (!f.width) return;
+    // Steht der Hintergrund fest, oder rollt er mit der Seite mit?
+    const fest = /fixed/.test(c.backgroundAttachment) && c.position !== "fixed";
+    this.mit = c.position !== "fixed" && !fest;
+    const g = fest ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : q.getBoundingClientRect();
+    if (!g.width || !g.height) return;
+    for (const k of ["backgroundImage", "backgroundColor", "backgroundSize", "backgroundPosition", "backgroundRepeat", "backgroundBlendMode", "opacity", "filter"]) if (b[k] !== c[k]) b[k] = c[k];
+    b.width = `${g.width}px`;
+    b.height = `${g.height}px`;
+    b.left = `${g.left - f.left}px`;
+    b.top = `${g.top - f.top}px`;
+    this.feld.classList.add("echt");
+  }
+};
+
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.6.3";
+  const NAME = "kachel-navbar", VERSION = "1.6.4";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -56,6 +114,9 @@
   content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 100vh;
   background: var(--lovelace-background, var(--primary-background-color, #0f0f0f)); background-attachment: scroll;
 }
+.auslauf.echt { background: var(--primary-background-color); }
+.auslauf.echt::before { display: none; }
+.auslauf i { position: absolute; }
 .leiste {
   position: relative; box-sizing: border-box; max-width: 388px; height: 58px; margin: 0 auto; padding: 5px 10px;
   display: flex; border-radius: 29px; color: #fff;
@@ -117,6 +178,7 @@
       this.kapsel = s.querySelector(".kapsel");
       this.platz = document.createElement("style");
       root.append(this.el);
+      this.grund = new MyhsSeitengrund(s.querySelector(".auslauf"));
       this.bedienen();
       // Breite nur bei echten Änderungen messen, nie während einer Bewegung
       new ResizeObserver(() => {
@@ -135,6 +197,7 @@
       this.karten.delete(karte);
       this.karten.add(karte);
       this.einrichten(karte._config);
+      this.grund.start(this.root);
       this.abgleich(erste);
       this.zeigen(erste);
     }
@@ -153,7 +216,7 @@
       this.huelle.classList.toggle("an", an);
       this.platz.textContent = this.karten.size ? PLATZ : "";
       if (this.karten.size && !this.platz.isConnected) this.root.append(this.platz);
-      if (!this.karten.size) { this.ziel = -1; }
+      if (!this.karten.size) { this.ziel = -1; this.grund.stopp(); }
     }
 
     einrichten(c) {
@@ -524,7 +587,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.6.3";
+  const NAME = "kachel-topbar", VERSION = "1.6.4";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -536,15 +599,17 @@
   font-family: inherit; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0);
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-/* Grund: derselbe Hintergrund wie die Seite, deckungsgleich in Bildschirmgröße gezeichnet; läuft unten weich aus */
+/* Grund: derselbe Hintergrund wie die Seite, deckungsgleich gezeichnet. Endet genau an der Leiste, damit nichts auf die Kacheln darunter schimmert */
 .grund {
-  position: absolute; z-index: -1; inset: 0 0 -14px; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16px); mask-image: linear-gradient(to top, transparent 0, #000 16px);
+  position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none;
 }
 .grund::before {
   content: ""; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
-  background: var(--lovelace-background, var(--background-color, var(--primary-background-color, #fff))); background-attachment: scroll;
+  background: var(--lovelace-background, var(--primary-background-color, #fff)); background-attachment: scroll;
 }
+.grund.echt { background: var(--primary-background-color); }
+.grund.echt::before { display: none; }
+.grund i { position: absolute; }
 .leiste.fest { position: relative; padding: 8px; border-radius: 12px; background: var(--background-color, var(--primary-background-color, #fff)); }
 .leiste.fest .grund { display: none; }
 @media (min-width: 1000px) {
@@ -601,7 +666,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       if (!alt || alt.locale !== h.locale || (this._c?.items || []).some((i) => i.entity && alt.states[i.entity] !== h.states[i.entity])) this._werte();
     }
 
-    set preview(p) { this._preview = !!p; this._leiste?.classList.toggle("fest", this._preview); }
+    set preview(p) { this._preview = !!p; this._leiste?.classList.toggle("fest", this._preview); if (this.isConnected) this._hinter(); }
     get preview() { return this._preview; }
 
     _bauen() {
@@ -609,6 +674,9 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="titel"></div><div class="pille glas"></div></div>`;
       const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), pille = s.querySelector(".pille");
       l.classList.toggle("fest", !!this._preview);
+      this._grund?.stopp();
+      this._grund = new MyhsSeitengrund(s.querySelector(".grund"));
+      if (this.isConnected) this._hinter();
       if (c.top != null) l.style.setProperty("--kt-oben", `${c.top}px`);
       if (c.margin != null) l.style.setProperty("--kt-rand", `${c.margin}px`);
       titel.textContent = c.title || "";
@@ -678,8 +746,18 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       });
     }
 
+    /* Hintergrund der Seite hinter der Leiste */
+    _hinter() {
+      let n = this;
+      while (n && n.localName !== "hui-root") n = n.assignedSlot || n.parentNode || n.host;
+      if (this._preview) this._grund?.stopp(); else this._grund?.start(n?.shadowRoot);
+    }
+
+    disconnectedCallback() { this._grund?.stopp(); }
+
     // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
     connectedCallback() {
+      this._hinter();
       let host = this.getRootNode()?.host;
       for (let n = 0; host && n < 4 && host.localName !== "hui-card-picker"; n++) host = host.getRootNode()?.host;
       if (host?.localName !== "hui-card-picker" || this._bild) return;

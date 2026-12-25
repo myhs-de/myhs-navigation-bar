@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.6.4
+
+- Kopfleiste und Navigationsleiste übernehmen den tatsächlich sichtbaren Hintergrund der Ansicht, unabhängig vom Theme: Farbe, Verlauf, Bild, Deckkraft, Hell/Dunkel und eigene Hintergründe einzelner Ansichten
+- Kopfleiste: kein Auslauf mehr nach unten, er schimmerte auf die Kacheln darunter
+
 ## 1.6.3
 
 - Kopfleiste: gleicher Hintergrund wie die Seite (auch bei Farbverläufen im Theme), mit weichem Übergang nach unten
