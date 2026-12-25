@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.44.0";
+  const NAME = "kachel-navbar", VERSION = "1.45.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.44.0";
+  const NAME = "kachel-topbar", VERSION = "1.45.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -695,6 +695,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 /* Hauptansichten: MYHS-Logo statt des Namens */
 .haupt .titel.logo { background: none; -webkit-text-fill-color: currentColor; padding-left: 0; line-height: 0; overflow: visible; color: var(--myhs-header-logo-color, var(--primary-text-color)); }
 .titel.logo svg { display: inline-block; vertical-align: middle; height: calc(var(--myhs-header-logo-size, 38) * var(--kt-e)); width: auto; pointer-events: none; }
+.titel.logo img { display: inline-block; vertical-align: middle; width: auto; height: auto; pointer-events: none;
+  max-height: calc(var(--myhs-header-logo-size, 38) * var(--kt-e)); max-width: calc(var(--myhs-header-logo-width, 76) * var(--kt-e)); }
 .titel.logo ha-icon { display: inline-flex; pointer-events: none; --mdc-icon-size: calc(var(--myhs-header-logo-size, 36) * var(--kt-e)); color: inherit; }
 .leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
 .linksbuendig .titel { text-align: left; }
@@ -781,7 +783,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (logo) {
         titel.setAttribute("role", gueltig(c.title_action) ? "button" : "img");
         titel.setAttribute("aria-label", c.title || "MYHS");
-        if (typeof logo === "string") {              // eigenes Symbol
+        if (typeof logo === "string" && /^(\/|https?:)/.test(logo)) {   // eigenes Bild, z. B. /local/logo.png. Fehlt es, erscheint das MYHS-Logo
+          const bild = document.createElement("img");
+          bild.alt = "";
+          bild.onerror = () => { titel.innerHTML = LOGO; };
+          bild.src = logo;
+          titel.replaceChildren(bild);
+        } else if (typeof logo === "string") {       // eigenes Symbol
           const bild = document.createElement("ha-icon");
           bild.setAttribute("icon", logo);
           titel.replaceChildren(bild);
@@ -996,12 +1004,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", logo: "MYHS-Logo statt Titel (vorgegeben in Hauptansichten)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        title: "Titel", logo: "Logo statt Titel: leer = MYHS-Logo in Hauptansichten, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
-          { name: "logo", selector: { boolean: {} } },
+          { name: "logo", selector: { text: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
           { name: "title_action", selector: { ui_action: { default_action: "none" } } },
           { name: "tint", selector: { select: { mode: "dropdown", options: [["none", "Aus"], ["yellow", "Gelb"], ["amber", "Amber"], ["orange", "Orange"], ["red", "Rot"], ["pink", "Pink"], ["purple", "Lila"], ["blue", "Blau"], ["cyan", "Türkis"], ["green", "Grün"], ["light_green", "Hellgrün"]].map(([value, label]) => ({ value, label })) } } },

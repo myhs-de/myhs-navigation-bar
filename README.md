@@ -146,7 +146,7 @@ items:
 | `items[].highlight` | `true` = Icon immer gefärbt, `false` = nie | – |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
-| `logo` | MYHS-Logo statt des Titels, auch ein eigenes Symbol wie `mdi:home` möglich | `true` bei `button: menu`, sonst `false` |
+| `logo` | MYHS-Logo statt des Titels, auch ein eigenes Bild wie `/local/logo.png` oder Symbol wie `mdi:home` möglich | `true` bei `button: menu`, sonst `false` |
 | `top` | Abstand der Buttons oben in px | wie iOS |
 | `margin` | Abstand links und rechts in px | `14` |
 | `haptic` | Vibration in der App | `true` |
