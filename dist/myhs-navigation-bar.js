@@ -5,7 +5,7 @@
  * Beim Seitenwechsel bleibt sie stehen und blendet nicht mit über.
  */
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.4.1";
+  const NAME = "kachel-navbar", VERSION = "1.4.2";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -495,7 +495,7 @@
 
   customElements.define(NAME, KachelNavbar);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: NAME, name: "MYHS Navigation Card", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
+  window.customCards.push({ type: NAME, name: "MYHS Navigation", description: "Schwebende Navigationsleiste zum Tippen und Ziehen", preview: false });
   console.info(`%c MYHS Navigation Bar %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 
@@ -503,7 +503,7 @@
  * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.4.1";
+  const NAME = "kachel-topbar", VERSION = "1.4.2";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -683,6 +683,6 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 
   customElements.define(NAME, KachelTopbar);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: NAME, name: "MYHS Header Card", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: false });
+  window.customCards.push({ type: NAME, name: "MYHS Header", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: false });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();

@@ -14,7 +14,7 @@ Schwebende Navigationsleiste für Home Assistant, zum Tippen und Ziehen.
 2. Adresse dieses Repositorys eintragen, Typ **Dashboard**, hinzufügen.
 3. **MYHS Navigation Bar** suchen und herunterladen, danach die Seite neu laden.
 
-Im Editor heißen die Karten **MYHS Navigation Card** und **MYHS Header Card**.
+Im Editor heißen die Karten **MYHS Navigation** und **MYHS Header**.
 
 ## Verwendung
 
