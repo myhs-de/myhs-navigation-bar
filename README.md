@@ -96,16 +96,16 @@ Alle anderen Icons nimmt die Karte aus Home Assistant (`mdi:`, `local:` usw.). S
 
 ## Kopfleiste
 
-Feste Kopfleiste, in derselben Datei enthalten: runder Button links, Titel, Pille rechts.
+Feste Kopfleiste, in derselben Datei enthalten: links Menü und Temperatur, Titel in der Mitte, rechts runde Buttons.
 
 ```yaml
 type: custom:myhs-header-card
 title: Favoriten
 ```
 
-Menü-Button, Außentemperatur, Glocke und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`, die Glocke zur Ansicht `ereignisse` des Dashboards, die Suche öffnet Assist.
+Menü-Button, Außentemperatur, Ereignisse und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`, der grüne Button zur Ansicht `ereignisse` des Dashboards, die Suche öffnet Assist.
 
-Für Unterseiten mit Zurück-Button, der Titel steht dann in der Mitte:
+Für Unterseiten mit Zurück-Button:
 
 ```yaml
 type: custom:myhs-header-card
@@ -116,18 +116,19 @@ button: back
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `title` | Titel | – |
-| `title_align` | Titel `left` oder `center` | bei `button: back` mittig, sonst links |
+| `title_align` | Titel `left` oder `center` | `center` |
 | `button` | `menu`, `back`, `action` (eigene Aktion) oder `none` | `menu` |
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |
 | `temperature` | Andere Entität für die Außentemperatur | `sensor.aussentemperatur_zentral` |
 | `pipeline_id` | Assist-Pipeline der Suche | bevorzugte |
-| `items` | Eigene Inhalte der Pille, ohne `icon` wird der Wert angezeigt | Temperatur, Glocke, Suche (bei `button: menu`) |
+| `items` | Eigene Inhalte: mit `icon` runder Button rechts, ohne `icon` Wert links | Temperatur, Ereignisse, Suche (bei `button: menu`) |
 | `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
+| `items[].highlight` | Button grün füllen | `false` |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
-| `top` | Abstand der Buttons oben in px | `56` |
-| `margin` | Abstand links und rechts in px | `17` |
+| `top` | Abstand der Buttons oben in px | wie iOS |
+| `margin` | Abstand links und rechts in px | `14` |
 | `haptic` | Vibration in der App | `true` |
 
 ## Weitere MYHS-Karten

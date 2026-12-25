@@ -72,7 +72,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.14.0";
+  const NAME = "kachel-navbar", VERSION = "1.15.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -618,17 +618,18 @@ var MyhsSeitengrund = class {
 })();
 
 /*
- * Kachel-Topbar – feste Kopfleiste: runder Button links, Titel, Pille rechts
+ * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.14.0";
+  const NAME = "kachel-topbar", VERSION = "1.15.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
-:host { display: block; }
+:host { display: block; --kt-e: calc(min(100vw, 430px) / 430); }   /* 1 Einheit = 1 Bildpunkt auf einem 430 breiten iPhone, unabhängig vom Seitenzoom */
 .leiste {
   position: fixed; z-index: 1; top: 0; left: 0; width: 100%; box-sizing: border-box;
-  display: flex; align-items: center; padding: var(--kt-oben, 56px) var(--kt-rand, 17px) 8px;
+  display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center;
+  padding: var(--kt-oben, calc(67 * var(--kt-e))) var(--kt-rand, calc(16 * var(--kt-e))) 2px;
   color: var(--primary-text-color);
   font-family: inherit; -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0);
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
@@ -650,12 +651,8 @@ var MyhsSeitengrund = class {
   .leiste:not(.fest) { width: calc(60% - 16px); left: calc(20% + 8px); }
   .grund::before { left: calc(-20vw - 8px); }
 }
-.glas {
-  box-sizing: border-box; flex: none; height: 38px; border-radius: 19px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary-text-color) 7%, transparent) 0%, color-mix(in srgb, var(--primary-text-color) 9%, transparent) 100%);
-  border: .5px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.035), 0 1px 2px rgba(0,0,0,.025);
-}
+.links, .rechts { display: flex; align-items: center; }
+.rechts { justify-content: flex-end; gap: calc(12 * var(--kt-e)); }
 button {
   position: relative; display: flex; align-items: center; justify-content: center; flex: none; margin: 0; padding: 0;
   border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
@@ -663,29 +660,22 @@ button {
 }
 button > * { pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
 button:active > * { transform: scale(.94); opacity: .82; }
-button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-text-color) 60%, transparent); border-radius: 19px; }
-button svg { display: block; width: 20px; height: 20px; overflow: visible; }
-button.links { width: 38px; --mdc-icon-size: 20px; }
-button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwas größere Tippfläche */
-.titel {
-  flex: 1; min-width: 0; margin: 0 12px 0 11.8px; padding-top: 2px; font-size: 23px; font-weight: 700; line-height: 1.3; letter-spacing: -.5px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-text-color) 60%, transparent); border-radius: 50%; }
+.rund {
+  width: calc(48 * var(--kt-e)); height: calc(48 * var(--kt-e)); border-radius: 50%; --mdc-icon-size: calc(22 * var(--kt-e));
+  background: var(--myhs-header-button, color-mix(in srgb, var(--primary-text-color) 2.2%, transparent));
 }
-.titel.erster { margin-left: 0; }
-/* Titel in der Mitte des Bildschirms, solange Button und Pille Platz lassen */
-.leiste.mitte { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
-.mitte .links { grid-area: 1 / 1; justify-self: start; }
-.mitte .titel { grid-area: 1 / 2; margin: 0 12px; text-align: center; }
-.mitte .pille { grid-area: 1 / 3; justify-self: end; }
-/* Pille: jedes Symbol hat dieselbe 36 px breite Fläche, dadurch sind alle Abstände gleich */
-.pille { display: flex; align-items: center; padding: 0 5px; }
-.pille:empty { display: none; }
-.pille button { width: 36px; height: 37px; --mdc-icon-size: 20px; }
-.pille button[hidden] { display: none; }
-.pille button::before { content: ""; position: absolute; inset: -4px 0; }
-.pille .wert { width: auto; padding: 0 7px 0 9px; }
-.pille .wert:last-child { padding-right: 9px; }
-.pille .wert span { font-size: 18px; font-weight: 500; line-height: 1; letter-spacing: -.1px; white-space: nowrap; font-variant-numeric: tabular-nums; position: relative; top: .5px; }
+.rund.gruen { background: var(--myhs-header-highlight, #69c350); color: #fff; }
+.rund svg { display: block; width: 100%; height: 100%; }
+.wert { height: calc(48 * var(--kt-e)); padding: 0 calc(8 * var(--kt-e)) 0 calc(13 * var(--kt-e)); }
+.wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
+.wert[hidden] { display: none; }
+.titel {
+  min-width: 0; margin: 0 calc(8 * var(--kt-e)); font-size: calc(24 * var(--kt-e)); font-weight: 700; line-height: 1.3; letter-spacing: -.3px;
+  text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+.linksbuendig .titel { text-align: left; }
 `;
 
   const melden = (el, art, detail) => {
@@ -695,19 +685,20 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   };
   const gueltig = (a) => (a && a.action && a.action !== "none" ? a : null);
   const LINKS = { menu: ["menu", "Menü"], back: ["back", "Zurück"], action: ["search", "Aktion"] };
-  // Vorgegebene Icons, alle mit gleicher Strichstärke und gleich groß wirkend. Ohne custom_icons nutzbar
+  // Vorgegebene Icons im 48er-Kreis: [Zeichnung, Strichstärke]. Ohne custom_icons nutzbar
   const FORMEN = {
-    menu: "M3 5.8H21M3 12H14.5M3 18.2H18",
-    back: "M15 4.4 7.4 12 15 19.6",
-    bell: "M12 2.9A6.3 6.3 0 0 0 5.7 9.2V12.7Q5.7 14 5 15.1L4.1 16.5A.9 .9 0 0 0 4.9 17.9H19.1A.9 .9 0 0 0 19.9 16.5L19 15.1Q18.3 14 18.3 12.7V9.2A6.3 6.3 0 0 0 12 2.9ZM9.7 21.1H14.3",
-    search: "M10.7 3.2A7.5 7.5 0 1 1 10.7 18.2 7.5 7.5 0 1 1 10.7 3.2ZM16.1 16.1 21 21",
+    menu: ["M14.7 16.4H33.3M14.7 24H26.7M14.7 31.6H30", 1.35],
+    back: ["M27.4 15.6 19 24 27.4 32.4", 1.5],
+    news: ["M35.3 19V30.3A2.3 2.3 0 0 1 30.7 30.3V17.2A1.8 1.8 0 0 0 28.9 15.4H14.5A1.8 1.8 0 0 0 12.7 17.2V30.8A1.8 1.8 0 0 0 14.5 32.6H33M16.4 19.7H27M16.4 24H20.6V28.3H16.4ZM24 24H27M24 28.3H27", 1.25],
+    bell: ["M24 15.7A5.8 5.8 0 0 0 18.2 21.5V24.7Q18.2 25.9 17.6 26.9L16.8 28.2A.8 .8 0 0 0 17.5 29.4H30.5A.8 .8 0 0 0 31.2 28.2L30.4 26.9Q29.8 25.9 29.8 24.7V21.5A5.8 5.8 0 0 0 24 15.7ZM21.9 32.4H26.1", 1.35],
+    search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
   const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:bell": "bell", "local:search": "search" };
   const TEMPERATUR = "sensor.aussentemperatur_zentral";
-  // Pille ohne eigene Angaben: Temperatur, Glocke, Suche
+  // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (grün) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "bell", name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    { icon: "news", highlight: true, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -730,8 +721,8 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
 
     _bauen() {
       const c = this._c, s = this.shadowRoot || this.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="titel"></div><div class="pille glas"></div></div>`;
-      const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), pille = s.querySelector(".pille");
+      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="links"></div><div class="titel"></div><div class="rechts"></div></div>`;
+      const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), links = s.querySelector(".links"), rechts = s.querySelector(".rechts");
       l.classList.toggle("fest", !!this._preview);
       this._grund?.stopp();
       this._grund = new MyhsSeitengrund(s.querySelector(".grund"));
@@ -742,19 +733,19 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       const art = LINKS[c.button];
       if (art) {
         const b = this._knopf(c.button_icon || art[0], art[1]);
-        b.classList.add("links", "glas");
+        b.classList.add("rund");
         const tippen = c.button === "menu" ? () => melden(this, "hass-toggle-menu", {})
           : c.button === "back" ? () => history.back() : null;
         this._druecken(b, tippen, { tap_action: c.button_action, hold_action: c.button_hold_action });
-        l.prepend(b);
+        links.append(b);
       }
-      titel.classList.toggle("erster", !art);
-      l.classList.toggle("mitte", (c.title_align || (c.button === "back" ? "center" : "left")) === "center");
+      l.classList.toggle("linksbuendig", c.title_align === "left");
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
-        b.classList.toggle("wert", !i.icon);
+        b.classList.add(i.icon ? "rund" : "wert");
+        b.classList.toggle("gruen", !!i.highlight);
         this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
-        pille.append(b);
+        (i.icon ? rechts : links).append(b);   // Werte stehen links neben dem Button, Icons rechts
         return b;
       });
       this._werte();
@@ -767,9 +758,9 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       const form = FORMEN[GLEICH[icon] || icon], NS = "http://www.w3.org/2000/svg";
       const k = form ? document.createElementNS(NS, "svg") : document.createElement(icon ? "ha-icon" : "span");
       if (form) {
-        k.setAttribute("viewBox", "0 0 24 24");
+        k.setAttribute("viewBox", "0 0 48 48");
         const p = document.createElementNS(NS, "path");
-        for (const [n, w] of Object.entries({ d: form, fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round" })) p.setAttribute(n, w);
+        for (const [n, w] of Object.entries({ d: form[0], fill: "none", stroke: "currentColor", "stroke-width": form[1], "stroke-linecap": "round", "stroke-linejoin": "round" })) p.setAttribute(n, w);
         k.append(p);
       } else if (icon) k.setAttribute("icon", icon);
       b.append(k);
@@ -830,7 +821,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell" }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "news", highlight: true }, { icon: "search" }] };
       this._preview = true;
       this._bauen();
     }
@@ -845,8 +836,8 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", title_align: "Titel ausrichten (leer = bei „Zurück“ mittig, sonst links)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
-        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Pille (leer = Temperatur, Glocke, Suche)", temperature: "Andere Außentemperatur", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+        title: "Titel", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "title", selector: { text: {} } },
@@ -862,6 +853,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
             icon: { label: "Icon (leer = Wert anzeigen)", selector: { icon: {} } },
             tap_action: { label: "Aktion beim Tippen", selector: { ui_action: { default_action: "more-info" } } },
             hold_action: { label: "Aktion beim Gedrückthalten", selector: { ui_action: { default_action: "none" } } },
+            highlight: { label: "Grün gefüllt", selector: { boolean: {} } },
             active_color: { label: "Farbe, wenn die Entität an ist", selector: { text: {} } },
             decimals: { label: "Nachkommastellen", selector: { number: { min: 0, max: 2, mode: "box" } } },
             name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },
@@ -877,7 +869,7 @@ button.links::before { content: ""; position: absolute; inset: -6px; }   /* etwa
   customElements.define(NAME, KachelTopbar);
   if (!customElements.get("myhs-header-card")) customElements.define("myhs-header-card", class extends KachelTopbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "myhs-header-card", name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Button, Titel und Pille", preview: true });
+  window.customCards.push({ type: "myhs-header-card", name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Menü, Temperatur, Titel und Buttons", preview: true });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 

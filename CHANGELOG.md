@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.15.0
+
+- Kopfleiste neu aufgebaut: links runder Menü-Button und Temperatur, Titel immer in der Mitte, rechts Ereignisse (grün) und Suche als einzelne runde Buttons. Größen passen sich dem Seitenzoom an
+- Kopfleiste: `highlight: true` füllt einen eigenen Button grün
+
 ## 1.14.0
 
 - Kopfleiste: Temperatur, Glocke und Suche sind vorgegeben, ebenso die Icons für Menü und Zurück. Es reicht der Titel, `items` und `button_icon` sind nur noch für Abweichungen nötig
