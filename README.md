@@ -133,6 +133,7 @@ items:
 | `full_height` | Pop-up am Handy bis an den oberen Bildschirmrand, `false` = Abstand aus der Bubble Card | `true` |
 | `tint` | Farbschein oben im Pop-up: `yellow`, `amber`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`, `green`, `light_green` oder `none` | am Titel erkannt |
 | `title_align` | Titel `left` oder `center` | `center` |
+| `entity` | Ohne `title`: der Name dieser Entität steht als Titel | – |
 | `button` | `menu`, `back`, `close` (Pop-up), `action` (eigene Aktion) oder `none` | `menu` |
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |

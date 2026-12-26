@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.48.1";
+  const NAME = "kachel-navbar", VERSION = "1.49.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.48.1";
+  const NAME = "kachel-topbar", VERSION = "1.49.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -766,11 +766,17 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     set hass(h) {
       const alt = this._hass;
       this._hass = h;
+      if (!this._c?.title && this._c?.entity && !this._leiste?.querySelector(".titel.logo")) {   // ohne Titel: Name des Geräts
+        const t = this._leiste?.querySelector(".titel"), n = this._entName();
+        if (t && n && t.textContent !== n) { t.textContent = n; this._passt(); }
+      }
       if (!alt || alt.locale !== h.locale || (this._c?.items || []).some((i) => i.entity && alt.states[i.entity] !== h.states[i.entity])) this._werte();
     }
 
     set preview(p) { this._preview = !!p; this._leiste?.classList.toggle("fest", this._preview); if (this.isConnected) this._hinter(); }
     get preview() { return this._preview; }
+
+    _entName() { const e = this._c?.entity && this._hass?.states[this._c.entity]; return e ? e.attributes.friendly_name || this._c.entity : ""; }
 
     _bauen() {
       const c = this._c, s = this.shadowRoot || this.attachShadow({ mode: "open" });
@@ -798,7 +804,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           bild.setAttribute("icon", logo);
           titel.replaceChildren(bild);
         } else titel.innerHTML = LOGO;
-      } else titel.textContent = c.title || "";
+      } else titel.textContent = c.title || this._entName() || "";
       document.fonts?.ready.then(() => this._passt());
       l.classList.toggle("haupt", c.button === "menu");
       const art = LINKS[c.button];
