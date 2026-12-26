@@ -115,7 +115,7 @@
 
 ## 1.23.0
 
-- Kopfleiste: Titel wie in der Loxone-App in Semibold statt Bold, in Pop-ups 24 statt 23 groß. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
+- Kopfleiste: Titel in Semibold statt Bold, in Pop-ups 24 statt 23 groß. Wem das zu dünn ist: `myhs-font-weight-strong: "700"` im Theme macht sie wieder fett
 
 ## 1.22.0
 
