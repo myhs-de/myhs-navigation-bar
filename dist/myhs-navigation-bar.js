@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.48.0";
+  const NAME = "kachel-navbar", VERSION = "1.48.1";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.48.0";
+  const NAME = "kachel-topbar", VERSION = "1.48.1";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -867,7 +867,10 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         if (gehalten) { gehalten = false; return; }
         if (!tippen && !gueltig(config.tap_action)) return;
         vibrieren("light");
-        if (tippen) tippen(); else melden(this, "hass-action", { config, action: "tap" });
+        if (tippen) return tippen();
+        // App-Links (url): kurz warten, sonst wechselt iOS in die andere App, bevor die Vibration zu spüren ist
+        const los = () => melden(this, "hass-action", { config, action: "tap" });
+        if (config.tap_action?.action === "url") setTimeout(los, 90); else los();
       });
     }
 
