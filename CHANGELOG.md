@@ -1,5 +1,12 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.50.0
+
+- Kopfleiste: Automatisches Referenzdesign für die MYHS Light-, System-, Dark- und Wallpaper-Themes (`myhs-loxone-reference: "1"`).
+- Linksbündiger Seitentitel, Semibold-Typografie, schlanke Menü-Icons, grüne Suche und passende helle/dunkle Textfarben.
+- Temperatur und eigene Werte bleiben unter dem Titel zugänglich; vorhandene Aktionen, Pop-up-Navigation und explizite Logos bleiben erhalten.
+- Optionaler Schalter `reference_style` für einzelne Kopfleisten; alle bisherigen Themes bleiben unverändert.
+
 ## 1.48.0
 
 - Pop-up: Jedes MYHS Pop-up muss nur noch einmal angelegt sein. `navigation_path: "#name"` öffnet es aus jeder Ansicht und aus jedem anderen Dashboard, die Seite dahinter bleibt stehen. Liegt in der eigenen Ansicht eines mit derselben Adresse, hat dieses Vorrang

@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.49.0";
+  const NAME = "kachel-navbar", VERSION = "1.50.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -622,7 +622,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.49.0";
+  const NAME = "kachel-topbar", VERSION = "1.50.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -704,8 +704,62 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .titel.logo ha-icon { display: inline-flex; pointer-events: none; --mdc-icon-size: calc(var(--myhs-header-logo-size, 36) * var(--kt-e)); color: inherit; }
 .leiste.linksbuendig { grid-template-columns: max-content minmax(0, 1fr) max-content; }
 .linksbuendig .titel { text-align: left; }
+/* Reference design: only active with the MYHS reference theme or reference_style: true. */
+.titelblock { display: contents; }
+.zusatz[hidden] { display: none; }
+.leiste.lx-reference {
+  --kt-ref-accent: var(--myhs-header-accent, #8DFF70);
+  --kt-ref-button: var(--myhs-header-reference-button, transparent);
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: calc(8 * var(--kt-e));
+  font-family: "MYHS Loxone Reference", "LOXONE Sans", var(--primary-font-family, sans-serif), sans-serif;
+  font-synthesis: none;
+  color: var(--primary-text-color);
+  padding-left: var(--kt-rand, calc(16 * var(--kt-e)));
+  padding-right: var(--kt-rand, calc(16 * var(--kt-e)));
+  padding-bottom: calc(8 * var(--kt-e));
+}
+.leiste.lx-reference.fest { padding: 8px; }
+.lx-reference .links { margin-left: calc(-6 * var(--kt-e)); }
+.lx-reference .links:empty { display: none; }
+.lx-reference.ohne-links { grid-template-columns: 0 minmax(0, 1fr) max-content; column-gap: 0; }
+.lx-reference.ohne-links .links { display: block; }
+.lx-reference.ohne-links .titelblock { padding-right: calc(8 * var(--kt-e)); }
+.lx-reference .titelblock { display: flex; flex-direction: column; min-width: 0; justify-content: center; }
+.lx-reference .titel, .lx-reference.haupt .titel {
+  margin: 0; padding: 0; background: none; -webkit-text-fill-color: currentColor;
+  font-size: calc(var(--myhs-header-reference-title-size, 25) * var(--kt-e));
+  font-weight: 600; line-height: 1.24; letter-spacing: 0; text-transform: none;
+  text-align: left;
+}
+.lx-reference.titel-mitte .titel { text-align: center; }
+.lx-reference .titel.logo { line-height: 0; }
+.lx-reference .titel.logo > * { filter: none; }
+.lx-reference .rechts { gap: calc(8 * var(--kt-e)); }
+.lx-reference .rund { background: var(--kt-ref-button); --mdc-icon-size: calc(23 * var(--kt-e)); }
+.lx-reference .links .rund { width: calc(40 * var(--kt-e)); }
+.lx-reference .rechts .rund:not(.suche) { width: calc(36 * var(--kt-e)); height: calc(40 * var(--kt-e)); }
+.lx-reference .rechts .rund.suche { background: var(--kt-ref-accent); color: #000; }
+.lx-reference .rechts .rund.suche.an { color: var(--an, #000); }
+.lx-reference .rechts .rund:not(.suche) svg { width: calc(44 * var(--kt-e)); height: calc(44 * var(--kt-e)); flex: none; }
+.lx-reference .zusatz:not([hidden]) { display: flex; gap: calc(8 * var(--kt-e)); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.lx-reference .zusatz .wert { height: calc(17 * var(--kt-e)); padding: 0; }
+.lx-reference .zusatz .wert span { font-size: calc(14 * var(--kt-e)); font-weight: 400; line-height: 1.2; }
+.lx-reference .zusatz .wert:not([style*="color:"]) { opacity: .8; }
+.lx-reference .zusatz .wert:focus-visible { border-radius: 4px; }
 `;
 
+  const refFonts = () => {
+    if (!document.head || document.getElementById("myhs-loxone-reference-fonts")) return;
+    const style = document.createElement("style");
+    style.id = "myhs-loxone-reference-fonts";
+    const root = (typeof window.MYHS_LOXONE_ASSET_ROOT === "string" ? window.MYHS_LOXONE_ASSET_ROOT : "/local/myhs/loxone").replace(/\/$/, "");
+    style.textContent = [400, 500, 600, 700].map((w) =>
+      '@font-face{font-family:"MYHS Loxone Reference";font-style:normal;font-weight:' + w +
+      ';font-display:swap;src:url("' + root + '/fonts/loxone-' + (w === 400 ? "regular" : "semibold") + '.woff") format("woff")}'
+    ).join("\n");
+    document.head.append(style);
+  };
   const melden = (el, art, detail) => {
     const e = new Event(art, { bubbles: true, composed: true });
     e.detail = detail;
@@ -727,6 +781,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   // MYHS-Schriftzug in der Farbe des Textes
   const LOGO = `<svg viewBox="14.8 63.5 180.7 36.5" aria-hidden="true"><path fill="currentColor" d="M14.8 100V63.5H23.2L37.1 78.2L51.3 63.5H59.9V100H50.8V78.6L37.1 91L23.8 78.6V100ZM62.5 63.5H73.4L84.6 76.6L95.8 63.5H107.1L89.2 84.6V100H80V84.6ZM109.8 100V63.5H118.6V77.1H140.4V63.5H149.5V100H140.4V86.2H118.6V100Z"/><path fill="none" stroke="currentColor" stroke-width="8.4" d="M193.7 67.7H165.9A6.95 6.95 0 0 0 165.9 81.6H184.3A6.95 6.95 0 0 1 184.3 95.5H155.7"/></svg>`;
   const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:bell": "bell", "local:search": "search" };
+  const SUCHEN = (icon) => ["search", "mdi:magnify", "mdi:search-web"].includes(GLEICH[icon] || icon);
   const TEMPERATUR = "sensor.aussentemperatur_zentral", EREIGNISSE = "binary_sensor.fenster_zentral";
   const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, var(--custom_red, #f44336))" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);
   const istAn = (st) => !!st && (["on", "open", "opening", "unlocked", "home", "playing", "triggered", "active"].includes(st.state) || Number(st.state) > 0);
@@ -760,12 +815,41 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (config.items && !Array.isArray(config.items)) throw new Error("„items“ muss eine Liste sein.");
       this._c = { button: "menu", ...config };
       if (!config.items) this._c.items = this._c.button === "menu" ? vorgabe(config) : [];
+      this._reference = this._referenceStyle();
       this._bauen();
+    }
+
+    _referenceStyle() {
+      return !!(this._c?.reference_style ?? (getComputedStyle(this).getPropertyValue("--myhs-loxone-reference").trim() === "1"));
+    }
+
+    _syncReferenceStyle() {
+      if (!this._c || !this._leiste) return;
+      const reference = this._referenceStyle();
+      if (reference === this._reference) return;
+      this._reference = reference;
+      this._bauen();
+      if (this.isConnected) this._platzBald();
+    }
+
+    // Theme changes may arrive through inherited CSS variables, without a new card configuration.
+    _watchReferenceStyle() {
+      this._themeObserver?.disconnect();
+      this._themeObserver = new MutationObserver(() => {
+        if (!this._themeFrame) this._themeFrame = requestAnimationFrame(() => {
+          this._themeFrame = 0;
+          if (this.isConnected) { this._syncReferenceStyle(); this._passt(); }
+        });
+      });
+      for (let n = this; n; n = n.assignedSlot || n.parentNode || n.host) {
+        if (n.nodeType === 1) this._themeObserver.observe(n, { attributes: true, attributeFilter: ["style", "class"] });
+      }
     }
 
     set hass(h) {
       const alt = this._hass;
       this._hass = h;
+      this._syncReferenceStyle();
       if (!this._c?.title && this._c?.entity && !this._leiste?.querySelector(".titel.logo")) {   // ohne Titel: Name des Geräts
         const t = this._leiste?.querySelector(".titel"), n = this._entName();
         if (t && n && t.textContent !== n) { t.textContent = n; this._passt(); }
@@ -780,15 +864,23 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 
     _bauen() {
       const c = this._c, s = this.shadowRoot || this.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="ton"></div><div class="links"></div><div class="titel"></div><div class="rechts"></div></div>`;
+      // Keep the legacy DOM unchanged; reference mode puts supplementary values under the title.
+      const ref = this._reference;
+      if (ref) refFonts();
+      const mitTitel = ref ? '<div class="titelblock"><div class="titel"></div><div class="zusatz" hidden></div></div>' : '<div class="titel"></div>';
+      s.innerHTML = `<style>${STIL}</style><div class="leiste"><div class="grund"></div><div class="ton"></div><div class="links"></div>${mitTitel}<div class="rechts"></div></div>`;
       const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), links = s.querySelector(".links"), rechts = s.querySelector(".rechts");
+      const zusatz = s.querySelector(".zusatz");
+      l.classList.toggle("lx-reference", ref);
+      l.classList.toggle("titel-mitte", ref && c.title_align === "center");
+      l.classList.toggle("ohne-links", ref && !LINKS[c.button]);
       l.classList.toggle("fest", !!this._preview);
       this._grund?.stopp();
       this._grund = new MyhsSeitengrund(s.querySelector(".grund"));
       if (this.isConnected) this._hinter();
       if (c.top != null) l.style.setProperty("--kt-oben", `${c.top}px`);
       if (c.margin != null) l.style.setProperty("--kt-rand", `${c.margin}px`);
-      const logo = c.logo ?? (c.button === "menu");   // Hauptansichten zeigen das Logo, logo: false = wieder den Namen
+      const logo = c.logo ?? (!ref && c.button === "menu");   // Reference mode defaults to page title; explicit logos still work.
       titel.classList.toggle("logo", !!logo);
       if (logo) {
         titel.setAttribute("role", gueltig(c.title_action) ? "button" : "img");
@@ -833,18 +925,22 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._teile = (c.items || []).map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
+        if (ref && (SUCHEN(i.icon) || (i.icon && i.tap_action?.action === "assist"))) b.classList.add("suche");
         this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
-        (i.icon ? rechts : links).append(b);   // Werte stehen links neben dem Button, Icons rechts
+        (i.icon ? rechts : (zusatz || links)).append(b);   // Reference values below the title, legacy values on the left.
         return b;
       });
       this._werte();
+      if (zusatz && !this._hass) zusatz.hidden = true;
+      requestAnimationFrame(() => { if (this._leiste === l) this._passt(); });
     }
 
     _knopf(icon, name) {
       const b = document.createElement("button");
       b.type = "button";
       b.setAttribute("aria-label", name);
-      const form = FORMEN[GLEICH[icon] || icon], NS = "http://www.w3.org/2000/svg";
+      const key = GLEICH[icon] || icon;
+      const form = this._reference && key === "menu" ? ["M12 19H36M12 29H28", 1.6] : FORMEN[key], NS = "http://www.w3.org/2000/svg";
       const k = form ? document.createElementNS(NS, "svg") : document.createElement(icon ? "ha-icon" : "span");
       if (form) {
         k.setAttribute("viewBox", "0 0 48 48");
@@ -901,6 +997,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           ? `${zahl.toLocaleString(h.locale?.language || "de", { minimumFractionDigits: i.decimals || 0, maximumFractionDigits: i.decimals || 0 }).replace(/^-0$/, "0")}°`
           : grad || !st || ["unknown", "unavailable"].includes(st.state) ? "–" : h.formatEntityState ? h.formatEntityState(st) : st.state;
       });
+      const zusatz = this.shadowRoot?.querySelector(".zusatz");
+      if (zusatz) zusatz.hidden = !this._teile.some((b, n) => !this._c.items[n].icon && !b.hidden);
     }
 
     /* Langer Titel: Schrift etwas verkleinern statt abschneiden */
@@ -934,7 +1032,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const e = Math.min(innerWidth, 430) / 430, oben = this._c.top ?? 62 * e;
       const y = Math.min(90, Math.max(10, oben - (parseFloat(getComputedStyle(p).top) || 0)));
       l.style.setProperty("--kt-oben-popup", `${y}px`);
-      this.style.height = `${Math.max(0, y + 48 * e + 12 - 8 - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
+      const inhalt = this._reference ? Math.max(48 * e, ...[".links", ".titelblock", ".rechts"].map(sel => l.querySelector(sel)?.offsetHeight || 0)) : 48 * e;
+      this.style.height = `${Math.max(0, y + inhalt + 12 - 8 - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
     }
 
     /* Am Handy reicht das Pop-up bis an den oberen Bildschirmrand, hinter Uhr und Dynamic Island */
@@ -998,10 +1097,15 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this._preview) this._grund?.stopp(); else this._grund?.start(n?.shadowRoot);
     }
 
-    disconnectedCallback() { this._uhren?.forEach(clearTimeout); this._grund?.stopp(); this._breite?.disconnect(); this._ton?.remove(); this._ton = null; }
+    disconnectedCallback() {
+      this._uhren?.forEach(clearTimeout); this._grund?.stopp(); this._breite?.disconnect(); this._ton?.remove(); this._ton = null;
+      this._themeObserver?.disconnect(); cancelAnimationFrame(this._themeFrame); this._themeFrame = 0;
+    }
 
     // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
     connectedCallback() {
+      this._syncReferenceStyle();
+      this._watchReferenceStyle();
       this._hinter();
       this._platzBald();
       if (this._leiste) this._breite?.observe(this._leiste);
@@ -1012,6 +1116,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
       this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell", highlight: true }, { icon: "search" }] };
       this._preview = true;
+      this._reference = this._referenceStyle();
       this._bauen();
     }
 
@@ -1025,10 +1130,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        title: "Titel", logo: "Logo statt Titel: leer = MYHS-Logo in Hauptansichten, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        reference_style: "Referenzdesign (leer = Theme folgen)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
+          { name: "reference_style", selector: { boolean: {} } },
           { name: "title", selector: { text: {} } },
           { name: "logo", selector: { text: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },

@@ -132,7 +132,7 @@ items:
 | `title_action` | Aktion beim Tippen auf den Titel | – |
 | `full_height` | Pop-up am Handy bis an den oberen Bildschirmrand, `false` = Abstand aus der Bubble Card | `true` |
 | `tint` | Farbschein oben im Pop-up: `yellow`, `amber`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`, `green`, `light_green` oder `none` | am Titel erkannt |
-| `title_align` | Titel `left` oder `center` | `center` |
+| `title_align` | Titel `left` oder `center` | `left` im Referenzdesign, sonst `center` |
 | `entity` | Ohne `title`: der Name dieser Entität steht als Titel | – |
 | `button` | `menu`, `back`, `close` (Pop-up), `action` (eigene Aktion) oder `none` | `menu` |
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
@@ -147,10 +147,30 @@ items:
 | `items[].highlight` | `true` = Icon immer gefärbt, `false` = nie | – |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
-| `logo` | MYHS-Logo statt des Titels, auch ein eigenes Bild wie `/local/logo.png` oder Symbol wie `mdi:home` möglich | `true` bei `button: menu`, sonst `false` |
+| `logo` | MYHS-Logo statt des Titels, auch ein eigenes Bild wie `/local/logo.png` oder Symbol wie `mdi:home` möglich | `false` im Referenzdesign; sonst `true` bei `button: menu` |
+| `reference_style` | Referenzdesign pro Karte erzwingen (`true`) oder abschalten (`false`) | folgt Theme |
 | `top` | Abstand der Buttons oben in px | wie iOS |
 | `margin` | Abstand links und rechts in px | `14` |
 | `haptic` | Vibration in der App | `true` |
+
+### MYHS Referenzdesign (Light, System, Dark, Wallpaper)
+
+Ab Version **1.50.0** übernimmt die Kopfleiste automatisch das Referenzdesign der MYHS-Entity-Card, wenn das gewählte Theme `myhs-loxone-reference: "1"` setzt. Es ist kein neuer Kartentyp und keine Änderung bestehender Dashboard-Karten nötig.
+
+- Titel links neben Menü-/Zurück-/Schließen-Button, einfarbig und semibold; standardmäßig der konfigurierte Seitentitel statt des MYHS-Logos.
+- Such-/Assist-Button in Hellgrün mit schwarzem Symbol; andere Symbole und Titel passen sich der Textfarbe des Themes an.
+- Temperatur und eigene Werte unter dem Titel; bestehende Ereignisse, weitere Buttons, Aktionen und explizite Logos bleiben erhalten.
+- Der Hintergrund entspricht weiterhin dem Hintergrund der Ansicht; auch Pop-up-Kopfleisten werden angepasst.
+
+Bestehende Themes ohne die Referenzvariable behalten ihren bisherigen Look. Mit `reference_style: true` bzw. `false` lässt sich das Design pro Kopfleiste unabhängig vom Theme aktivieren bzw. deaktivieren. `title_align: center` und explizite `logo`-Angaben werden weiterhin unterstützt.
+
+Die optionale lokale Referenzschrift (dieselben WOFF-Dateien wie bei MYHS Entity Card) wird verwendet, falls vorhanden; andernfalls greift die Theme-/Systemschrift. Es werden keine Schriften oder Wallpaper mitgeliefert.
+
+| Theme-Variable | Standard im Referenzdesign |
+|---|---|
+| `myhs-header-accent` | `#8DFF70` |
+| `myhs-header-reference-title-size` | `25` (px bei 430 px Bildschirmbreite) |
+| `myhs-header-reference-button` | `transparent` |
 
 ## Weitere MYHS-Karten
 
