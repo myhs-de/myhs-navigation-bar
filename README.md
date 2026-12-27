@@ -17,6 +17,27 @@ Schwebende Navigationsleiste und feste Kopfleiste für Home Assistant. Damit fü
 | MYHS Navigation | `custom:myhs-navigation-bar` |
 | MYHS Kopfleiste | `custom:myhs-header-card` |
 
+
+### Gemeinsame Akzentfarbe (Header und Navbar)
+
+Für alle Header und Navigationsleisten im aktiven Theme eine einzige Variable setzen (Standard bleibt im neuen Design Grün):
+
+```yaml
+myhs-navigation-accent: "#03A9F4"  # Home Assistant Blau
+# Alternativ: "var(--primary-color)"
+```
+
+Optional `myhs-header-accent` oder `myhs-navbar-accent` als separaten Theme-Wert setzen. Pro Karte kann man im visuellen Editor unter „Akzentfarbe“ einen Hexwert (z. B. `#03A9F4`), `primary` oder eine CSS-Variable einstellen. YAML-Beispiel:
+
+```yaml
+type: custom:myhs-header-card
+title: Favoriten
+accent_color: "#03A9F4"
+```
+
+Das gleiche Feld `accent_color` ist in `custom:myhs-navigation-bar` verfügbar. Leer = Theme folgen. Die Symbolfarbe auf einem Hex-/RGB-Akzent wird zwischen Schwarz und Weiß anhand des Kontrasts gewählt; mit `accent_icon_color` oder der Theme-Variable `myhs-navigation-accent-foreground` ist sie optional explizit einstellbar. Der Akzent ändert nur den Navigations-/Suchbutton, nicht die Gerätefarben.
+
+
 ## Installation
 
 [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=myhs-de&repository=myhs-navigation-bar&category=plugin)

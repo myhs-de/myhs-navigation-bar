@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.56.0
+
+- Gemeinsame frei wählbare Akzentfarbe für Header-Suche und aktiven Navbar-Tab, per Theme oder pro Karte im visuellen Editor.
+- Kontrastfarbe für Hex-/RGB-Akzente, Live-Theme-Wechsel und korrekter Farbwechsel zwischen Ansichten; alter grüner Standard bleibt erhalten.
+
 ## 1.55.0
 
 - Audio-Popups reservieren die verfügbare Bildschirmhöhe für Kopfzeile und Player. Der äußere Popup-Container scrollt nicht; nur die mittlere Medienliste im Audioplayer scrollt.

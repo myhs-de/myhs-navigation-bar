@@ -11,6 +11,48 @@
  * Hell/Dunkel oder ein eigener Hintergrund der Ansicht.
  */
 var MyhsPopups = new Set();   // alle MYHS Pop-ups der gerade sichtbaren Ansicht
+/* MYHS navigation accents, independent of the entity palette. */
+var MyhsNavigationAccent = (() => {
+  const clean = (x, style) => {
+    if (typeof x !== "string") return "";
+    let v=x.trim();
+    if (!v || v==="default" || v==="theme") return "";
+    if (v==="primary" || v==="home-assistant") v="var(--primary-color, #03A9F4)";
+    if (v==="accent") v="var(--accent-color, #8DFF70)";
+    // Resolve CSS variables in the active card's theme context, including a simple fallback.
+    for(let n=0;n<6;n++){
+      const m=/^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/.exec(v);
+      if(!m)break;
+      const next=style.getPropertyValue(m[1]).trim()||m[2]||"";
+      if(next===v)return "";
+      v=next.trim();
+    }
+    if (!v || v.startsWith("var(") || /[;{}]/.test(v)) return "";
+    return typeof CSS!=="undefined" && CSS.supports && !CSS.supports("color",v) ? "" : v;
+  };
+  const foreground = (value) => {
+    let c=value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    let rgb=c ? (c[1].length===3 ? [...c[1]].map(x=>parseInt(x+x,16)) : c[1].match(/../g).map(x=>parseInt(x,16))) : null;
+    if(!rgb && /^rgba?\(/i.test(value)) rgb=(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+    if(!rgb || rgb.length!==3) return "#000";
+    const lin=rgb.map(v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});
+    const l=.2126*lin[0]+.7152*lin[1]+.0722*lin[2];
+    return l > .179 ? "#000" : "#fff";
+  };
+  const apply = (target,card,c,kind,ref) => {
+    if(!target||!card)return;
+    const style=getComputedStyle(card);
+    const own=clean(c?.accent_color,style);
+    const theme=clean(style.getPropertyValue("--myhs-"+kind+"-accent"),style)||clean(style.getPropertyValue("--myhs-navigation-accent"),style);
+    const color=own||theme||(ref?"#8DFF70":"");
+    const ink=clean(c?.accent_icon_color,style)||clean(style.getPropertyValue("--myhs-"+kind+"-accent-foreground"),style)||clean(style.getPropertyValue("--myhs-navigation-accent-foreground"),style)||(color?foreground(color):"");
+    for(const [key,value] of [["--myhs-nav-resolved-accent",color],["--myhs-nav-resolved-ink",ink]]) {
+      if(value){if(target.style.getPropertyValue(key)!==value)target.style.setProperty(key,value);}
+      else if(target.style.getPropertyValue(key))target.style.removeProperty(key);
+    }
+  };
+  return {apply,foreground};
+})();
 var MyhsSeitengrund = class {
   constructor(feld) {
     this.feld = feld;
@@ -73,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.55.0";
+  const NAME = "kachel-navbar", VERSION = "1.56.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -152,7 +194,7 @@ var MyhsSeitengrund = class {
 .kapsel {
   position: absolute; left: 5px; top: 5px; height: 48px; width: calc((100% - 20px) / var(--n, 4) + 10px);
   border-radius: 24px; pointer-events: none; opacity: 0; will-change: transform;
-  background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 100%);
+  background: var(--myhs-nav-resolved-accent,linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 100%));
   box-shadow: inset 0 .8px .5px rgba(255,255,255,.07), inset 0 0 8px rgba(255,255,255,.035), 0 2px 6px rgba(0,0,0,.16);
 }
 .kapsel.an { opacity: 1; }
@@ -176,13 +218,14 @@ var MyhsSeitengrund = class {
 }
 :host(.lx-reference) .kapsel {
   left: 4px; top: 4px; height: 58px; width: calc((100% - 8px) / var(--n, 4));
-  border-radius: 29px; background: var(--myhs-navbar-accent, #8DFF70); box-shadow: none;
+  border-radius: 29px; background: var(--myhs-nav-resolved-accent,var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))); box-shadow: none;
 }
 :host(.lx-reference) .tab { height: 58px; }
-:host(.lx-reference) .tab.voll-an { color: #000; }
+:host(.lx-reference) .tab.voll-an { color: var(--myhs-nav-resolved-ink,#000); }
+.tab.voll-an { color:var(--myhs-nav-resolved-ink,inherit); }
 :host(.lx-reference) .icon, :host(.lx-reference) .icon > * { width: 22px; height: 22px; --mdc-icon-size: 22px; }
 :host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 29px; }
-:host(.lx-reference) .tab.voll-an:focus-visible { outline-color: #000; }
+:host(.lx-reference) .tab.voll-an:focus-visible { outline-color: var(--myhs-nav-resolved-ink,#000); }
 :host(.lx-reference) .nav-back:not([hidden]) {
   display: flex; justify-content: center; align-items: center; flex: 0 0 66px; width: 66px; height: 66px;
   border: 0; margin: 0; padding: 0; border-radius: 50%; background: #000; color: #fff;
@@ -274,6 +317,7 @@ var MyhsSeitengrund = class {
       // Only the active view may supply the shared bar's appearance.
       if (karte !== this.karte || !karte?._config) return;
       const ref = refMode(karte, karte._config);
+      MyhsNavigationAccent.apply(this.el,karte,karte._config,"navbar",ref);
       if (ref === this.reference) return;
       this.einrichten(karte._config, ref);
       if (ref) this.grund.stopp(); else this.grund.start(this.root);
@@ -291,6 +335,7 @@ var MyhsSeitengrund = class {
       this.reference = reference;
       this.el.classList.toggle("lx-reference", reference);
       if (!reference) this.back.hidden = true;
+      MyhsNavigationAccent.apply(this.el,this.karte,c,"navbar",reference);
       const host = this.el.style;
       c.margin != null ? host.setProperty("--kn-rand", `${c.margin}px`) : host.removeProperty("--kn-rand");
       c.bottom != null ? host.setProperty("--kn-unten", `${c.bottom}px`) : host.removeProperty("--kn-unten");
@@ -582,6 +627,7 @@ var MyhsSeitengrund = class {
       if (config.routes != null && !Array.isArray(config.routes)) throw new Error("„routes“ muss eine Liste sein. Ohne „routes“ nutzt die Karte die vier Standard-Icons.");
       this._eigene = config;
       this._config = this._mitVorgaben(huiRoot(this));
+      if (this._auswahl) this._bild();
       if (this._l) this._l.anmelden(this);
       this._platzhalter();
     }
@@ -627,6 +673,7 @@ var MyhsSeitengrund = class {
       const ref = refMode(this, this._config);
       this.classList.toggle("lx-reference", ref);
       this.style.cssText = "display:block;width:100%;max-width:" + (ref ? 280 : 260) + "px";
+      MyhsNavigationAccent.apply(this,this,this._config,"navbar",ref);
       const s = this.shadowRoot || this.attachShadow({ mode: "open" });
       const previewCss = ref ? ".leiste{--n:4;pointer-events:none}.kapsel{opacity:1}" : ".leiste{height:50px;padding:5px 8px;--n:4;pointer-events:none}.kapsel{height:40px;width:calc((100% - 16px) / 4 + 6px);opacity:1}.tab{height:40px}";
       s.innerHTML = `<style>${STIL}${previewCss}</style>
@@ -683,10 +730,13 @@ var MyhsSeitengrund = class {
           { name: "margin", selector: { number: { min: 8, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
           { name: "bottom", selector: { number: { min: 0, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
           { name: "reference_style", selector: { boolean: {} } },
+          { name: "accent_color", selector: { text: {} } },
+          { name: "accent_icon_color", selector: { text: {} } },
           { name: "show_back", selector: { boolean: {} } },
           { name: "haptic", selector: { boolean: {} } },
         ],
-        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", reference_style: "Referenzdesign (leer = Theme folgen)", show_back: "Zurück-Button auf Unterseiten (Referenzdesign)", haptic: "Vibration" })[s.name] || s.name,
+        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", reference_style: "Referenzdesign (leer = Theme folgen)", show_back: "Zurück-Button auf Unterseiten (Referenzdesign)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
+        computeHelper: s=>s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
       };
     }
   }
@@ -703,7 +753,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.55.0";
+  const NAME = "kachel-topbar", VERSION = "1.56.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -790,7 +840,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .titelblock { display: contents; }
 .zusatz[hidden] { display: none; }
 .leiste.lx-reference {
-  --kt-ref-accent: var(--myhs-header-accent, #8DFF70);
+  --kt-ref-accent: var(--myhs-nav-resolved-accent,var(--myhs-header-accent,var(--myhs-navigation-accent,#8DFF70)));
   --kt-ref-button: var(--myhs-header-reference-button, transparent);
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   column-gap: calc(8 * var(--kt-e));
@@ -821,8 +871,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .lx-reference .rund { background: var(--kt-ref-button); --mdc-icon-size: calc(23 * var(--kt-e)); }
 .lx-reference .links .rund { width: calc(40 * var(--kt-e)); }
 .lx-reference .rechts .rund:not(.suche) { width: calc(36 * var(--kt-e)); height: calc(40 * var(--kt-e)); }
-.lx-reference .rechts .rund.suche { background: var(--kt-ref-accent); color: #000; }
-.lx-reference .rechts .rund.suche.an { color: var(--an, #000); }
+.lx-reference .rechts .rund.suche { background: var(--kt-ref-accent); color: var(--myhs-nav-resolved-ink,#000); }
+.leiste:not(.lx-reference) .rechts .rund.suche { background:var(--myhs-nav-resolved-accent,var(--myhs-header-button,color-mix(in srgb,var(--primary-text-color) 2.2%,transparent)));color:var(--myhs-nav-resolved-ink,inherit); }
+.lx-reference .rechts .rund.suche.an { color: var(--an,var(--myhs-nav-resolved-ink,#000)); }
 /* Reference detail views always return to the previous screen, including the first popup. */
 .lx-reference.popup .links .rund { background:transparent; }
 .lx-reference.popup .rund svg.zu { display:none; }
@@ -918,6 +969,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     _syncReferenceStyle() {
       if (!this._c || !this._leiste) return;
       const reference = this._referenceStyle();
+      MyhsNavigationAccent.apply(this._leiste,this,this._c,"header",reference);
       if (reference === this._reference) return;
       this._reference = reference;
       this._bauen();
@@ -964,6 +1016,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const l = this._leiste = s.querySelector(".leiste"), titel = s.querySelector(".titel"), links = s.querySelector(".links"), rechts = s.querySelector(".rechts");
       const zusatz = s.querySelector(".zusatz");
       l.classList.toggle("lx-reference", ref);
+      MyhsNavigationAccent.apply(l,this,c,"header",ref);
       l.classList.toggle("titel-mitte", ref && c.title_align === "center");
       l.classList.toggle("ohne-links", ref && !LINKS[c.button]);
       l.classList.toggle("fest", !!this._preview);
@@ -1021,7 +1074,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._teile = this._items.map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
-        if (ref && (SUCHEN(i.icon) || (i.icon && i.tap_action?.action === "assist"))) b.classList.add("suche");
+        if (SUCHEN(i.icon) || (i.icon && i.tap_action?.action === "assist")) b.classList.add("suche");
         this._druecken(b, null, { entity: i.entity, tap_action: i.tap_action || (i.entity ? { action: "more-info" } : undefined), hold_action: i.hold_action });
         (i.icon ? rechts : (zusatz || links)).append(b);   // Reference values below the title, legacy values on the left.
         return b;
@@ -1230,11 +1283,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        reference_style: "Referenzdesign (leer = Theme folgen)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        reference_style: "Referenzdesign (leer = Theme folgen)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "reference_style", selector: { boolean: {} } },
+          { name: "accent_color", selector: { text: {} } },
+          { name: "accent_icon_color", selector: { text: {} } },
           { name: "title", selector: { text: {} } },
           { name: "logo", selector: { text: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
@@ -1263,6 +1318,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "haptic", selector: { boolean: {} } },
         ],
         computeLabel: (s) => namen[s.name] || s.name,
+        computeHelper: s=>s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
       };
     }
   }
