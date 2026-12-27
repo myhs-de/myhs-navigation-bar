@@ -67,8 +67,10 @@ Fehlt bei einem Eintrag das `icon`, gilt das vorgegebene an dieser Stelle (1. St
 | `routes[].hold_action` | Aktion beim Gedrückthalten (0,5 s), z. B. Pop-up öffnen oder Szene starten | – |
 | `routes[].icon_selected` | anderes Icon, wenn ausgewählt | – |
 | `routes[].name` | Name für die Vorlesefunktion | – |
-| `margin` | Abstand links und rechts in px | `24` |
-| `bottom` | Abstand unten in px | `19.2` |
+| `margin` | Abstand links und rechts in px | `16` im Referenzdesign, sonst `24` |
+| `bottom` | Abstand unten in px | mindestens `32` im Referenzdesign (Safe Area), sonst `19.2` |
+| `reference_style` | Referenzdesign pro Navigationsleiste aktivieren/deaktivieren | folgt Theme |
+| `show_back` | separater Zurück-Button auf Unterseiten im Referenzdesign | `true` |
 | `haptic` | Vibration in der App | `true` |
 
 ### Aktion beim Gedrückthalten
@@ -155,21 +157,23 @@ items:
 
 ### MYHS Referenzdesign (Light, System, Dark, Wallpaper)
 
-Ab Version **1.50.0** übernimmt die Kopfleiste automatisch das Referenzdesign der MYHS-Entity-Card, wenn das gewählte Theme `myhs-loxone-reference: "1"` setzt. Es ist kein neuer Kartentyp und keine Änderung bestehender Dashboard-Karten nötig.
+Ab Version **1.51.0** übernehmen Kopfleiste und Navigationsleiste automatisch das Referenzdesign der MYHS-Entity-Card, wenn das gewählte Theme `myhs-loxone-reference: "1"` setzt. Es ist kein neuer Kartentyp und keine Änderung bestehender Dashboard-Karten nötig.
 
-- Titel links neben Menü-/Zurück-/Schließen-Button, einfarbig und semibold; standardmäßig der konfigurierte Seitentitel statt des MYHS-Logos.
+- Titel links neben Menü-/Zurück-/Schließen-Button, einfarbig und semibold bei 28 px Schriftgröße / 36 px Zeilenhöhe. Lange Namen werden mit Auslassungspunkten gekürzt, nicht verkleinert. Standardmäßig der konfigurierte Seitentitel statt des MYHS-Logos.
 - Such-/Assist-Button in Hellgrün mit schwarzem Symbol; andere Symbole und Titel passen sich der Textfarbe des Themes an.
-- Temperatur und eigene Werte unter dem Titel; bestehende Ereignisse, weitere Buttons, Aktionen und explizite Logos bleiben erhalten.
+- Keine automatische Außentemperatur in der Referenz-Kopfleiste; explizit konfigurierte Werte unter dem Titel, bestehende Ereignisse, weitere Buttons, Aktionen und explizite Logos bleiben erhalten.
+- Tab-Bar: schwarze Kapsel (bei vier Tabs ca. 280 × 66 px), graue inaktive Icons, grüne Auswahl mit schwarzem Symbol; auf Unterseiten separater Zurück-Button und letzte bekannte übergeordnete Auswahl. Wischen, Tippen, Gedrückthalten und benutzerdefinierte Ziele bleiben erhalten.
 - Der Hintergrund entspricht weiterhin dem Hintergrund der Ansicht; auch Pop-up-Kopfleisten werden angepasst.
 
-Bestehende Themes ohne die Referenzvariable behalten ihren bisherigen Look. Mit `reference_style: true` bzw. `false` lässt sich das Design pro Kopfleiste unabhängig vom Theme aktivieren bzw. deaktivieren. `title_align: center` und explizite `logo`-Angaben werden weiterhin unterstützt.
+Bestehende Themes ohne die Referenzvariable behalten ihren bisherigen Look (einschließlich der automatischen Außentemperatur). Mit `reference_style: true` bzw. `false` lässt sich das Design pro Kopf-/Navigationsleiste unabhängig vom Theme aktivieren bzw. deaktivieren. Bei Bedarf kann über `show_back: false` der zusätzliche Zurück-Button der Tab-Bar deaktiviert werden. `title_align: center` und explizite `logo`-Angaben werden weiterhin unterstützt.
 
 Die optionale lokale Referenzschrift (dieselben WOFF-Dateien wie bei MYHS Entity Card) wird verwendet, falls vorhanden; andernfalls greift die Theme-/Systemschrift. Es werden keine Schriften oder Wallpaper mitgeliefert.
 
 | Theme-Variable | Standard im Referenzdesign |
 |---|---|
 | `myhs-header-accent` | `#8DFF70` |
-| `myhs-header-reference-title-size` | `25` (px bei 430 px Bildschirmbreite) |
+| `myhs-header-reference-title-size` | `28` (px, ohne viewportabhängige Skalierung) |
+| `myhs-navbar-accent` | `#8DFF70` |
 | `myhs-header-reference-button` | `transparent` |
 
 ## Weitere MYHS-Karten

@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.50.0";
+  const NAME = "kachel-navbar", VERSION = "1.51.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -88,13 +88,19 @@ var MyhsSeitengrund = class {
     "categories": "M14.18 0.55Q18.47 0.55 20.96 3.04Q23.45 5.53 23.45 9.82H21.95Q21.95 6.15 19.9 4.1Q17.85 2.05 14.18 2.05ZM23.45 14.18Q23.45 18.47 20.96 20.96Q18.47 23.45 14.18 23.45V21.95Q17.85 21.95 19.9 19.9Q21.95 17.85 21.95 14.18ZM9.82 23.45Q5.53 23.45 3.04 20.96Q0.55 18.47 0.55 14.18H2.05Q2.05 17.85 4.1 19.9Q6.15 21.95 9.82 21.95ZM9.82 2.05Q6.15 2.05 4.1 4.1Q2.05 6.15 2.05 9.82H0.55Q0.55 5.53 3.04 3.04Q5.53 0.55 9.82 0.55Z",
     "categories-filled": "M10.65 5.37H13.35C16.64 5.37 18.63 7.36 18.63 10.65V13.35C18.63 16.64 16.64 18.63 13.35 18.63H10.65C7.36 18.63 5.37 16.64 5.37 13.35V10.65C5.37 7.36 7.36 5.37 10.65 5.37ZM23.45 14.18Q23.45 18.47 20.96 20.96Q18.47 23.45 14.18 23.45V21.95Q17.85 21.95 19.9 19.9Q21.95 17.85 21.95 14.18ZM14.18 0.55Q18.47 0.55 20.96 3.04Q23.45 5.53 23.45 9.82H21.95Q21.95 6.15 19.9 4.1Q17.85 2.05 14.18 2.05ZM9.82 2.05Q6.15 2.05 4.1 4.1Q2.05 6.15 2.05 9.82H0.55Q0.55 5.53 3.04 3.04Q5.53 0.55 9.82 0.55ZM9.82 23.45Q5.53 23.45 3.04 20.96Q0.55 18.47 0.55 14.18H2.05Q2.05 17.85 4.1 19.9Q6.15 21.95 9.82 21.95Z",
   };
-  const zeichen = (icon, klasse) => {
-    const d = FORMEN[(/^local:(.+)$/.exec(icon || "") || [])[1]];
+  const REF_HOME = {
+    "house-add": "M3 10.1 12 2l9 8.1V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M5 10.9 5 20h14v-9.1L12 4.6Z",
+    "house-add-filled": "M2 10.1 12 1l10 9.1V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z",
+  };
+  const zeichen = (icon, klasse, reference = false) => {
+    const name = (/^local:(.+)$/.exec(icon || "") || [])[1];
+    const d = (reference && REF_HOME[name]) || FORMEN[name];
     if (d) {
       const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
       s.setAttribute("viewBox", "0 0 24 24");
       s.setAttribute("class", klasse);
       p.setAttribute("fill", "currentColor");
+      if (reference && REF_HOME[name]) p.setAttribute("fill-rule", "evenodd");
       p.setAttribute("d", d);
       s.append(p);
       return s;
@@ -158,9 +164,37 @@ var MyhsSeitengrund = class {
 .voll { opacity: 0; }
 .tab.voll-an .voll { opacity: 1; }
 .tab.voll-an .linie.weg { opacity: 0; }
+/* Reference nav: opt-in through the same theme flag as the entity cards and header. */
+.nav-back { display: none; }
+:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+:host(.lx-reference) .huelle { display: flex; justify-content: center; align-items: center; gap: 6px; }
+:host(.lx-reference) .auslauf { display: none; }
+:host(.lx-reference) .leiste {
+  flex: 0 1 calc(var(--n, 4) * 68px + 8px); max-width: calc(var(--n, 4) * 68px + 8px);
+  height: 66px; margin: 0; padding: 4px; border-radius: 33px;
+  background: #000; color: #808080; box-shadow: none;
+}
+:host(.lx-reference) .kapsel {
+  left: 4px; top: 4px; height: 58px; width: calc((100% - 8px) / var(--n, 4));
+  border-radius: 29px; background: var(--myhs-navbar-accent, #8DFF70); box-shadow: none;
+}
+:host(.lx-reference) .tab { height: 58px; }
+:host(.lx-reference) .tab.voll-an { color: #000; }
+:host(.lx-reference) .icon, :host(.lx-reference) .icon > * { width: 22px; height: 22px; --mdc-icon-size: 22px; }
+:host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 29px; }
+:host(.lx-reference) .tab.voll-an:focus-visible { outline-color: #000; }
+:host(.lx-reference) .nav-back:not([hidden]) {
+  display: flex; justify-content: center; align-items: center; flex: 0 0 66px; width: 66px; height: 66px;
+  border: 0; margin: 0; padding: 0; border-radius: 50%; background: #000; color: #fff;
+  touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+:host(.lx-reference) .nav-back svg { height: 24px; width: 24px; pointer-events: none; }
+:host(.lx-reference) .nav-back:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 `;
   // Platz am Seitenende, damit die letzte Karte nicht hinter der Leiste liegt
   const PLATZ = `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: 80px; width: 100%; } }`;
+  const PLATZ_REF = (c) => `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: calc(74px + ${c.bottom != null ? c.bottom + "px" : "max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))"}); width: 100%; } }`;
+  const refMode = (karte, c) => !!(c?.reference_style ?? (getComputedStyle(karte).getPropertyValue("--myhs-loxone-reference").trim() === "1"));
 
   const grenze = (z, a, b) => Math.min(b, Math.max(a, z));
   const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -184,19 +218,22 @@ var MyhsSeitengrund = class {
       this.el = document.createElement("div");
       this.el.className = "kachel-navbar-leiste";
       const s = this.el.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><div class="leiste"><div class="kapsel"></div></div></nav>`;
+      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><button class="nav-back" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 7 12l9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="leiste"><div class="kapsel"></div></div></nav>`;
       this.huelle = s.querySelector(".huelle");
       this.leiste = s.querySelector(".leiste");
       this.kapsel = s.querySelector(".kapsel");
+      this.back = s.querySelector(".nav-back");
+      this.back.addEventListener("click", () => {
+        if (this.config?.haptic !== false) haptik("light");
+        if (history.length > 1) history.back();
+        else if (this.config?.routes.length) this.wechseln(this.aktiv >= 0 ? this.aktiv : 0);
+      });
       this.platz = document.createElement("style");
       root.append(this.el);
       this.grund = new MyhsSeitengrund(s.querySelector(".auslauf"));
       this.bedienen();
       // Breite nur bei echten Änderungen messen, nie während einer Bewegung
-      new ResizeObserver(() => {
-        const b = this.kapsel.getBoundingClientRect().width - 10;
-        if (b > 0 && b !== this.b) { this.b = b; this.setzen(this.x); }
-      }).observe(this.leiste);
+      new ResizeObserver(() => this.messen()).observe(this.leiste);
       this.pruefen = () => this.zeigen();
       window.addEventListener("location-changed", this.pruefen);
       window.addEventListener("popstate", this.pruefen);
@@ -208,14 +245,16 @@ var MyhsSeitengrund = class {
       const erste = !this.karten.size && this.ziel < 0;
       this.karten.delete(karte);
       this.karten.add(karte);
-      this.einrichten(karte._config);
-      this.grund.start(this.root);
+      this.karte = karte;
+      this.einrichten(karte._config, refMode(karte, karte._config));
+      if (this.reference) this.grund.stopp(); else this.grund.start(this.root);
       this.abgleich(erste);
       this.zeigen(erste);
     }
 
     abmelden(karte) {
       this.karten.delete(karte);
+      if (this.karte === karte) this.karte = [...this.karten].at(-1) || null;
       // Kurz warten: meist folgt sofort die nächste Ansicht mit eigener Navbar
       clearTimeout(this.uhr);
       this.uhr = setTimeout(() => this.zeigen(), 400);
@@ -226,18 +265,37 @@ var MyhsSeitengrund = class {
       const an = this.karten.size > 0 && (location.hash.length < 2 || [...MyhsPopups].some((k) => k.passt()));
       this.huelle.classList.toggle("sofort", !!sofort);
       this.huelle.classList.toggle("an", an);
-      this.platz.textContent = this.karten.size ? PLATZ : "";
+      this.platz.textContent = this.karten.size ? (this.reference ? PLATZ_REF(this.config) : PLATZ) : "";
       if (this.karten.size && !this.platz.isConnected) this.root.append(this.platz);
       if (!this.karten.size) { this.ziel = -1; this.grund.stopp(); }
     }
 
-    einrichten(c) {
+    syncReference(karte) {
+      // Only the active view may supply the shared bar's appearance.
+      if (karte !== this.karte || !karte?._config) return;
+      const ref = refMode(karte, karte._config);
+      if (ref === this.reference) return;
+      this.einrichten(karte._config, ref);
+      if (ref) this.grund.stopp(); else this.grund.start(this.root);
+      this.abgleich(true);
+      this.zeigen(true);
+    }
+
+    messen() {
+      const b = this.tabs[0]?.getBoundingClientRect().width || 0;
+      if (b > 0 && b !== this.b) { this.b = b; this.setzen(this.x); }
+    }
+
+    einrichten(c, reference = false) {
       this.config = c;
+      this.reference = reference;
+      this.el.classList.toggle("lx-reference", reference);
+      if (!reference) this.back.hidden = true;
       const host = this.el.style;
       c.margin != null ? host.setProperty("--kn-rand", `${c.margin}px`) : host.removeProperty("--kn-rand");
       c.bottom != null ? host.setProperty("--kn-unten", `${c.bottom}px`) : host.removeProperty("--kn-unten");
       // Tabs nur neu bauen, wenn sich die Icons ändern. Die Ziele wechseln je Ansicht.
-      const bild = JSON.stringify(c.routes.map((r) => [r.icon, r.icon_selected, r.name]));
+      const bild = JSON.stringify([reference, c.routes.map((r) => [r.icon, r.icon_selected, r.name])]);
       if (bild === this.bild) return;
       this.bild = bild;
       this.tabs.forEach((t) => t.remove());
@@ -250,14 +308,15 @@ var MyhsSeitengrund = class {
         t.addEventListener("keydown", (e) => { if (e.key === "Enter") this.wechseln(i); });
         const b = document.createElement("div");
         b.className = "icon";
-        b.append(zeichen(r.icon, r.icon_selected ? "linie weg" : "linie"));
-        if (r.icon_selected) b.append(zeichen(r.icon_selected, "voll"));
+        b.append(zeichen(r.icon, r.icon_selected ? "linie weg" : "linie", reference));
+        if (r.icon_selected) b.append(zeichen(r.icon_selected, "voll", reference));
         t.append(b);
         this.leiste.append(t);
         return t;
       });
       this.leiste.style.setProperty("--n", this.tabs.length);
       this.voll = -1;
+      this.messen();
     }
 
     abgleich(ohneWeg) {
@@ -267,7 +326,13 @@ var MyhsSeitengrund = class {
       const f = this.frage;
       if (f && /^\/[^/]+\/?$/.test(f) && hier.startsWith(`${pfad(f)}/`)) this.echt[f] = location.pathname;
       this.frage = null;
-      const i = this.config.routes.findIndex((r) => pfad(r.url) === hier);
+      let i = this.config.routes.findIndex((r) => pfad(r.url) === hier);
+      const subview = i < 0;
+      if (!subview) this.letzterTab = pfad(this.config.routes[i].url);
+      // Nested pages get the separate back button and retain their last known parent tab.
+      this.back.hidden = !this.reference || !subview || this.config.show_back === false;
+      if (this.reference && subview && this.letzterTab) i = this.config.routes.findIndex(r => pfad(r.url) === this.letzterTab);
+      this.messen();
       this.aktiv = i;
       // Schon weitergetippt: die spät gemeldete Seite darf die Kapsel nicht zurückholen
       if (this.wunsch != null || this.druck) return;
@@ -437,7 +502,7 @@ var MyhsSeitengrund = class {
         id = e.pointerId;
         x0 = e.clientX;
         y0 = e.clientY;
-        links = l.getBoundingClientRect().left + 10;
+        links = this.tabs[0]?.getBoundingClientRect().left ?? (l.getBoundingClientRect().left + 10);
         soll = finger(e) - this.jetzt();
         if (Math.abs(soll) > 0.55) soll = 0;
         try { l.setPointerCapture(id); } catch (f) { /* egal */ }
@@ -534,7 +599,7 @@ var MyhsSeitengrund = class {
       }) };
     }
 
-    set hass(h) { this._hass = h; }
+    set hass(h) { this._hass = h; this._l?.syncReference(this); }
 
     set preview(p) {
       if (!!p === !!this._preview) return;
@@ -547,17 +612,31 @@ var MyhsSeitengrund = class {
     connectedCallback() {
       if (inAuswahl(this)) { this._bild(); return; }
       this._pruefen();
+      this._themeObserver?.disconnect();
+      this._themeObserver = new MutationObserver(() => {
+        if (!this._themeFrame) this._themeFrame = requestAnimationFrame(() => {
+          this._themeFrame = 0;
+          if (this.isConnected) this._l?.syncReference(this);
+        });
+      });
+      for (let n = this; n; n = n.assignedSlot || n.parentNode || n.host) if (n.nodeType === 1) this._themeObserver.observe(n, { attributes: true, attributeFilter: ["style", "class"] });
     }
 
     _bild() {
       this._auswahl = true;
-      this.style.cssText = "display:block;width:100%;max-width:260px";
+      const ref = refMode(this, this._config);
+      this.classList.toggle("lx-reference", ref);
+      this.style.cssText = "display:block;width:100%;max-width:" + (ref ? 280 : 260) + "px";
       const s = this.shadowRoot || this.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}.leiste{height:50px;padding:5px 8px;--n:4;pointer-events:none}.kapsel{height:40px;width:calc((100% - 16px) / 4 + 6px);opacity:1}.tab{height:40px}</style>
-        <div class="leiste"><div class="kapsel"></div>${["star-filled", "house-add", "rooms", "categories"].map((x) => `<div class="tab"><div class="icon">${zeichen(`local:${x}`, "linie").outerHTML}</div></div>`).join("")}</div>`;
+      const previewCss = ref ? ".leiste{--n:4;pointer-events:none}.kapsel{opacity:1}" : ".leiste{height:50px;padding:5px 8px;--n:4;pointer-events:none}.kapsel{height:40px;width:calc((100% - 16px) / 4 + 6px);opacity:1}.tab{height:40px}";
+      s.innerHTML = `<style>${STIL}${previewCss}</style>
+        <div class="leiste"><div class="kapsel"></div>${["star-filled", "house-add", "rooms", "categories"].map((x, i) => `<div class="tab${ref && i === 0 ? " voll-an" : ""}"><div class="icon">${zeichen(`local:${x}`, "linie", ref).outerHTML}</div></div>`).join("")}</div>`;
     }
 
-    disconnectedCallback() { this._weg(); }
+    disconnectedCallback() {
+      this._themeObserver?.disconnect(); cancelAnimationFrame(this._themeFrame); this._themeFrame = 0;
+      this._weg();
+    }
 
     _weg() {
       if (this._l) this._l.abmelden(this);
@@ -603,9 +682,11 @@ var MyhsSeitengrund = class {
             name: { label: "Name (Vorlesefunktion)", selector: { text: {} } } } } } },
           { name: "margin", selector: { number: { min: 8, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
           { name: "bottom", selector: { number: { min: 0, max: 80, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
+          { name: "reference_style", selector: { boolean: {} } },
+          { name: "show_back", selector: { boolean: {} } },
           { name: "haptic", selector: { boolean: {} } },
         ],
-        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", haptic: "Vibration" })[s.name] || s.name,
+        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", reference_style: "Referenzdesign (leer = Theme folgen)", show_back: "Zurück-Button auf Unterseiten (Referenzdesign)", haptic: "Vibration" })[s.name] || s.name,
       };
     }
   }
@@ -622,7 +703,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.50.0";
+  const NAME = "kachel-topbar", VERSION = "1.51.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -728,8 +809,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .lx-reference .titelblock { display: flex; flex-direction: column; min-width: 0; justify-content: center; }
 .lx-reference .titel, .lx-reference.haupt .titel {
   margin: 0; padding: 0; background: none; -webkit-text-fill-color: currentColor;
-  font-size: calc(var(--myhs-header-reference-title-size, 25) * var(--kt-e));
-  font-weight: 600; line-height: 1.24; letter-spacing: 0; text-transform: none;
+  font-size: calc(var(--myhs-header-reference-title-size, 28) * 1px);
+  font-weight: 600; line-height: 36px; letter-spacing: 0; text-transform: none;
   text-align: left;
 }
 .lx-reference.titel-mitte .titel { text-align: center; }
@@ -814,6 +895,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     setConfig(config) {
       if (config.items && !Array.isArray(config.items)) throw new Error("„items“ muss eine Liste sein.");
       this._c = { button: "menu", ...config };
+      this._defaultItems = !config.items;
       if (!config.items) this._c.items = this._c.button === "menu" ? vorgabe(config) : [];
       this._reference = this._referenceStyle();
       this._bauen();
@@ -854,7 +936,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         const t = this._leiste?.querySelector(".titel"), n = this._entName();
         if (t && n && t.textContent !== n) { t.textContent = n; this._passt(); }
       }
-      if (!alt || alt.locale !== h.locale || (this._c?.items || []).some((i) => i.entity && alt.states[i.entity] !== h.states[i.entity])) this._werte();
+      if (!alt || alt.locale !== h.locale || (this._items || []).some((i) => i.entity && alt.states[i.entity] !== h.states[i.entity])) this._werte();
     }
 
     set preview(p) { this._preview = !!p; this._leiste?.classList.toggle("fest", this._preview); if (this.isConnected) this._hinter(); }
@@ -922,7 +1004,9 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._breite = new ResizeObserver(() => { this._popup(); this._passt(); this._platz(); });
       if (this.isConnected) this._breite.observe(l);
       l.classList.toggle("linksbuendig", c.title_align === "left");
-      this._teile = (c.items || []).map((i) => {
+      // No automatic outside temperature in the reference design. Explicitly configured items remain available.
+      this._items = (c.items || []).filter(i => !(ref && this._defaultItems && i.fest));
+      this._teile = this._items.map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
         if (ref && (SUCHEN(i.icon) || (i.icon && i.tap_action?.action === "assist"))) b.classList.add("suche");
@@ -980,7 +1064,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const h = this._hass;
       if (!h || !this._teile) return;
       this._teile.forEach((b, n) => {
-        const i = this._c.items[n], st = i.entity ? h.states[i.entity] : undefined;
+        const i = this._items[n], st = i.entity ? h.states[i.entity] : undefined;
         const ereignis = ["news", "bell"].includes(GLEICH[i.icon] || i.icon);
         if (i.icon) {
           // Icon gefärbt, solange die Entität an ist. highlight: true = immer, false = nie
@@ -998,7 +1082,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           : grad || !st || ["unknown", "unavailable"].includes(st.state) ? "–" : h.formatEntityState ? h.formatEntityState(st) : st.state;
       });
       const zusatz = this.shadowRoot?.querySelector(".zusatz");
-      if (zusatz) zusatz.hidden = !this._teile.some((b, n) => !this._c.items[n].icon && !b.hidden);
+      if (zusatz) zusatz.hidden = !this._teile.some((b, n) => !this._items[n].icon && !b.hidden);
     }
 
     /* Langer Titel: Schrift etwas verkleinern statt abschneiden */
@@ -1006,6 +1090,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const t = this._leiste?.querySelector(".titel");
       if (!t || !t.clientWidth) return;
       t.style.fontSize = "";
+      // The reference title uses the original 28px/36px typography; ellipsis on long titles.
+      if (this._reference) return;
       const voll = parseFloat(getComputedStyle(t).fontSize);
       for (let k = .95; k > .68 && t.scrollWidth > t.clientWidth; k -= .05) t.style.fontSize = `${voll * k}px`;
     }

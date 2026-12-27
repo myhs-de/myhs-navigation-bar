@@ -1,5 +1,12 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.51.0
+
+- Referenz-Kopfleiste: keine automatische Außentemperatur mehr; Titel in Semibold mit festen 28 px / 36 px Zeilenhöhe, keine automatische Schriftverkleinerung bei langen Titeln.
+- Referenz-Navigationsleiste: kompakte schwarze Tab-Bar mit 66 px Höhe, grauen Icons und hellgrüner Auswahl; beim Haus-Tab einfaches Haus-Symbol.
+- Unterseiten: separater runder Zurück-Button, letzte bekannte übergeordnete Tab-Auswahl bleibt sichtbar. Optional mit `show_back: false` deaktivierbar.
+- Die vier Referenz-Themes aktivieren die neue Tab-Bar automatisch. Konfigurierte Routen, Halteaktionen und alte Themes bleiben erhalten.
+
 ## 1.50.0
 
 - Kopfleiste: Automatisches Referenzdesign für die MYHS Light-, System-, Dark- und Wallpaper-Themes (`myhs-loxone-reference: "1"`).
