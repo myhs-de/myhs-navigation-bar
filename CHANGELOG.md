@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.54.0
+
+- Gemeinsame Popup-Abstände, 54 px Toolbar, 63 px Standardzeilen sowie 72 px zweizeilige Detailzeilen.
+- Passende Maße für Raum-/Gewerke- und zentrale Ansichten; abgestimmt auf MYHS Entity Card 1.100.0 und Control Card 1.9.0.
+
 ## 1.53.0
 
 - Referenz-Pop-ups zeigen immer den Zurück-Pfeil, auch in der ersten Ebene. Bisherige Aktionen und verschachtelte Navigation bleiben erhalten.

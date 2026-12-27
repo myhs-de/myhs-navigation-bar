@@ -238,3 +238,9 @@ cards:
 ```
 
 Vorhandene Bubble-Pop-ups: nur `type: custom:bubble-card` in `type: custom:myhs-popup-card` ändern, übrige Bubble-Optionen werden ignoriert.
+
+
+### 1.54.0
+
+- Gemeinsame Popup-Abstände, 54 px Toolbar, 63 px Standardzeilen sowie 72 px zweizeilige Detailzeilen.
+- Passende Maße für Raum-/Gewerke- und zentrale Ansichten; abgestimmt auf MYHS Entity Card 1.100.0 und Control Card 1.9.0.
