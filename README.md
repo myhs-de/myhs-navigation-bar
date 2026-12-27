@@ -271,3 +271,7 @@ Vorhandene Bubble-Pop-ups: nur `type: custom:bubble-card` in `type: custom:myhs-
 
 - Audio-Popups reservieren die verfügbare Bildschirmhöhe für Kopfzeile und Player. Der äußere Popup-Container scrollt nicht; nur die mittlere Medienliste im Audioplayer scrollt.
 - Die übrigen Popups behalten ihre normale Scrollfunktion.
+
+### 1.57.0
+
+Shared 44px control size across pop-ups; separate dashboard and popup heading tokens; improved heading contrast; audio scrolling and configurable navigation accent unchanged.

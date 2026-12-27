@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.56.0";
+  const NAME = "kachel-navbar", VERSION = "1.57.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -753,7 +753,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.56.0";
+  const NAME = "kachel-topbar", VERSION = "1.57.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1397,12 +1397,13 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   --myhs-card-flat:var(--myhs-lx-popup-card-surface);
   --ha-card-border-width:0px;--ha-card-border-radius:14px;--ha-card-box-shadow:none;
   /* Detail sizes use the same scale as the reference phone, with a desktop cap. */
-  --myhs-popup-row-height:63px;--myhs-popup-row-radius:14px;--myhs-popup-action-size:43px;--myhs-popup-two-line-height:72px;
+  --myhs-popup-row-height:63px;--myhs-popup-row-radius:14px;--myhs-popup-action-size:var(--myhs-card-control-size,44px);--myhs-popup-two-line-height:72px;
   --myhs-popup-scene-height:clamp(112px,31vw,133px);--myhs-popup-scene-radius:20px;
   --myhs-popup-button-fill:rgba(0,0,0,.26);--myhs-popup-add-fill:rgba(255,255,255,.08);
   --myhs-popup-selected-neutral:rgba(255,255,255,.16);--myhs-popup-header-button:rgba(255,255,255,.05);
-  --myhs-popup-section-text:#858585;--myhs-lx-section-title-size:13px;
-  --myhs-lx-section-title-weight:600;--myhs-lx-section-title-line-height:18px;
+  --myhs-popup-section-text:var(--myhs-popup-heading-color-dark,#A3A3A3);
+  --myhs-lx-section-title-size:var(--myhs-popup-section-title-size,14px);
+  --myhs-lx-section-title-weight:var(--myhs-popup-section-title-weight,600);--myhs-lx-section-title-line-height:var(--myhs-popup-section-title-line-height,20px);
   --myhs-menu-bar:54px;--myhs-menu-bar-radius:12px;--myhs-font-weight-strong:600;
   --myhs-popup-toolbar-width:57px;--myhs-popup-toolbar-gap:7px;--myhs-popup-toolbar-font-size:18px;
   --myhs-popup-toolbar-icon-size:22px;--myhs-popup-toolbar-color-size:24px;
@@ -1422,7 +1423,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   --myhs-lx-popup-card-surface:var(--myhs-popup-card-surface,var(--myhs-menu-card,rgba(0,0,0,.05)));
   --myhs-popup-button-fill:rgba(0,0,0,.06);--myhs-popup-add-fill:rgba(0,0,0,.07);
   --myhs-popup-selected-neutral:rgba(0,0,0,.06);--myhs-popup-header-button:rgba(0,0,0,.05);
-  --myhs-popup-section-text:#666;--myhs-popup-slider-track:rgba(0,0,0,.13);
+  --myhs-popup-section-text:var(--myhs-popup-heading-color-light,#595959);--myhs-popup-slider-track:rgba(0,0,0,.13);
 }
 .lx-popup-reference .bubble-pop-up-background { background:var(--myhs-lx-popup-background); }
 .lx-popup-reference .bubble-pop-up-container {
@@ -1441,7 +1442,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   --primary-text-color:var(--myhs-popup-section-text);
   --secondary-text-color:var(--myhs-popup-section-text);
   --text-color:var(--myhs-popup-section-text);
-  font-size:var(--myhs-lx-section-title-size);font-weight:600;text-transform:uppercase;
+  font-size:var(--myhs-popup-section-title-size,14px);font-weight:var(--myhs-popup-section-title-weight,600);line-height:var(--myhs-popup-section-title-line-height,20px);text-transform:uppercase;
   margin-top:8px;
 }
 @media (min-width: 768px) {

@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.57.0
+
+- Shared 44px control size across pop-ups; separate dashboard and popup heading tokens; improved heading contrast; audio scrolling and configurable navigation accent unchanged.
+
 ## 1.56.0
 
 - Gemeinsame frei wählbare Akzentfarbe für Header-Suche und aktiven Navbar-Tab, per Theme oder pro Karte im visuellen Editor.
