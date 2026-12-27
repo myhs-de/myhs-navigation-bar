@@ -1,5 +1,12 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.52.0
+
+- Gemeinsame Detailflächen für sämtliche MYHS-Pop-ups im Light-, System-, Dark- und Wallpaper-Referenzdesign, einschließlich Untermenüs.
+- 16 px Standard-Seitenabstand, 12 px Rasterabstand, 14 px Kartenradius und einheitliche Typografie. Pop-up-Karten erben die flache Detailpalette.
+- Integration der MYHS Control Card 1.7.0; vorhandene Entity Cards, Kategorien, Routen, Aktionen und individuelle Kartenkonfigurationen bleiben erhalten.
+- Theme-Wechsel werden übernommen; die früheren Themes und der bestehende Pop-up-Mechanismus bleiben kompatibel.
+
 ## 1.51.0
 
 - Referenz-Kopfleiste: keine automatische Außentemperatur mehr; Titel in Semibold mit festen 28 px / 36 px Zeilenhöhe, keine automatische Schriftverkleinerung bei langen Titeln.

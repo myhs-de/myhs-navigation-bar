@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.51.0";
+  const NAME = "kachel-navbar", VERSION = "1.52.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -703,7 +703,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.51.0";
+  const NAME = "kachel-topbar", VERSION = "1.52.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -732,6 +732,7 @@ var MyhsSeitengrund = class {
   z-index: 10; padding: var(--kt-oben-popup, 18px) var(--kt-rand, calc(16 * var(--kt-e))) 6px;
   background: var(--bubble-pop-up-main-background-color, var(--bubble-pop-up-background-color, var(--background-color, var(--primary-background-color))));
 }
+.leiste.lx-reference.popup { background: var(--myhs-lx-popup-background,var(--bubble-pop-up-main-background-color,var(--primary-background-color))); }
 .popup .grund { display: none; }
 .ton { display: none; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .popup .ton { display: block; }
@@ -1119,7 +1120,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const y = Math.min(90, Math.max(10, oben - (parseFloat(getComputedStyle(p).top) || 0)));
       l.style.setProperty("--kt-oben-popup", `${y}px`);
       const inhalt = this._reference ? Math.max(48 * e, ...[".links", ".titelblock", ".rechts"].map(sel => l.querySelector(sel)?.offsetHeight || 0)) : 48 * e;
-      this.style.height = `${Math.max(0, y + inhalt + 12 - 8 - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
+      const abstand = this._reference && p.classList.contains("lx-popup-reference") ? 12 : 8;
+      this.style.height = `${Math.max(0, y + inhalt + 12 - abstand - 18)}px`;   // 18 px Innenrand und 8 px Kartenabstand von Bubble
     }
 
     /* Am Handy reicht das Pop-up bis an den oberen Bildschirmrand, hinter Uhr und Dynamic Island */
@@ -1316,6 +1318,35 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .card { position: relative; min-width: 0; grid-column: span var(--spalten, 12); }
 .card:has(> [hidden]) { display: none; }
 .card.hoehe > *, .card.hoehe > * > *, .card.hoehe > * > * > * { height: 100%; }
+/* All existing nested cards receive the same detail palette as the reference light/climate pop-ups. */
+.bubble-pop-up.lx-popup-reference {
+  --myhs-loxone-reference: 1;
+  --myhs-lx-popup-background: var(--myhs-popup-background, var(--bubble-pop-up-main-background-color,var(--primary-background-color,#0E0E0E)));
+  --myhs-lx-popup-card-surface:var(--myhs-popup-card-surface,var(--myhs-menu-card,rgba(255,255,255,.05)));
+  --myhs-menu-background:var(--myhs-lx-popup-background);
+  --card-background-color:var(--myhs-lx-popup-card-surface);
+  --ha-card-background:var(--myhs-lx-popup-card-surface);
+  --myhs-card-flat:var(--myhs-lx-popup-card-surface);
+  --ha-card-border-width:0px;--ha-card-border-radius:14px;--ha-card-box-shadow:none;
+  --ha-card-backdrop-filter:none;
+  --myhs-active-card-surface:var(--myhs-menu-card-active,var(--myhs-lx-popup-card-surface));
+  --myhs-active-card-glow:0;--myhs-menu-glow:0;
+  --myhs-menu-padding:var(--myhs-popup-padding,16px);
+  --kt-rand:var(--myhs-menu-padding);
+  --ha-font-family-body:"MYHS Loxone Reference","LOXONE Sans",var(--primary-font-family,sans-serif),sans-serif;
+  --ha-font-family-heading:var(--ha-font-family-body);
+  --ha-font-weight-normal:400;--ha-font-weight-medium:600;--ha-font-weight-bold:600;--ha-font-weight-heading:600;
+  --grid-card-gap:12px;--ha-section-grid-row-gap:12px;--ha-section-grid-column-gap:12px;
+  font-family:var(--ha-font-family-body);font-size:14px;font-synthesis:none;
+}
+.bubble-pop-up.lx-popup-reference.lx-popup-light {
+  --myhs-lx-popup-card-surface:var(--myhs-popup-card-surface,var(--myhs-menu-card,rgba(0,0,0,.05)));
+}
+.lx-popup-reference .bubble-pop-up-background { background:var(--myhs-lx-popup-background); }
+.lx-popup-reference .bubble-pop-up-container {
+  padding:18px var(--myhs-menu-padding) calc(32px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
+}
+.lx-popup-reference .bubble-cards-container { gap:12px; }
 @media (min-width: 768px) {
   .hinten { display: block; position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
   .bubble-pop-up { left: calc(50% - 280px); right: auto; width: 560px; top: 5vh; bottom: 5vh; border-radius: 24px; transform: translate(0); }
@@ -1515,7 +1546,10 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       this._hass = h;
       if (erstes && this.isConnected) abgleich(true);
       if (this._sektion) { this._sektionAktuell(); this._sektion.hass = h; }
-      if (this._flaeche && !this._flaeche.hidden && stapel.includes(this)) this._teile?.forEach((t) => { t.hass = h; });
+      if (this._flaeche && !this._flaeche.hidden && stapel.includes(this)) {
+        this._syncPopupReference();
+        this._teile?.forEach((t) => { t.hass = h; });
+      }
     }
     get hass() { return this._hass; }
     passt() { return this._hash === hashVon(location.hash) && !!this._hass && !this._preview && this._sichtbar(); }
@@ -1672,6 +1706,21 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       }
     }
 
+    _syncPopupReference() {
+      if (!this._blatt || !this._flaeche) return;
+      const theme = getComputedStyle(this.isConnected ? this : this._flaeche);
+      const ref = !!(this._c.reference_style ?? (theme.getPropertyValue("--myhs-loxone-reference").trim() === "1"));
+      const light = theme.getPropertyValue("--myhs-loxone-light").trim() === "1";
+      this._blatt.classList.toggle("lx-popup-reference", ref);
+      this._blatt.classList.toggle("lx-popup-light", ref && light);
+      // A guest or view-local theme may not be inherited by the overlay sibling. Transfer the reference flag.
+      const wert = ref ? (light ? "1" : "0") : "";
+      if (this._blatt.style.getPropertyValue("--myhs-loxone-light") !== wert) {
+        if (wert) this._blatt.style.setProperty("--myhs-loxone-light", wert);
+        else this._blatt.style.removeProperty("--myhs-loxone-light");
+      }
+    }
+
     _aufbauen() {
       const f = this._flaeche = document.createElement("myhs-popup-flaeche"), s = f.attachShadow({ mode: "open" });
       s.innerHTML = `<style>${STIL}</style><div class="hinten"></div><div id="root" class="bubble-pop-up no-header"><div class="bubble-pop-up-background"></div><div class="bubble-pop-up-container"><div class="bubble-cards-container bubble-cards-grid-container"></div></div></div>`;
@@ -1680,6 +1729,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       this._blatt = s.querySelector("#root");
       this._rolle = s.querySelector(".bubble-pop-up-container");
       (this._root || document.body).append(f);
+      this._syncPopupReference();
     }
 
     _fuellen() {
@@ -1722,6 +1772,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       clearTimeout(this._muell);
       if (!this._flaeche) this._aufbauen();
       else {
+        this._syncPopupReference();
         this._nr = (this._nr || 0) + 1;
         this._laeufe?.forEach((l) => l.cancel());
         this._laeufe = [];
