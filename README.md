@@ -275,3 +275,7 @@ Vorhandene Bubble-Pop-ups: nur `type: custom:bubble-card` in `type: custom:myhs-
 ### 1.57.0
 
 Shared 44px control size across pop-ups; separate dashboard and popup heading tokens; improved heading contrast; audio scrolling and configurable navigation accent unchanged.
+
+### 1.58.0
+
+Central popup layout detection (explicit popup_layout: central or hash ending in zentral); full-width wrappers, spacing shared with the existing detail theme; media player scroll behavior retained.

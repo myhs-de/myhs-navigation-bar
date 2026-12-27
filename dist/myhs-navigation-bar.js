@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.57.0";
+  const NAME = "kachel-navbar", VERSION = "1.58.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -753,7 +753,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.57.0";
+  const NAME = "kachel-topbar", VERSION = "1.58.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1384,6 +1384,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   min-height: calc(100% + 23px + var(--safe-area-inset-bottom, 0px));
 }
 .card { position: relative; min-width: 0; grid-column: span var(--spalten, 12); }
+.card > hui-card { display:block; min-width:0; width:100%; max-width:100%; box-sizing:border-box; }
 .card:has(> [hidden]) { display: none; }
 .card.hoehe > *, .card.hoehe > * > *, .card.hoehe > * > * > * { height: 100%; }
 /* All existing nested cards receive the same detail palette as the reference light/climate pop-ups. */
@@ -1430,6 +1431,16 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   padding:18px var(--myhs-menu-padding) calc(32px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
 }
 .lx-popup-reference .bubble-cards-container { gap:10px 12px; --grid-card-gap:10px; }
+/* Central pages use the same detail palette and controls, with a more spacious list rhythm. */
+.bubble-pop-up.lx-popup-reference.myhs-central-popup {
+  --myhs-popup-scene-height:clamp(112px,30vw,130px);
+  --myhs-popup-scene-narrow-height:104px;
+}
+.lx-popup-reference.myhs-central-popup .bubble-cards-container {
+  gap:var(--myhs-central-row-gap,12px);--grid-card-gap:var(--myhs-central-row-gap,12px);
+}
+.lx-popup-reference.myhs-central-popup .card.lx-heading {margin-top:4px;}
+
 /* Audio screens do not scroll the surrounding popup. The player supplies its own middle pane. */
 .bubble-pop-up.lx-audio-screen .bubble-pop-up-container{overflow:hidden;padding-bottom:max(6px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 .bubble-pop-up.lx-audio-screen .bubble-cards-container{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;min-width:0;align-content:stretch;overflow:hidden}
@@ -1809,6 +1820,9 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       const theme = getComputedStyle(this.isConnected ? this : this._flaeche);
       const ref = !!(this._c.reference_style ?? (theme.getPropertyValue("--myhs-loxone-reference").trim() === "1"));
       const light = theme.getPropertyValue("--myhs-loxone-light").trim() === "1";
+      const central = ref && (this._c.popup_layout === "central" || (this._c.popup_layout !== "standard" && /zentral$/i.test(String(this._c.hash||""))));
+      this._blatt.classList.toggle("myhs-central-popup", central);
+      this._flaeche.setAttribute("data-myhs-popup-layout",central ? "central" : "standard");
       this._blatt.classList.toggle("lx-popup-reference", ref);
       this._blatt.classList.toggle("lx-popup-light", ref && light);
       if (this._blatt.style.getPropertyValue("--myhs-loxone-reference") !== (ref ? "1" : "0")) this._blatt.style.setProperty("--myhs-loxone-reference", ref ? "1" : "0");
@@ -1844,7 +1858,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
           let o = {};
           try { o = k.getGridOptions?.() || {}; } catch (e) { /* Karte noch nicht geladen */ }
           o = { ...o, ...c.grid_options };
-          const n = o.columns === "full" ? 12 : Math.min(12, Math.max(1, Number(o.columns) || 12)), z = Number(o.rows);
+          const n = c.type === "custom:myhs-header-card" || o.columns === "full" ? 12 : Math.min(12, Math.max(1, Number(o.columns) || 12)), z = Number(o.rows);
           w.style.setProperty("--spalten", n);
           w.classList.toggle("hoehe", z > 0);
           w.style.height = z > 0 ? `${z * 64 - 8}px` : "";

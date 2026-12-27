@@ -177,3 +177,8 @@ assert(source.includes("--myhs-popup-action-size:var(--myhs-card-control-size,44
 assert(source.includes("--myhs-popup-section-title-size,14px"));
 assert(source.includes("--myhs-popup-heading-color-dark,#A3A3A3"));
 console.log("PASS: shared control dimensions, separate popup heading tokens.");
+p._c={hash:"#lichtzentral"};theme="1";p._syncPopupReference();assert(p._blatt.classList.contains("myhs-central-popup"));assert.equal(p._flaeche.attributes["data-myhs-popup-layout"],"central");
+p._c.popup_layout="standard";p._syncPopupReference();assert(!p._blatt.classList.contains("myhs-central-popup"));
+p._c={hash:"#test",popup_layout:"central"};p._syncPopupReference();assert(p._blatt.classList.contains("myhs-central-popup"));
+theme="0";p._syncPopupReference();assert(!p._blatt.classList.contains("myhs-central-popup"));
+console.log("PASS: explicit/automatic central popup layout, scoped to active MYHS theme.");
