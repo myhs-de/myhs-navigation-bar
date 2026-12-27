@@ -157,6 +157,23 @@ assert(!bar.back.hidden);assert(bar.huelle.classList.contains("mit-zurueck"));
 box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:false});assert(bar.back.hidden);
 
 console.log("PASS: tab bar reference activation, four routes, selected icon/pill, subview parent selection and back action, theme switching, overrides and legacy mode.");
+// Back slot stays mounted and changes only state; selecting another child
+// must not reset it during registration or cancel the tab spring on resize.
+theme="1";box.location.pathname="/dashboard/raeume";
+nav.setConfig({routes,reference_style:true,show_back:false});
+assert(bar.back.hidden);assert(bar.back.disabled);assert.equal(bar.back.tabIndex,-1);
+box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:true,show_back:true,back_path:"/dashboard/raeume"});
+assert(!bar.back.hidden);assert(!bar.back.disabled);assert.equal(bar.back.tabIndex,0);assert.equal(bar.back.attributes["aria-hidden"],"false");
+assert(!bar.huelle.classList.contains("back-instant"));
+bar.einrichten(nav._config,true);assert(!bar.back.hidden);bar.abgleich(false);assert(!bar.back.hidden);
+assert.equal(bar.ort(2),"translate3d(200.000%,0,0)");
+let cancelled=0;bar.anim={cancel(){cancelled++}};bar.b=21;bar.messen();assert.equal(bar.b,68);assert.equal(cancelled,0);
+bar.anim=null;
+box.location.pathname="/dashboard/raeume";nav.setConfig({routes,reference_style:true,show_back:false});
+assert(bar.back.hidden);assert(bar.back.disabled);assert.equal(bar.back.attributes["aria-hidden"],"true");assert(!bar.huelle.classList.contains("mit-zurueck"));
+assert(source.includes("visibility 0s linear var(--kn-back-duration)"));assert(source.includes("prefers-reduced-motion:reduce"));assert(source.includes("M19 12H5M11 6l-6 6 6 6"));
+console.log("PASS: persistent animated back slot, stable tab position during resize, accessibility, rapid route changes and reduced-motion CSS.");
+
 const Popup=defs.get("myhs-popup-card"), p=new Popup();
 p._c={hash:"#test"};p._blatt=new Element("div");p._flaeche=new Element("myhs-popup-flaeche");p.isConnected=true;
 theme="1";p._syncPopupReference();assert(p._blatt.classList.contains("lx-popup-reference"));

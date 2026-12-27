@@ -288,3 +288,7 @@ Central popup layout detection (explicit popup_layout: central or hash ending in
 ### 1.59.0
 
 Optional `show_events: false` in der Header-Konfiguration oder „Glocke anzeigen“ im visuellen Editor deaktivieren. Blendet ausschließlich die automatisch erzeugte Ereignis-Glocke aus; die Suche, eigene `items` und der restliche Header bleiben erhalten.
+
+### 1.61.0 – Animierter Zurück-Button
+
+Der separate Zurück-Button bleibt im gemeinsamen Navbar-Layout und wird auf Unteransichten mit einer weichen 240-ms-Animation ein- bzw. ausgefahren. Die Tab-Auswahl bleibt auch während der Breitenänderung korrekt positioniert. Der neutrale runde MYHS-Button verwendet einen mittig ausgerichteten Pfeil und die bisherigen Theme-Farben. Bei aktivierter Einstellung für reduzierte Bewegung wird die Animation abgeschaltet. `show_back` und `back_path` bleiben kompatibel.

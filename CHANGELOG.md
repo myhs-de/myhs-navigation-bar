@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.61.0
+
+- Separater Zurück-Button mit weicher Ein- und Ausfahranimation (240 ms), stabiler Tab-Kapsel bei Größenänderungen, einheitlichem MYHS-Pfeil und Unterstützung reduzierter Bewegung.
+- Kein Zurücksetzen des Buttons bei Wechseln zwischen Unteransichten; unsichtbarer Button nicht fokussierbar.
+
 ## 1.60.0
 - Fix: explizites `show_back: true` funktioniert auch bei einer als Tab konfigurierten Unterseite.
 - Neues optionales `back_path`; sichere Navigation zu übergeordneten Dashboard-Ansichten ohne externe Browser-History.

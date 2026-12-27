@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.60.0";
+  const NAME = "kachel-navbar", VERSION = "1.61.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -155,9 +155,10 @@ var MyhsSeitengrund = class {
 
   /* ---------- Aussehen ---------- */
   const STIL = `
-:host { --kn-rand: 24px; --kn-unten: 19.2px; }
+:host { --kn-rand: 24px; --kn-unten: 19.2px; --kn-back-size:56px; --kn-back-gap:8px; --kn-back-duration:240ms; --kn-back-ease:cubic-bezier(.2,.8,.2,1); }
 .huelle {
   position: fixed; z-index: 3; left: var(--kn-rand); right: var(--kn-rand); bottom: var(--kn-unten);
+  display:flex; justify-content:center; align-items:center; gap:0;
   opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s linear 180ms;
 }
 .huelle.an { opacity: 1; visibility: visible; transition: opacity 180ms ease; }
@@ -178,7 +179,7 @@ var MyhsSeitengrund = class {
 .auslauf.echt::before { display: none; }
 .auslauf i { position: absolute; top: 0; left: 0; }
 .leiste {
-  position: relative; box-sizing: border-box; max-width: 388px; height: 58px; margin: 0 auto; padding: 5px 10px;
+  position: relative; box-sizing: border-box; flex:0 1 388px; min-width:0; max-width: 388px; height: 58px; margin: 0; padding: 5px 10px;
   display: flex; border-radius: 29px; color: #fff;
   background:
     linear-gradient(180deg, rgba(255,255,255,.038) 0%, rgba(255,255,255,.01) 38%, rgba(0,0,0,.10) 78%, rgba(0,0,0,.04) 100%),
@@ -207,11 +208,9 @@ var MyhsSeitengrund = class {
 .tab.voll-an .voll { opacity: 1; }
 .tab.voll-an .linie.weg { opacity: 0; }
 /* Reference nav: opt-in through the same theme flag as the entity cards and header. */
-.nav-back { display: none; }
-.huelle.mit-zurueck { display: flex; justify-content: center; align-items: center; gap: 8px; }
-.huelle.mit-zurueck .leiste { flex: 0 1 388px; min-width: 0; margin: 0; }
-:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
-:host(.lx-reference) .huelle { display: flex; justify-content: center; align-items: center; gap: 6px; }
+/* Back and tab bar share a persistent flex row; only the back slot changes size. */
+:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); --kn-back-size:60px; --kn-back-gap:7px; }
+:host(.lx-reference) .huelle { gap:0; }
 :host(.lx-reference) .auslauf { display: none; }
 :host(.lx-reference) .leiste {
   flex: 0 1 calc(var(--n, 4) * 68px + 8px); max-width: calc(var(--n, 4) * 68px + 8px);
@@ -228,16 +227,33 @@ var MyhsSeitengrund = class {
 :host(.lx-reference) .icon, :host(.lx-reference) .icon > * { width: 22px; height: 22px; --mdc-icon-size: 22px; }
 :host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 29px; }
 :host(.lx-reference) .tab.voll-an:focus-visible { outline-color: var(--myhs-nav-resolved-ink,#000); }
-.nav-back:not([hidden]) {
-  display: flex; justify-content: center; align-items: center; flex: 0 0 56px; width: 56px; height: 56px;
-  border: 1px solid var(--myhs-nav-back-border, rgba(255,255,255,.16)); margin: 0; padding: 0; border-radius: 50%; background: var(--myhs-nav-back-background,#181818); color: var(--myhs-nav-back-color,#fff);
-  touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent;
+/* MYHS back: centered stem arrow on a neutral round control. The hidden
+   button keeps a zero-width flex slot so the remaining tabs move smoothly. */
+.nav-back {
+  display:flex; justify-content:center; align-items:center;
+  box-sizing:border-box; flex:0 0 var(--kn-back-size); width:var(--kn-back-size); height:var(--kn-back-size); min-width:0;
+  border:0; box-shadow:inset 0 0 0 1px var(--myhs-nav-back-border,rgba(255,255,255,.16));
+  margin:0 var(--kn-back-gap) 0 0; padding:0; border-radius:50%;
+  background:var(--myhs-nav-back-background,#181818); color:var(--myhs-nav-back-color,#fff);
+  opacity:1; visibility:visible; transform:translateX(0) scale(1);
+  transition:flex-basis var(--kn-back-duration) var(--kn-back-ease), width var(--kn-back-duration) var(--kn-back-ease),
+    margin-right var(--kn-back-duration) var(--kn-back-ease), opacity 180ms ease,
+    transform var(--kn-back-duration) var(--kn-back-ease), visibility 0s;
+  overflow:hidden; touch-action:manipulation; cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
-.nav-back svg { height: 24px; width: 24px; pointer-events: none; }
-.nav-back:focus-visible { outline: 2px solid var(--myhs-nav-resolved-accent,#fff); outline-offset: -3px; }
-.nav-back:active { transform: scale(.96); }
-:host(.lx-reference) .huelle.mit-zurueck .leiste { flex: 0 1 calc(var(--n, 4) * 68px + 8px); }
-@media (max-width: 350px) { .nav-back:not([hidden]) { flex-basis: 48px; width: 48px; height: 48px; } .huelle.mit-zurueck { gap: 5px; } }
+.nav-back[hidden] {
+  display:flex; flex-basis:0; width:0; margin-right:0; opacity:0;
+  visibility:hidden; transform:translateX(-8px) scale(.88); pointer-events:none;
+  transition:flex-basis var(--kn-back-duration) var(--kn-back-ease), width var(--kn-back-duration) var(--kn-back-ease),
+    margin-right var(--kn-back-duration) var(--kn-back-ease), opacity 150ms ease,
+    transform var(--kn-back-duration) var(--kn-back-ease), visibility 0s linear var(--kn-back-duration);
+}
+.nav-back svg { flex:0 0 24px; height:24px; width:24px; pointer-events:none; }
+.nav-back:focus-visible { outline:2px solid var(--myhs-nav-resolved-accent,#fff); outline-offset:-3px; }
+.nav-back:not([hidden]):active { transform:scale(.94); }
+.huelle.back-instant .nav-back { transition:none; }
+@media (max-width:350px) { :host, :host(.lx-reference) { --kn-back-size:48px; --kn-back-gap:5px; } }
+@media (prefers-reduced-motion:reduce) { .nav-back,.nav-back[hidden] { transition:none; transform:none; } }
 `;
   // Platz am Seitenende, damit die letzte Karte nicht hinter der Leiste liegt
   const PLATZ = `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: 80px; width: 100%; } }`;
@@ -266,7 +282,7 @@ var MyhsSeitengrund = class {
       this.el = document.createElement("div");
       this.el.className = "kachel-navbar-leiste";
       const s = this.el.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><button class="nav-back" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 7 12l9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="leiste"><div class="kapsel"></div></div></nav>`;
+      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><button type="button" class="nav-back" aria-label="Zurück" aria-hidden="true" tabindex="-1" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="leiste"><div class="kapsel"></div></div></nav>`;
       this.huelle = s.querySelector(".huelle");
       this.leiste = s.querySelector(".leiste");
       this.kapsel = s.querySelector(".kapsel");
@@ -328,15 +344,13 @@ var MyhsSeitengrund = class {
 
     messen() {
       const b = this.tabs[0]?.getBoundingClientRect().width || 0;
-      if (b > 0 && b !== this.b) { this.b = b; this.setzen(this.x); }
+      if (b > 0 && b !== this.b) this.b = b;
     }
 
     einrichten(c, reference = false) {
       this.config = c;
       this.reference = reference;
       this.el.classList.toggle("lx-reference", reference);
-      this.back.hidden = true;
-      this.huelle.classList.remove("mit-zurueck");
       MyhsNavigationAccent.apply(this.el,this.karte,c,"navbar",reference);
       const host = this.el.style;
       c.margin != null ? host.setProperty("--kn-rand", `${c.margin}px`) : host.removeProperty("--kn-rand");
@@ -380,8 +394,7 @@ var MyhsSeitengrund = class {
       const parent = this.config.back_path;
       const parentIndex = parent ? this.config.routes.findIndex(r => pfad(r.url) === pfad(parent)) : -1;
       if (!subview && !showBack) this.letzterTab = pfad(this.config.routes[i].url);
-      this.back.hidden = !showBack;
-      this.huelle.classList.toggle("mit-zurueck", showBack);
+      this.backSichtbar(showBack, ohneWeg);
       if (showBack && parentIndex >= 0) i = parentIndex;
       else if (showBack && subview && this.letzterTab) i = this.config.routes.findIndex(r => pfad(r.url) === this.letzterTab);
       if (showBack && i < 0) i = this.config.routes.findIndex(r => pfad(r.url) !== hier);
@@ -401,6 +414,18 @@ var MyhsSeitengrund = class {
       else if (this.ziel !== i) this.gleiten(i);
       this.ziel = i;
       this.fuellen(i);
+    }
+
+    backSichtbar(show, sofort=false) {
+      this.huelle.classList.toggle("back-instant", !!sofort || ruhig.matches);
+      // Do not reset the button on each view registration: an unchanged
+      // state must neither restart the transition nor flash the button.
+      if(this.back.hidden === !show && this.back.disabled === !show) return;
+      this.back.hidden = !show;
+      this.back.disabled = !show;
+      this.back.tabIndex = show ? 0 : -1;
+      this.back.setAttribute("aria-hidden", show ? "false" : "true");
+      this.huelle.classList.toggle("mit-zurueck", show);
     }
 
     zurueck() {
@@ -428,8 +453,9 @@ var MyhsSeitengrund = class {
       this.voll = i;
     }
 
-    // Nur feste Pixelwerte: so übernimmt der Grafikprozessor die Bewegung
-    ort(x) { return `translate3d(${(x * (this.b || 0)).toFixed(2)}px,0,0)`; }
+    // Der relative Kapselweg bleibt bei der Breitenanimation des Back-Slots stabil.
+    // Im klassischen Design ist die Kapsel 10 px breiter als ein Tab.
+    ort(x) { const pct=(x*100).toFixed(3); return this.reference ? `translate3d(${pct}%,0,0)` : `translate3d(calc(${pct}% - ${(x*10).toFixed(2)}px),0,0)`; }
 
     setzen(x) {
       if (this.anim) { this.anim.cancel(); this.anim = null; }
@@ -779,7 +805,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.60.0";
+  const NAME = "kachel-topbar", VERSION = "1.61.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
