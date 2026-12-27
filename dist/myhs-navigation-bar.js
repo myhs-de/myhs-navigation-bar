@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.61.0";
+  const NAME = "kachel-navbar", VERSION = "1.62.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -155,7 +155,7 @@ var MyhsSeitengrund = class {
 
   /* ---------- Aussehen ---------- */
   const STIL = `
-:host { --kn-rand: 24px; --kn-unten: 19.2px; --kn-back-size:56px; --kn-back-gap:8px; --kn-back-duration:240ms; --kn-back-ease:cubic-bezier(.2,.8,.2,1); }
+:host { --kn-rand: 24px; --kn-unten: 19.2px; --kn-height:58px; --kn-back-size:var(--kn-height); --kn-back-gap:8px; --kn-nav-surface:var(--myhs-navbar-surface,#1d1d1d); --kn-back-duration:240ms; --kn-back-ease:cubic-bezier(.2,.8,.2,1); }
 .huelle {
   position: fixed; z-index: 3; left: var(--kn-rand); right: var(--kn-rand); bottom: var(--kn-unten);
   display:flex; justify-content:center; align-items:center; gap:0;
@@ -179,11 +179,11 @@ var MyhsSeitengrund = class {
 .auslauf.echt::before { display: none; }
 .auslauf i { position: absolute; top: 0; left: 0; }
 .leiste {
-  position: relative; box-sizing: border-box; flex:0 1 388px; min-width:0; max-width: 388px; height: 58px; margin: 0; padding: 5px 10px;
+  position: relative; box-sizing: border-box; flex:0 1 388px; min-width:0; max-width: 388px; height:var(--kn-height); margin: 0; padding: 5px 10px;
   display: flex; border-radius: 29px; color: #fff;
   background:
     linear-gradient(180deg, rgba(255,255,255,.038) 0%, rgba(255,255,255,.01) 38%, rgba(0,0,0,.10) 78%, rgba(0,0,0,.04) 100%),
-    #1d1d1d;
+    var(--kn-nav-surface);
   box-shadow:
     inset 0 0 0 .6px rgba(255,255,255,.05), inset 0 1px .5px rgba(255,255,255,.06),
     inset 0 0 9px rgba(255,255,255,.035), inset 0 -5px 8px -6px rgba(255,255,255,.08),
@@ -209,13 +209,13 @@ var MyhsSeitengrund = class {
 .tab.voll-an .linie.weg { opacity: 0; }
 /* Reference nav: opt-in through the same theme flag as the entity cards and header. */
 /* Back and tab bar share a persistent flex row; only the back slot changes size. */
-:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); --kn-back-size:60px; --kn-back-gap:7px; }
+:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); --kn-height:66px; --kn-back-gap:7px; --kn-nav-surface:var(--myhs-navbar-surface,#000); }
 :host(.lx-reference) .huelle { gap:0; }
 :host(.lx-reference) .auslauf { display: none; }
 :host(.lx-reference) .leiste {
   flex: 0 1 calc(var(--n, 4) * 68px + 8px); max-width: calc(var(--n, 4) * 68px + 8px);
-  height: 66px; margin: 0; padding: 4px; border-radius: 33px;
-  background: #000; color: #808080; box-shadow: none;
+  height:var(--kn-height); margin: 0; padding: 4px; border-radius: 33px;
+  background:var(--kn-nav-surface); color: #808080; box-shadow: none;
 }
 :host(.lx-reference) .kapsel {
   left: 4px; top: 4px; height: 58px; width: calc((100% - 8px) / var(--n, 4));
@@ -227,14 +227,14 @@ var MyhsSeitengrund = class {
 :host(.lx-reference) .icon, :host(.lx-reference) .icon > * { width: 22px; height: 22px; --mdc-icon-size: 22px; }
 :host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 29px; }
 :host(.lx-reference) .tab.voll-an:focus-visible { outline-color: var(--myhs-nav-resolved-ink,#000); }
-/* MYHS back: centered stem arrow on a neutral round control. The hidden
+/* MYHS back: centered chevron, same surface and height as the tab bar. The hidden
    button keeps a zero-width flex slot so the remaining tabs move smoothly. */
 .nav-back {
   display:flex; justify-content:center; align-items:center;
   box-sizing:border-box; flex:0 0 var(--kn-back-size); width:var(--kn-back-size); height:var(--kn-back-size); min-width:0;
-  border:0; box-shadow:inset 0 0 0 1px var(--myhs-nav-back-border,rgba(255,255,255,.16));
+  border:0; box-shadow:none;
   margin:0 var(--kn-back-gap) 0 0; padding:0; border-radius:50%;
-  background:var(--myhs-nav-back-background,#181818); color:var(--myhs-nav-back-color,#fff);
+  background:var(--myhs-navbar-back-surface,var(--kn-nav-surface)); color:var(--myhs-navbar-back-ink,#fff);
   opacity:1; visibility:visible; transform:translateX(0) scale(1);
   transition:flex-basis var(--kn-back-duration) var(--kn-back-ease), width var(--kn-back-duration) var(--kn-back-ease),
     margin-right var(--kn-back-duration) var(--kn-back-ease), opacity 180ms ease,
@@ -252,7 +252,7 @@ var MyhsSeitengrund = class {
 .nav-back:focus-visible { outline:2px solid var(--myhs-nav-resolved-accent,#fff); outline-offset:-3px; }
 .nav-back:not([hidden]):active { transform:scale(.94); }
 .huelle.back-instant .nav-back { transition:none; }
-@media (max-width:350px) { :host, :host(.lx-reference) { --kn-back-size:48px; --kn-back-gap:5px; } }
+@media (max-width:350px) { :host, :host(.lx-reference) { --kn-back-gap:5px; } }
 @media (prefers-reduced-motion:reduce) { .nav-back,.nav-back[hidden] { transition:none; transform:none; } }
 `;
   // Platz am Seitenende, damit die letzte Karte nicht hinter der Leiste liegt
@@ -282,7 +282,7 @@ var MyhsSeitengrund = class {
       this.el = document.createElement("div");
       this.el.className = "kachel-navbar-leiste";
       const s = this.el.attachShadow({ mode: "open" });
-      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><button type="button" class="nav-back" aria-label="Zurück" aria-hidden="true" tabindex="-1" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="leiste"><div class="kapsel"></div></div></nav>`;
+      s.innerHTML = `<style>${STIL}</style><nav class="huelle"><div class="auslauf"></div><button type="button" class="nav-back" aria-label="Zurück" aria-hidden="true" tabindex="-1" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="leiste"><div class="kapsel"></div></div></nav>`;
       this.huelle = s.querySelector(".huelle");
       this.leiste = s.querySelector(".leiste");
       this.kapsel = s.querySelector(".kapsel");
@@ -805,7 +805,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.61.0";
+  const NAME = "kachel-topbar", VERSION = "1.62.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `

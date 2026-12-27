@@ -292,3 +292,7 @@ Optional `show_events: false` in der Header-Konfiguration oder „Glocke anzeige
 ### 1.61.0 – Animierter Zurück-Button
 
 Der separate Zurück-Button bleibt im gemeinsamen Navbar-Layout und wird auf Unteransichten mit einer weichen 240-ms-Animation ein- bzw. ausgefahren. Die Tab-Auswahl bleibt auch während der Breitenänderung korrekt positioniert. Der neutrale runde MYHS-Button verwendet einen mittig ausgerichteten Pfeil und die bisherigen Theme-Farben. Bei aktivierter Einstellung für reduzierte Bewegung wird die Animation abgeschaltet. `show_back` und `back_path` bleiben kompatibel.
+
+### 1.62.0 – Einheitlicher Zurück-Button
+
+Die Größe und Fläche des runden Zurück-Buttons folgen standardmäßig der Navbar, ohne den früheren Systemkarten-Rand. Die Animation aus 1.61 bleibt aktiv. `--myhs-navbar-surface` passt die gemeinsame Grundfarbe optional an; `--myhs-navbar-back-surface` und `--myhs-navbar-back-ink` sind optionale separate Farbwerte. Die alten Back-Systemkarten-Variablen wirken nicht mehr auf die Navbar.

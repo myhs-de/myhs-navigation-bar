@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.62.0
+
+- Korrigierter Zurück-Button: gleiche Höhe und Fläche wie Navbar, kein grauer Kartenrand, zentrierter Chevron, bestehende Ein-/Ausfahranimation bleibt erhalten.
+- Optionale separate Navbar-Farbvariablen statt der bisherigen Systemkarten-Farben.
+
 ## 1.61.0
 
 - Separater Zurück-Button mit weicher Ein- und Ausfahranimation (240 ms), stabiler Tab-Kapsel bei Größenänderungen, einheitlichem MYHS-Pfeil und Unterstützung reduzierter Bewegung.

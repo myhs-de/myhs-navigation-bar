@@ -171,8 +171,16 @@ let cancelled=0;bar.anim={cancel(){cancelled++}};bar.b=21;bar.messen();assert.eq
 bar.anim=null;
 box.location.pathname="/dashboard/raeume";nav.setConfig({routes,reference_style:true,show_back:false});
 assert(bar.back.hidden);assert(bar.back.disabled);assert.equal(bar.back.attributes["aria-hidden"],"true");assert(!bar.huelle.classList.contains("mit-zurueck"));
-assert(source.includes("visibility 0s linear var(--kn-back-duration)"));assert(source.includes("prefers-reduced-motion:reduce"));assert(source.includes("M19 12H5M11 6l-6 6 6 6"));
+assert(source.includes("visibility 0s linear var(--kn-back-duration)"));assert(source.includes("prefers-reduced-motion:reduce"));assert(source.includes("M15.5 4.5 8 12l7.5 7.5"));
 console.log("PASS: persistent animated back slot, stable tab position during resize, accessibility, rapid route changes and reduced-motion CSS.");
+assert(source.includes("--kn-back-size:var(--kn-height)"));
+assert(source.includes("height:var(--kn-back-size)"));
+assert(source.includes("background:var(--myhs-navbar-back-surface,var(--kn-nav-surface)); color:var(--myhs-navbar-back-ink,#fff)"));
+assert(source.includes("border:0; box-shadow:none;"));
+assert(!source.includes("background:var(--myhs-nav-back-background"));
+assert(source.includes("--kn-height:66px"));
+console.log("PASS: back button uses navbar height and surface, no legacy card background or border, centered chevron.");
+
 
 const Popup=defs.get("myhs-popup-card"), p=new Popup();
 p._c={hash:"#test"};p._blatt=new Element("div");p._flaeche=new Element("myhs-popup-flaeche");p.isConnected=true;
