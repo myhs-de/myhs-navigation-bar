@@ -73,7 +73,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.54.0";
+  const NAME = "kachel-navbar", VERSION = "1.55.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -703,7 +703,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.54.0";
+  const NAME = "kachel-topbar", VERSION = "1.55.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1373,6 +1373,14 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   padding:18px var(--myhs-menu-padding) calc(32px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
 }
 .lx-popup-reference .bubble-cards-container { gap:10px 12px; --grid-card-gap:10px; }
+/* Audio screens do not scroll the surrounding popup. The player supplies its own middle pane. */
+.bubble-pop-up.lx-audio-screen .bubble-pop-up-container{overflow:hidden;padding-bottom:max(6px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.bubble-pop-up.lx-audio-screen .bubble-cards-container{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;min-width:0;align-content:stretch;overflow:hidden}
+.bubble-pop-up.lx-audio-screen .bubble-cards-container>.card{flex:0 0 auto;min-width:0}
+.bubble-pop-up.lx-audio-screen .bubble-cards-container>.card.lx-audio-body{flex:1 1 0;min-height:0;height:auto!important;overflow:hidden}
+.bubble-pop-up.lx-audio-screen .card.lx-audio-body>hui-card{display:block;height:100%;min-height:0}
+.bubble-pop-up.lx-audio-screen .card.lx-audio-body>hui-card>*{height:100%;min-height:0}
+
 .lx-popup-reference .card.lx-heading {
   --primary-text-color:var(--myhs-popup-section-text);
   --secondary-text-color:var(--myhs-popup-section-text);
@@ -1761,6 +1769,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       if (typeof this._c.styles === "string" && !/\$\{/.test(this._c.styles)) { const st = document.createElement("style"); st.textContent = this._c.styles; s.append(st); }
       s.querySelector(".hinten").addEventListener("click", () => history.back());
       this._blatt = s.querySelector("#root");
+      this._blatt.classList.toggle("lx-audio-screen", (this._c.cards||[]).some(c=>c.type==="custom:myhs-audio-player-card"));
       this._rolle = s.querySelector(".bubble-pop-up-container");
       (this._root || document.body).append(f);
       this._syncPopupReference();
@@ -1773,6 +1782,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         const w = document.createElement("div"), k = document.createElement("hui-card");
         w.className = "card";
         w.classList.toggle("lx-heading", c.type === "heading");
+        w.classList.toggle("lx-audio-body", c.type === "custom:myhs-audio-player-card");
         const masse = () => {
           let o = {};
           try { o = k.getGridOptions?.() || {}; } catch (e) { /* Karte noch nicht geladen */ }

@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.55.0
+
+- Audio-Popups reservieren die verfügbare Bildschirmhöhe für Kopfzeile und Player. Der äußere Popup-Container scrollt nicht; nur die mittlere Medienliste im Audioplayer scrollt.
+- Die übrigen Popups behalten ihre normale Scrollfunktion.
+
 ## 1.54.0
 
 - Gemeinsame Popup-Abstände, 54 px Toolbar, 63 px Standardzeilen sowie 72 px zweizeilige Detailzeilen.
