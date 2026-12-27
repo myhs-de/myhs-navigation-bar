@@ -169,11 +169,11 @@ Bestehende Themes ohne die Referenzvariable behalten ihren bisherigen Look (eins
 
 Die optionale lokale Referenzschrift (dieselben WOFF-Dateien wie bei MYHS Entity Card) wird verwendet, falls vorhanden; andernfalls greift die Theme-/Systemschrift. Es werden keine Schriften oder Wallpaper mitgeliefert.
 
-### MYHS Pop-ups im Referenzdesign (ab 1.52.0)
+### MYHS Pop-ups im Referenzdesign (ab 1.53.0)
 
-Die vorhandenen MYHS-Pop-ups übernehmen in den vier Referenz-Themes eine gemeinsame Detailfläche: 16 px seitlicher Standardabstand, 12 px Rasterabstand, flache Karten mit 14 px Eckenradius und passende Schriftgewichte. Auch verschachtelte Pop-ups folgen dem aktiven hellen oder dunklen Modus. Im Wallpaper-Modus bleibt das Bild auf dem Dashboard; Detailfenster nutzen die lesbare Detailfläche des Themes. Die vorhandene Kategoriefärbung, Kartenpositionen, Aktionen und explizite Gestaltung bleiben erhalten.
+Die vorhandenen MYHS-Pop-ups übernehmen in den vier Referenz-Themes eine gemeinsame Detailfläche: 16 px seitlicher Standardabstand, 8 px Zeilen- und 12 px Spaltenabstand, flache Listen mit 14 px Eckenradius und passende Schriftgewichte. In allen Referenz-Pop-ups erscheint links ein Zurück-Pfeil statt eines X; rechts sind die runden Aktionsfelder 48 px groß. Abschnittsüberschriften nutzen 13 px Semibold in gedämpfter Textfarbe; die Bedienleisten 55 px Höhe. Auch verschachtelte Pop-ups folgen dem aktiven hellen oder dunklen Modus. Im Wallpaper-Modus bleibt das Bild auf dem Dashboard; Detailfenster nutzen die lesbare Detailfläche des Themes. Die vorhandene Kategoriefärbung, Kartenpositionen, Aktionen und explizite Gestaltung bleiben erhalten.
 
-Das Design wird durch `myhs-loxone-reference: "1"` aktiviert. Pro Pop-up kann es bei Bedarf mit `reference_style: false` deaktiviert werden. Für einheitliche Auswahlkacheln und Gerätesteuerungen werden MYHS Control Card ab 1.7.0 und MYHS Entity Card ab 1.98.0 empfohlen. Manuell gestaltete Fremdkarten behalten ihr eigenes Layout.
+Das Design wird durch `myhs-loxone-reference: "1"` aktiviert. Pro Pop-up kann es bei Bedarf mit `reference_style: false` deaktiviert werden. Für einheitliche Auswahlkacheln und Gerätesteuerungen werden MYHS Control Card ab 1.8.0 und MYHS Entity Card ab 1.99.0 empfohlen. Manuell gestaltete Fremdkarten behalten ihr eigenes Layout.
 
 | Theme-Variable | Standard im Referenzdesign |
 |---|---|

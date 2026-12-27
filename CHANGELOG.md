@@ -1,5 +1,11 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.53.0
+
+- Referenz-Pop-ups zeigen immer den Zurück-Pfeil, auch in der ersten Ebene. Bisherige Aktionen und verschachtelte Navigation bleiben erhalten.
+- Detailgrößen nach den Licht-/Klima-Referenzen: 48 px runde Kopfaktionen, 55 px Bedienleisten, 64 px Listenzeilen, 13 px Abschnittsüberschriften, gemeinsame Abstands-, Schalter- und Auswahlflächenvariablen.
+- Helle und dunkle Detailpalette in allen vier Themes. Rückkehr zum bisherigen Stil über `reference_style: false`.
+
 ## 1.52.0
 
 - Gemeinsame Detailflächen für sämtliche MYHS-Pop-ups im Light-, System-, Dark- und Wallpaper-Referenzdesign, einschließlich Untermenüs.
