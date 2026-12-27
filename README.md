@@ -279,3 +279,7 @@ Shared 44px control size across pop-ups; separate dashboard and popup heading to
 ### 1.58.0
 
 Central popup layout detection (explicit popup_layout: central or hash ending in zentral); full-width wrappers, spacing shared with the existing detail theme; media player scroll behavior retained.
+
+### 1.59.0
+
+Optional `show_events: false` in der Header-Konfiguration oder „Glocke anzeigen“ im visuellen Editor deaktivieren. Blendet ausschließlich die automatisch erzeugte Ereignis-Glocke aus; die Suche, eigene `items` und der restliche Header bleiben erhalten.

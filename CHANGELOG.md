@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.59.0
+
+- Header: Ereignis-Glocke über `show_events: false` ausblendbar; visueller Editor unterstützt den Schalter.
+
 ## 1.58.0
 
 - Central popup layout detection (explicit popup_layout: central or hash ending in zentral); full-width wrappers, spacing shared with the existing detail theme; media player scroll behavior retained.

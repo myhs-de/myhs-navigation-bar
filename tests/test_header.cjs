@@ -182,3 +182,10 @@ p._c.popup_layout="standard";p._syncPopupReference();assert(!p._blatt.classList.
 p._c={hash:"#test",popup_layout:"central"};p._syncPopupReference();assert(p._blatt.classList.contains("myhs-central-popup"));
 theme="0";p._syncPopupReference();assert(!p._blatt.classList.contains("myhs-central-popup"));
 console.log("PASS: explicit/automatic central popup layout, scoped to active MYHS theme.");
+theme="1";header.setConfig({title:"Favoriten",show_events:false,pipeline_id:"preferred"});header.hass=hass();
+assert.equal(header._teile.length,1);assert(header._teile[0].classList.contains("suche"));
+header._teile[0].click();assert(events.some(e=>e.type==="hass-action"&&e.detail.config.tap_action.action==="assist"));
+theme="0";header.hass=hass();assert.equal(header._teile.length,2);
+header.setConfig({title:"Favoriten",show_events:true});header.hass=hass();assert.equal(header._teile.length,3);
+assert(Header.getConfigForm().schema.some(s=>s.name==="show_events"));
+console.log("PASS: optional header bell removal, search and legacy temperature retained, visual-editor switch.");

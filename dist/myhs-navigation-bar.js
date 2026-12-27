@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.58.0";
+  const NAME = "kachel-navbar", VERSION = "1.59.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -753,7 +753,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.58.0";
+  const NAME = "kachel-topbar", VERSION = "1.59.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -930,7 +930,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (Glocke, rot bei an) und Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "bell", entity: c.events_entity || EREIGNISSE, color: c.events_color, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } },
+    ...(c.show_events === false ? [] : [{ icon: "bell", entity: c.events_entity || EREIGNISSE, color: c.events_color, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } }]),
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -1284,7 +1284,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
         reference_style: "Referenzdesign (leer = Theme folgen)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
-        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", show_events: "Glocke anzeigen", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "reference_style", selector: { boolean: {} } },
@@ -1301,6 +1301,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "button_action", selector: { ui_action: { default_action: "none" } } },
           { name: "button_hold_action", selector: { ui_action: { default_action: "none" } } },
           { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+          { name: "show_events", selector: { boolean: {} } },
           { name: "events_entity", selector: { entity: {} } },
           { name: "events_color", selector: { ui_color: {} } },
           { name: "items", selector: { object: { multiple: true, label_field: "entity", description_field: "icon", fields: {
