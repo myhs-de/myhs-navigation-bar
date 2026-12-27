@@ -53,7 +53,7 @@ const document={head:new Element("head"),body:new Element("body"),documentElemen
 const box={HTMLElement:Element, window:w, document, customElements:{get:n=>defs.get(n),define:(n,v)=>defs.set(n,v)},
   console:{info(){}},navigator:{userAgent:"",platform:"",maxTouchPoints:0}, location:{pathname:"/dashboard/zentral",hash:""},matchMedia:w.matchMedia,
   Event:class{constructor(type,opts){this.type=type;Object.assign(this,opts)}},
-  performance:{now:()=>1000},history:{length:2,back(){back++}},sessionStorage:{getItem(){return null}},
+  performance:{now:()=>1000},history:{length:2,back(){back++},replaceState(state,title,target){box.location.pathname=target;}},sessionStorage:{getItem(){return null}},
   MutationObserver:class{observe(){}disconnect(){}}, ResizeObserver:class{observe(){}disconnect(){}},
   getComputedStyle:()=>({getPropertyValue:n=>n==="--myhs-loxone-reference"?theme:(themeVars[n]||""),fontSize:"25px"}),
   requestAnimationFrame:f=>{frames.set(++nextFrame,f);return nextFrame},cancelAnimationFrame:i=>frames.delete(i),
@@ -131,11 +131,31 @@ box.location.pathname="/dashboard/raeume";bar.abgleich(true);
 assert.equal(bar.aktiv,2);assert(bar.back.hidden);
 box.location.pathname="/dashboard/bad";bar.abgleich(true);
 assert.equal(bar.aktiv,2);assert(!bar.back.hidden);
-assert(bar.tabs[2].classList.contains("voll-an"));bar.back.click();assert.equal(back,2);
+assert(bar.tabs[2].classList.contains("voll-an"));bar.back.click();assert.equal(back,1);assert.equal(box.location.pathname,"/dashboard/raeume");
+box.location.pathname="/dashboard/bad";bar.abgleich(true);
 theme="0";nav.hass=hass();assert(!bar.el.classList.contains("lx-reference"));assert(bar.back.hidden);assert.equal(bar.aktiv,-1);
 theme="1";nav.hass=hass();assert(bar.el.classList.contains("lx-reference"));assert(!bar.back.hidden);assert.equal(bar.aktiv,2);
 nav.setConfig({routes,show_back:false});assert(bar.back.hidden);
 nav.setConfig({routes,reference_style:false});assert(!bar.el.classList.contains("lx-reference"));assert(bar.back.hidden);
+// Explicit backed view that was also configured as a tab (original regression).
+theme="1";box.location.pathname="/dashboard/bad";
+const oldChildRoutes=[...routes.slice(0,2),{url:"/dashboard/bad"},routes[3]];
+nav.setConfig({routes:oldChildRoutes,show_back:true,back_path:"/dashboard/raeume"});
+assert(!bar.back.hidden);assert(bar.huelle.classList.contains("mit-zurueck"));
+box.history.length=1;
+bar.back.click();assert.equal(box.location.pathname,"/dashboard/raeume");assert.equal(back,1);
+// Direct opening: parent tab is selected even without any recorded navigation history.
+box.location.pathname="/dashboard/bad";bar.letzterTab=undefined;
+nav.setConfig({routes,show_back:true,back_path:"/dashboard/raeume"});assert.equal(bar.aktiv,2);
+assert(!bar.back.hidden);bar.back.click();assert.equal(box.location.pathname,"/dashboard/raeume");
+box.location.pathname="/dashboard/bad";
+nav.setConfig({routes,show_back:true,back_path:"//external.invalid"});bar.back.click();
+assert(box.location.pathname.startsWith("/dashboard/"));assert.equal(back,1);
+box.location.pathname="/dashboard/raeume";nav.setConfig({routes,show_back:false});assert(bar.back.hidden);
+box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:false,show_back:true,back_path:"/dashboard/raeume"});
+assert(!bar.back.hidden);assert(bar.huelle.classList.contains("mit-zurueck"));
+box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:false});assert(bar.back.hidden);
+
 console.log("PASS: tab bar reference activation, four routes, selected icon/pill, subview parent selection and back action, theme switching, overrides and legacy mode.");
 const Popup=defs.get("myhs-popup-card"), p=new Popup();
 p._c={hash:"#test"};p._blatt=new Element("div");p._flaeche=new Element("myhs-popup-flaeche");p.isConnected=true;

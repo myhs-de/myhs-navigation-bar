@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.60.0
+- Fix: explizites `show_back: true` funktioniert auch bei einer als Tab konfigurierten Unterseite.
+- Neues optionales `back_path`; sichere Navigation zu übergeordneten Dashboard-Ansichten ohne externe Browser-History.
+- Separate responsive Schaltfläche mit Theme-Farben und Fokusrahmen.
+
 ## 1.59.0
 
 - Header: Ereignis-Glocke über `show_events: false` ausblendbar; visueller Editor unterstützt den Schalter.

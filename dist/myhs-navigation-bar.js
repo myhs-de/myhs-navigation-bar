@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.59.0";
+  const NAME = "kachel-navbar", VERSION = "1.60.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -208,6 +208,8 @@ var MyhsSeitengrund = class {
 .tab.voll-an .linie.weg { opacity: 0; }
 /* Reference nav: opt-in through the same theme flag as the entity cards and header. */
 .nav-back { display: none; }
+.huelle.mit-zurueck { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.huelle.mit-zurueck .leiste { flex: 0 1 388px; min-width: 0; margin: 0; }
 :host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
 :host(.lx-reference) .huelle { display: flex; justify-content: center; align-items: center; gap: 6px; }
 :host(.lx-reference) .auslauf { display: none; }
@@ -226,13 +228,16 @@ var MyhsSeitengrund = class {
 :host(.lx-reference) .icon, :host(.lx-reference) .icon > * { width: 22px; height: 22px; --mdc-icon-size: 22px; }
 :host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 29px; }
 :host(.lx-reference) .tab.voll-an:focus-visible { outline-color: var(--myhs-nav-resolved-ink,#000); }
-:host(.lx-reference) .nav-back:not([hidden]) {
-  display: flex; justify-content: center; align-items: center; flex: 0 0 66px; width: 66px; height: 66px;
-  border: 0; margin: 0; padding: 0; border-radius: 50%; background: #000; color: #fff;
+.nav-back:not([hidden]) {
+  display: flex; justify-content: center; align-items: center; flex: 0 0 56px; width: 56px; height: 56px;
+  border: 1px solid var(--myhs-nav-back-border, rgba(255,255,255,.16)); margin: 0; padding: 0; border-radius: 50%; background: var(--myhs-nav-back-background,#181818); color: var(--myhs-nav-back-color,#fff);
   touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-:host(.lx-reference) .nav-back svg { height: 24px; width: 24px; pointer-events: none; }
-:host(.lx-reference) .nav-back:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.nav-back svg { height: 24px; width: 24px; pointer-events: none; }
+.nav-back:focus-visible { outline: 2px solid var(--myhs-nav-resolved-accent,#fff); outline-offset: -3px; }
+.nav-back:active { transform: scale(.96); }
+:host(.lx-reference) .huelle.mit-zurueck .leiste { flex: 0 1 calc(var(--n, 4) * 68px + 8px); }
+@media (max-width: 350px) { .nav-back:not([hidden]) { flex-basis: 48px; width: 48px; height: 48px; } .huelle.mit-zurueck { gap: 5px; } }
 `;
   // Platz am Seitenende, damit die letzte Karte nicht hinter der Leiste liegt
   const PLATZ = `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: 80px; width: 100%; } }`;
@@ -266,11 +271,7 @@ var MyhsSeitengrund = class {
       this.leiste = s.querySelector(".leiste");
       this.kapsel = s.querySelector(".kapsel");
       this.back = s.querySelector(".nav-back");
-      this.back.addEventListener("click", () => {
-        if (this.config?.haptic !== false) haptik("light");
-        if (history.length > 1) history.back();
-        else if (this.config?.routes.length) this.wechseln(this.aktiv >= 0 ? this.aktiv : 0);
-      });
+      this.back.addEventListener("click", () => this.zurueck());
       this.platz = document.createElement("style");
       root.append(this.el);
       this.grund = new MyhsSeitengrund(s.querySelector(".auslauf"));
@@ -334,7 +335,8 @@ var MyhsSeitengrund = class {
       this.config = c;
       this.reference = reference;
       this.el.classList.toggle("lx-reference", reference);
-      if (!reference) this.back.hidden = true;
+      this.back.hidden = true;
+      this.huelle.classList.remove("mit-zurueck");
       MyhsNavigationAccent.apply(this.el,this.karte,c,"navbar",reference);
       const host = this.el.style;
       c.margin != null ? host.setProperty("--kn-rand", `${c.margin}px`) : host.removeProperty("--kn-rand");
@@ -373,10 +375,16 @@ var MyhsSeitengrund = class {
       this.frage = null;
       let i = this.config.routes.findIndex((r) => pfad(r.url) === hier);
       const subview = i < 0;
-      if (!subview) this.letzterTab = pfad(this.config.routes[i].url);
-      // Nested pages get the separate back button and retain their last known parent tab.
-      this.back.hidden = !this.reference || !subview || this.config.show_back === false;
-      if (this.reference && subview && this.letzterTab) i = this.config.routes.findIndex(r => pfad(r.url) === this.letzterTab);
+      // Explicit per-view overrides also work when the current view is configured as a tab.
+      const showBack = this.config.show_back === true || (this.reference && subview && this.config.show_back !== false);
+      const parent = this.config.back_path;
+      const parentIndex = parent ? this.config.routes.findIndex(r => pfad(r.url) === pfad(parent)) : -1;
+      if (!subview && !showBack) this.letzterTab = pfad(this.config.routes[i].url);
+      this.back.hidden = !showBack;
+      this.huelle.classList.toggle("mit-zurueck", showBack);
+      if (showBack && parentIndex >= 0) i = parentIndex;
+      else if (showBack && subview && this.letzterTab) i = this.config.routes.findIndex(r => pfad(r.url) === this.letzterTab);
+      if (showBack && i < 0) i = this.config.routes.findIndex(r => pfad(r.url) !== hier);
       this.messen();
       this.aktiv = i;
       // Schon weitergetippt: die spät gemeldete Seite darf die Kapsel nicht zurückholen
@@ -393,6 +401,23 @@ var MyhsSeitengrund = class {
       else if (this.ziel !== i) this.gleiten(i);
       this.ziel = i;
       this.fuellen(i);
+    }
+
+    zurueck() {
+      if (this.back.hidden || !this.config) return;
+      const here = pfad(location.pathname);
+      // Never use arbitrary browser history: a directly opened view may have an external predecessor.
+      const candidates = [this.config.back_path, this.letzterTab, this.config.routes[this.aktiv]?.url,
+        ...this.config.routes.map(r => r.url)];
+      const target = candidates.find(u => typeof u === "string" && /^\/(?![\/\\])/.test(u) &&
+        !/^[^?#]*\\/.test(u) && pfad(u) !== here && pfad(u).split("/")[1] === here.split("/")[1]);
+      if (!target) return;
+      if (this.config.haptic !== false) haptik("light");
+      clearTimeout(this.wechsel); this.wunsch = null;
+      history.replaceState(null, "", this.echt[target] || target);
+      const event = new Event("location-changed", { bubbles: true, composed: true });
+      event.detail = { replace: true };
+      window.dispatchEvent(event);
     }
 
     fuellen(i) {
@@ -733,10 +758,11 @@ var MyhsSeitengrund = class {
           { name: "accent_color", selector: { text: {} } },
           { name: "accent_icon_color", selector: { text: {} } },
           { name: "show_back", selector: { boolean: {} } },
+          { name: "back_path", selector: { navigation: {} } },
           { name: "haptic", selector: { boolean: {} } },
         ],
-        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", reference_style: "Referenzdesign (leer = Theme folgen)", show_back: "Zurück-Button auf Unterseiten (Referenzdesign)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
-        computeHelper: s=>s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
+        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", reference_style: "Referenzdesign (leer = Theme folgen)", show_back: "Separaten Zurück-Button anzeigen", back_path: "Übergeordnete Ansicht", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
+        computeHelper: s=>s.name==="show_back"?"Leer = automatisch auf Unterseiten; Ein = immer; Aus = nie.":s.name==="back_path"?"Sicheres Rücksprungziel innerhalb desselben Dashboards.":s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
       };
     }
   }
@@ -753,7 +779,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.59.0";
+  const NAME = "kachel-topbar", VERSION = "1.60.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `

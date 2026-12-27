@@ -91,7 +91,8 @@ Fehlt bei einem Eintrag das `icon`, gilt das vorgegebene an dieser Stelle (1. St
 | `margin` | Abstand links und rechts in px | `16` im Referenzdesign, sonst `24` |
 | `bottom` | Abstand unten in px | mindestens `32` im Referenzdesign (Safe Area), sonst `19.2` |
 | `reference_style` | Referenzdesign pro Navigationsleiste aktivieren/deaktivieren | folgt Theme |
-| `show_back` | separater Zurück-Button auf Unterseiten im Referenzdesign | `true` |
+| `show_back` | leer: automatisch auf Unterseiten im Referenzdesign; `true`: immer; `false`: nie | automatisch |
+| `back_path` | Ziel des separaten Zurück-Buttons (Pfad im selben Dashboard) | übergeordneter Tab |
 | `haptic` | Vibration in der App | `true` |
 
 ### Aktion beim Gedrückthalten
@@ -279,6 +280,10 @@ Shared 44px control size across pop-ups; separate dashboard and popup heading to
 ### 1.58.0
 
 Central popup layout detection (explicit popup_layout: central or hash ending in zentral); full-width wrappers, spacing shared with the existing detail theme; media player scroll behavior retained.
+
+### 1.60.0
+- Separater Zurück-Button mit expliziter Anzeige und sicherem Rücksprungziel innerhalb des Dashboards.
+- Übergeordneter Tab auch bei direktem Öffnen einer Unterseite aktiv; responsive Anordnung und Theme-Farben für den Zurück-Button.
 
 ### 1.59.0
 
