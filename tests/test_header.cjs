@@ -193,6 +193,15 @@ assert.equal(header._leiste.style.getPropertyValue("--myhs-nav-resolved-accent")
 assert(Nav.getConfigForm().schema.some(f=>f.name==="accent_color"));
 assert(Header.getConfigForm().schema.some(f=>f.name==="accent_color"));
 console.log("PASS: common theme accent, local override, HA primary color, automatic ink contrast, live updates and green fallback.");
+themeVars={"--myhs-appearance-header-accent":"#e49f84","--myhs-appearance-navbar-accent":"#3f4668"};
+header.setConfig({title:"Gerätefarbe",accent_color:"#552288"});nav.setConfig({routes,accent_color:"#03A9F4"});
+assert.equal(header._leiste.style.getPropertyValue("--myhs-nav-resolved-accent"),"#e49f84");
+assert.equal(bar.el.style.getPropertyValue("--myhs-nav-resolved-accent"),"#3f4668");
+assert.equal(header._leiste.style.getPropertyValue("--myhs-nav-resolved-ink"),"#000");
+assert.equal(bar.el.style.getPropertyValue("--myhs-nav-resolved-ink"),"#fff");
+themeVars={};
+console.log("PASS: device-local independent header/navbar accent precedence and contrast.");
+
 assert(source.includes("--myhs-popup-action-size:var(--myhs-card-control-size,44px)"));
 assert(source.includes("--myhs-popup-section-title-size,14px"));
 assert(source.includes("--myhs-popup-heading-color-dark,#A3A3A3"));

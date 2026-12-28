@@ -296,3 +296,8 @@ Der separate Zurück-Button bleibt im gemeinsamen Navbar-Layout und wird auf Unt
 ### 1.62.0 – Einheitlicher Zurück-Button
 
 Die Größe und Fläche des runden Zurück-Buttons folgen standardmäßig der Navbar, ohne den früheren Systemkarten-Rand. Die Animation aus 1.61 bleibt aktiv. `--myhs-navbar-surface` passt die gemeinsame Grundfarbe optional an; `--myhs-navbar-back-surface` und `--myhs-navbar-back-ink` sind optionale separate Farbwerte. Die alten Back-Systemkarten-Variablen wirken nicht mehr auf die Navbar.
+
+
+### Gerätelokale MYHS-Darstellung (ab 1.64.0)
+
+Zusammen mit `custom:myhs-appearance-card` aus MYHS Entity Card 1.138.0 übernimmt die Navigation die eigene, aus dem Wallpaper ermittelte oder Theme-Akzentfarbe der jeweiligen WebView. Die gerätelokale Auswahl hat Vorrang vor optionalen kartenweisen Akzentfarben; die Icon-Farbe wird kontrastabhängig bestimmt. Ein Wechsel wird sofort auch bei bereits sichtbarer Kopfleiste/Navbar übernommen. Der Hauptheader kann neutral oder als Akzentfläche erscheinen (bei Wallpaper neutral). Ohne aktivierte Darstellungskarte gelten die bisherigen Einstellungen unverändert.

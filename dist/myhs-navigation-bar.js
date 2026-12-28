@@ -44,8 +44,9 @@ var MyhsNavigationAccent = (() => {
     const style=getComputedStyle(card);
     const own=clean(c?.accent_color,style);
     const theme=clean(style.getPropertyValue("--myhs-"+kind+"-accent"),style)||clean(style.getPropertyValue("--myhs-navigation-accent"),style);
-    const color=own||theme||(ref?"#8DFF70":"");
-    const ink=clean(c?.accent_icon_color,style)||clean(style.getPropertyValue("--myhs-"+kind+"-accent-foreground"),style)||clean(style.getPropertyValue("--myhs-navigation-accent-foreground"),style)||(color?foreground(color):"");
+    const device=clean(style.getPropertyValue("--myhs-appearance-"+kind+"-accent"),style);
+    const color=device||own||theme||(ref?"#8DFF70":"");
+    const ink=(device?foreground(device):clean(c?.accent_icon_color,style))||clean(style.getPropertyValue("--myhs-"+kind+"-accent-foreground"),style)||clean(style.getPropertyValue("--myhs-navigation-accent-foreground"),style)||(color?foreground(color):"");
     for(const [key,value] of [["--myhs-nav-resolved-accent",color],["--myhs-nav-resolved-ink",ink]]) {
       if(value){if(target.style.getPropertyValue(key)!==value)target.style.setProperty(key,value);}
       else if(target.style.getPropertyValue(key))target.style.removeProperty(key);
@@ -115,7 +116,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.63.0";
+  const NAME = "kachel-navbar", VERSION = "1.64.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -709,6 +710,8 @@ var MyhsSeitengrund = class {
     connectedCallback() {
       if (inAuswahl(this)) { this._bild(); return; }
       this._pruefen();
+      this._appearanceChange ||= () => {this._l?.syncReference(this);};
+      window.addEventListener("myhs-appearance-changed",this._appearanceChange);
       this._themeObserver?.disconnect();
       this._themeObserver = new MutationObserver(() => {
         if (!this._themeFrame) this._themeFrame = requestAnimationFrame(() => {
@@ -732,6 +735,7 @@ var MyhsSeitengrund = class {
     }
 
     disconnectedCallback() {
+      window.removeEventListener("myhs-appearance-changed",this._appearanceChange);
       this._themeObserver?.disconnect(); cancelAnimationFrame(this._themeFrame); this._themeFrame = 0;
       this._weg();
     }
@@ -850,7 +854,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.63.0";
+  const NAME = "kachel-topbar", VERSION = "1.64.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -970,6 +974,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .lx-reference .rechts .rund:not(.suche) { width: calc(36 * var(--kt-e)); height: calc(40 * var(--kt-e)); }
 .lx-reference .rechts .rund.suche { background: var(--kt-ref-accent); color: var(--myhs-nav-resolved-ink,#000); }
 .leiste:not(.lx-reference) .rechts .rund.suche { background:var(--myhs-nav-resolved-accent,var(--myhs-header-button,color-mix(in srgb,var(--primary-text-color) 2.2%,transparent)));color:var(--myhs-nav-resolved-ink,inherit); }
+.leiste.haupt:not(.popup) .grund::after { content:""; position:absolute; inset:0; background:var(--myhs-appearance-header-bg,transparent); pointer-events:none; }
+.leiste.haupt:not(.popup) { color:var(--myhs-appearance-header-ink,var(--primary-text-color)); }
+.leiste.haupt:not(.popup):not(.lx-reference) .titel:not(.logo) { -webkit-text-fill-color:var(--myhs-appearance-header-ink,transparent); }
+.leiste.haupt:not(.popup).lx-reference .titel:not(.logo) { -webkit-text-fill-color:var(--myhs-appearance-header-ink,currentColor); }
+.leiste.haupt:not(.popup) .titel.logo { color:var(--myhs-appearance-header-ink,var(--myhs-header-logo-color,var(--primary-text-color))); }
+.leiste.haupt:not(.popup) .rechts .rund.suche { background:var(--myhs-appearance-header-search-bg,var(--myhs-nav-resolved-accent,var(--kt-ref-accent,var(--myhs-header-button,transparent)))); color:var(--myhs-appearance-header-ink,var(--myhs-nav-resolved-ink,inherit)); }
 .lx-reference .rechts .rund.suche.an { color: var(--an,var(--myhs-nav-resolved-ink,#000)); }
 /* Reference detail views always return to the previous screen, including the first popup. */
 .lx-reference.popup .links .rund { background:transparent; }
@@ -1348,6 +1358,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     }
 
     disconnectedCallback() {
+      window.removeEventListener("myhs-appearance-changed",this._appearanceChange);
       this._uhren?.forEach(clearTimeout); this._grund?.stopp(); this._breite?.disconnect(); this._ton?.remove(); this._ton = null;
       this._themeObserver?.disconnect(); cancelAnimationFrame(this._themeFrame); this._themeFrame = 0;
     }
@@ -1355,6 +1366,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     // In „Karte hinzufügen“: kleines Bild mit Beispieldaten
     connectedCallback() {
       this._syncReferenceStyle();
+      this._appearanceChange ||= () => {this._syncReferenceStyle();this._grund?.bald();};
+      window.addEventListener("myhs-appearance-changed",this._appearanceChange);
       this._watchReferenceStyle();
       this._hinter();
       this._platzBald();

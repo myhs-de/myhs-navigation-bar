@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.64.0
+
+- Gerätelokale Akzentfarben für Navbar und Suchbutton aus der MYHS-Darstellungskarte mit Kontrastfarbe und sofortigem Refresh; optionaler Akzentflächen-Header auf Hauptansichten. Bestehende Karten ohne lokale Darstellungswahl verhalten sich unverändert.
+
 ## 1.63.0
 
 - Visuelle Editoren: Design und Zurück-Button mit Automatik-Auswahl, nicht verwendete Kopfleistenfelder ausblenden, Titel-Entität und Assist-Pipeline ergänzen, Popup-Layout und CSS direkt bearbeiten. Bestehende versteckte Einstellungen bleiben erhalten.
