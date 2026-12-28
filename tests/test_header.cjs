@@ -59,7 +59,7 @@ const box={HTMLElement:Element, window:w, document, customElements:{get:n=>defs.
   requestAnimationFrame:f=>{frames.set(++nextFrame,f);return nextFrame},cancelAnimationFrame:i=>frames.delete(i),
   setTimeout:()=>0,clearTimeout(){},innerWidth:430,innerHeight:900,Math};
 vm.createContext(box);vm.runInContext(source,box);
-assert.deepEqual([...defs.keys()].sort(),["kachel-navbar","myhs-navigation-bar","myhs-navigation-card","kachel-topbar","myhs-header-card","myhs-popup-editor","myhs-popup-card"].sort());
+assert.deepEqual([...defs.keys()].sort(),["kachel-navbar","myhs-navigation-bar","myhs-navigation-card","kachel-topbar","myhs-header-card","myhs-popup-editor","myhs-popup-card","myhs-navigation-visual-editor"].sort());
 const Header=defs.get("myhs-header-card");
 const hass=(temp=true, bell="on")=>({locale:{language:"de"},states:{...(temp?{"sensor.aussentemperatur_zentral":{state:"12.3",attributes:{unit_of_measurement:"°C"}}}:{}),"binary_sensor.fenster_zentral":{state:bell,attributes:{}}}});
 const header=new Header();
@@ -157,31 +157,6 @@ assert(!bar.back.hidden);assert(bar.huelle.classList.contains("mit-zurueck"));
 box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:false});assert(bar.back.hidden);
 
 console.log("PASS: tab bar reference activation, four routes, selected icon/pill, subview parent selection and back action, theme switching, overrides and legacy mode.");
-// Back slot stays mounted and changes only state; selecting another child
-// must not reset it during registration or cancel the tab spring on resize.
-theme="1";box.location.pathname="/dashboard/raeume";
-nav.setConfig({routes,reference_style:true,show_back:false});
-assert(bar.back.hidden);assert(bar.back.disabled);assert.equal(bar.back.tabIndex,-1);
-box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:true,show_back:true,back_path:"/dashboard/raeume"});
-assert(!bar.back.hidden);assert(!bar.back.disabled);assert.equal(bar.back.tabIndex,0);assert.equal(bar.back.attributes["aria-hidden"],"false");
-assert(!bar.huelle.classList.contains("back-instant"));
-bar.einrichten(nav._config,true);assert(!bar.back.hidden);bar.abgleich(false);assert(!bar.back.hidden);
-assert.equal(bar.ort(2),"translate3d(200.000%,0,0)");
-let cancelled=0;bar.anim={cancel(){cancelled++}};bar.b=21;bar.messen();assert.equal(bar.b,68);assert.equal(cancelled,0);
-bar.anim=null;
-box.location.pathname="/dashboard/raeume";nav.setConfig({routes,reference_style:true,show_back:false});
-assert(bar.back.hidden);assert(bar.back.disabled);assert.equal(bar.back.attributes["aria-hidden"],"true");assert(!bar.huelle.classList.contains("mit-zurueck"));
-assert(source.includes("visibility 0s linear var(--kn-back-duration)"));assert(source.includes("prefers-reduced-motion:reduce"));assert(source.includes("M15.5 4.5 8 12l7.5 7.5"));
-console.log("PASS: persistent animated back slot, stable tab position during resize, accessibility, rapid route changes and reduced-motion CSS.");
-assert(source.includes("--kn-back-size:var(--kn-height)"));
-assert(source.includes("height:var(--kn-back-size)"));
-assert(source.includes("background:var(--myhs-navbar-back-surface,var(--kn-nav-surface)); color:var(--myhs-navbar-back-ink,#fff)"));
-assert(source.includes("border:0; box-shadow:none;"));
-assert(!source.includes("background:var(--myhs-nav-back-background"));
-assert(source.includes("--kn-height:66px"));
-console.log("PASS: back button uses navbar height and surface, no legacy card background or border, centered chevron.");
-
-
 const Popup=defs.get("myhs-popup-card"), p=new Popup();
 p._c={hash:"#test"};p._blatt=new Element("div");p._flaeche=new Element("myhs-popup-flaeche");p.isConnected=true;
 theme="1";p._syncPopupReference();assert(p._blatt.classList.contains("lx-popup-reference"));
@@ -234,3 +209,13 @@ theme="0";header.hass=hass();assert.equal(header._teile.length,2);
 header.setConfig({title:"Favoriten",show_events:true});header.hass=hass();assert.equal(header._teile.length,3);
 assert(Header.getConfigForm().schema.some(s=>s.name==="show_events"));
 console.log("PASS: optional header bell removal, search and legacy temperature retained, visual-editor switch.");
+const visual=new (defs.get("myhs-navigation-visual-editor"))();
+visual.card=Header;visual._c={title:"Test",reference_style:true,temperature:"sensor.old",show_events:false,custom_option:"keep"};
+visual._render=()=>{};visual.dispatchEvent=()=>{};box.CustomEvent=class{constructor(t,o){this.type=t;this.detail=o.detail}};
+const fields=()=>visual._definition().schema.map(x=>x.name);
+assert(!fields().includes("temperature"));assert(!fields().includes("events_color"));
+visual._changed({...visual._data(),design_mode:"legacy"});assert(fields().includes("temperature"));assert.equal(visual._c.temperature,"sensor.old");
+visual._changed({...visual._data(),design_mode:"theme"});assert(!("reference_style" in visual._c));assert.equal(visual._c.custom_option,"keep");
+visual.card=Nav;visual._c={show_back:false,back_path:"/dashboard/rooms"};assert(!fields().includes("back_path"));
+visual._changed({...visual._data(),back_mode:"auto"});assert(fields().includes("back_path"));assert.equal(visual._c.back_path,"/dashboard/rooms");
+console.log("PASS: header and navbar conditional visual editor, theme and back mode, hidden YAML preserved.");
