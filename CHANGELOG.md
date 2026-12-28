@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.63.0
+
+- Visuelle Editoren: Design und Zurück-Button mit Automatik-Auswahl, nicht verwendete Kopfleistenfelder ausblenden, Titel-Entität und Assist-Pipeline ergänzen, Popup-Layout und CSS direkt bearbeiten. Bestehende versteckte Einstellungen bleiben erhalten.
+
 ## 1.62.0
 
 - Korrigierter Zurück-Button: gleiche Höhe und Fläche wie Navbar, kein grauer Kartenrand, zentrierter Chevron, bestehende Ein-/Ausfahranimation bleibt erhalten.
