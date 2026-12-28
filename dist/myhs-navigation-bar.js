@@ -10,6 +10,8 @@
  * Gelesen wird das fertige Ergebnis von Home Assistant, daher egal ob Theme, Bild, Farbe,
  * Hell/Dunkel oder ein eigener Hintergrund der Ansicht.
  */
+// A former built-in header bell must not reappear via legacy custom item lists.
+var MyhsHeaderItemsWithoutBell = items => items.filter(i => !/^(?:[^:]+:)?bell(?:$|[-_])/i.test(String(i?.icon || "").trim()));
 var MyhsPopups = new Set();   // alle MYHS Pop-ups der gerade sichtbaren Ansicht
 /* MYHS navigation accents, independent of the entity palette. */
 var MyhsNavigationAccent = (() => {
@@ -116,7 +118,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.64.0";
+  const NAME = "kachel-navbar", VERSION = "1.65.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -811,8 +813,7 @@ var MyhsSeitengrund = class {
         if(f.name==="show_back")return [choice("back_mode",[["auto","Automatisch"],["always","Immer"],["never","Nie"]])];
         if(f.name==="back_path"&&c.show_back===false)return [];
         if(header&&f.name==="temperature"&&(ref||!automaticItems))return [];
-        if(header&&["show_events","events_entity","events_color","pipeline_id"].includes(f.name)&&!automaticItems)return [];
-        if(header&&["events_entity","events_color"].includes(f.name)&&c.show_events===false)return [];
+        if(header&&f.name==="pipeline_id"&&!automaticItems)return [];
         if(header&&["button_icon","button_action","button_hold_action"].includes(f.name)&&c.button==="none")return [];
         if(header&&f.name==="full_height"&&!["close","back"].includes(c.button))return [];
         if(header&&f.name==="entity"&&c.title)return [];
@@ -820,13 +821,17 @@ var MyhsSeitengrund = class {
       });
       return {...form,schema,computeLabel:f=>({design_mode:"Design",back_mode:"Separater Zurück-Button"})[f.name]||form.computeLabel?.(f)||f.name};
     }
-    _data(){const c=this._c;return {...c,design_mode:c.reference_style===true?"reference":c.reference_style===false?"legacy":"theme",back_mode:c.show_back===true?"always":c.show_back===false?"never":"auto",...(this.card.getConfigForm().schema.some(f=>f.name==="title")?{button:c.button||"menu",show_events:c.show_events!==false,full_height:c.full_height!==false}:{})};}
+    _data(){const c=this._c;return {...c,design_mode:c.reference_style===true?"reference":c.reference_style===false?"legacy":"theme",back_mode:c.show_back===true?"always":c.show_back===false?"never":"auto",...(this.card.getConfigForm().schema.some(f=>f.name==="title")?{button:c.button||"menu",...(Array.isArray(c.items)?{items:MyhsHeaderItemsWithoutBell(c.items)}:{}),full_height:c.full_height!==false}:{})};}
     _changed(v){
       const c={...this._c},shown=this._data();
       for(const f of this._definition().schema){const k=f.name;if(k==="design_mode"){if(v[k]==="theme")delete c.reference_style;else if(v[k])c.reference_style=v[k]==="reference";continue;}
         if(k==="back_mode"){if(v[k]==="auto")delete c.show_back;else if(v[k])c.show_back=v[k]==="always";continue;}
         if(JSON.stringify(v[k])===JSON.stringify(shown[k]))continue;
         if(v[k]===undefined||v[k]===null||v[k]==="")delete c[k];else c[k]=v[k];
+      }
+      if(this.card.getConfigForm().schema.some(f=>f.name==="title")){
+        delete c.show_events;delete c.events_entity;delete c.events_color;
+        if(Array.isArray(c.items))c.items=MyhsHeaderItemsWithoutBell(c.items);
       }
       if(JSON.stringify(c)===JSON.stringify(this._c))return;
       this._c=c;this._render();this.dispatchEvent(new CustomEvent("config-changed",{bubbles:true,composed:true,detail:{config:c}}));
@@ -854,7 +859,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.64.0";
+  const NAME = "kachel-topbar", VERSION = "1.65.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1024,20 +1029,18 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     more: ["M16.7 24H16.71M24 24H24.01M31.3 24H31.31", 3.3],
     news: ["M17.6 31.2V16.4A2 2 0 0 1 19.6 14.4H33A2 2 0 0 1 35 16.4V31.6A2 2 0 0 1 33 33.6H15.2A2.4 2.4 0 0 1 12.8 31.2V21.4A1.4 1.4 0 0 1 14.2 20H17.6M17.6 31.2A2.4 2.4 0 0 1 15.2 33.6M21.4 18.4H31.2V23.6H21.4ZM21.4 27H31.2M21.4 30H27.6", 1.25],
     history: ["M14.9 19.8A10 10 0 1 1 14.6 27.4M14.2 14.6V20H19.6M24 18.2V24L28 26.4", 1.25],
-    bell: ["M24 13.7C19.4 13.7 16.3 17 16.3 21.4C16.3 25.8 15.2 27.8 13.7 29.4C12.8 30.4 13.4 31.6 14.6 31.6H33.4C34.6 31.6 35.2 30.4 34.3 29.4C32.8 27.8 31.7 25.8 31.7 21.4C31.7 17 28.6 13.7 24 13.7ZM20.8 31.6A3.2 3.2 0 0 0 27.2 31.6", 1.3],
     search: ["M22.2 13.6A8.6 8.6 0 1 1 22.2 30.8 8.6 8.6 0 1 1 22.2 13.6ZM28.4 28.4 34.3 34.3", 1.25],
   };
   // MYHS-Schriftzug in der Farbe des Textes
   const LOGO = `<svg viewBox="14.8 63.5 180.7 36.5" aria-hidden="true"><path fill="currentColor" d="M14.8 100V63.5H23.2L37.1 78.2L51.3 63.5H59.9V100H50.8V78.6L37.1 91L23.8 78.6V100ZM62.5 63.5H73.4L84.6 76.6L95.8 63.5H107.1L89.2 84.6V100H80V84.6ZM109.8 100V63.5H118.6V77.1H140.4V63.5H149.5V100H140.4V86.2H118.6V100Z"/><path fill="none" stroke="currentColor" stroke-width="8.4" d="M193.7 67.7H165.9A6.95 6.95 0 0 0 165.9 81.6H184.3A6.95 6.95 0 0 1 184.3 95.5H155.7"/></svg>`;
-  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:bell": "bell", "local:search": "search" };
+  const GLEICH = { "local:navigation-drawer": "menu", "local:arrow-left-2": "back", "local:delete-1": "close", "ios:ellipsis": "more", "local:search": "search" };
   const SUCHEN = (icon) => ["search", "mdi:magnify", "mdi:search-web"].includes(GLEICH[icon] || icon);
-  const TEMPERATUR = "sensor.aussentemperatur_zentral", EREIGNISSE = "binary_sensor.fenster_zentral";
+  const TEMPERATUR = "sensor.aussentemperatur_zentral";
   const farbe = (f) => (!f || f === "default" ? "var(--myhs-header-highlight, var(--custom_red, #f44336))" : /^[a-z][a-z-]*$/.test(f) ? `var(--${f}-color, ${f})` : f);
   const istAn = (st) => !!st && (["on", "open", "opening", "unlocked", "home", "playing", "triggered", "active"].includes(st.state) || Number(st.state) > 0);
-  // Ohne eigene Angaben: Temperatur links, rechts Ereignisse (Glocke, rot bei an) und Suche
+  // Ohne eigene Angaben: Temperatur links, rechts Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    ...(c.show_events === false ? [] : [{ icon: "bell", entity: c.events_entity || EREIGNISSE, color: c.events_color, name: "Ereignisse", tap_action: { action: "navigate", navigation_path: `/${location.pathname.split("/")[1]}/ereignisse` } }]),
     { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
@@ -1177,7 +1180,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (this.isConnected) this._breite.observe(l);
       l.classList.toggle("linksbuendig", c.title_align === "left");
       // No automatic outside temperature in the reference design. Explicitly configured items remain available.
-      this._items = (c.items || []).filter(i => !(ref && this._defaultItems && i.fest));
+      this._items = MyhsHeaderItemsWithoutBell(c.items || []).filter(i => !(ref && this._defaultItems && i.fest));
       this._teile = this._items.map((i) => {
         const b = this._knopf(i.icon, i.name || i.entity || "");
         b.classList.add(i.icon ? "rund" : "wert");
@@ -1237,11 +1240,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (!h || !this._teile) return;
       this._teile.forEach((b, n) => {
         const i = this._items[n], st = i.entity ? h.states[i.entity] : undefined;
-        const ereignis = ["news", "bell"].includes(GLEICH[i.icon] || i.icon);
+        const ereignis = (GLEICH[i.icon] || i.icon) === "news";
         if (i.icon) {
           // Icon gefärbt, solange die Entität an ist. highlight: true = immer, false = nie
           const an = i.highlight === true || (i.highlight !== false && (ereignis || !!i.color || !!i.active_color) && istAn(st));
-          b.style.setProperty("--an", farbe(i.color || i.active_color || (ereignis ? this._c.events_color : "")));
+          b.style.setProperty("--an", farbe(i.color || i.active_color));
           b.classList.toggle("an", an);
           return;
         }
@@ -1377,7 +1380,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       if (host?.localName !== "hui-card-picker" || this._bild) return;
       this._bild = true;
       this.style.cssText = "display:block;width:100%;max-width:280px;zoom:.8";
-      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "bell", highlight: true }, { icon: "search" }] };
+      this._c = { button: "menu", title: "Zuhause", items: [{ icon: "search" }] };
       this._preview = true;
       this._reference = this._referenceStyle();
       this._bauen();
@@ -1395,7 +1398,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
         entity:"Entität als Titel (wenn Titel leer)",pipeline_id:"Assist-Pipeline (ID, optional)",full_height:"Popup in voller Höhe", reference_style: "Referenzdesign (leer = Theme folgen)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
-        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", show_events: "Glocke anzeigen", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
+        button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Suche)", temperature: "Andere Außentemperatur", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
           { name: "reference_style", selector: { boolean: {} } },
@@ -1413,9 +1416,6 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "button_action", selector: { ui_action: { default_action: "none" } } },
           { name: "button_hold_action", selector: { ui_action: { default_action: "none" } } },
           { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
-          { name: "show_events", selector: { boolean: {} } },
-          { name: "events_entity", selector: { entity: {} } },
-          { name: "events_color", selector: { ui_color: {} } },
           {name:"pipeline_id",selector:{text:{}}},
           {name:"full_height",selector:{boolean:{}}},
           { name: "items", selector: { object: { multiple: true, label_field: "entity", description_field: "icon", fields: {

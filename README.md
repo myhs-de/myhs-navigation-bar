@@ -127,7 +127,7 @@ type: custom:myhs-header-card
 title: Favoriten
 ```
 
-Menü-Button, Außentemperatur, Ereignisse und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`, die Glocke zur Ansicht `ereignisse` des Dashboards, die Suche öffnet Assist.
+Menü-Button, Außentemperatur (klassisches Design) und Suche sind vorgegeben, samt Icons. Die Temperatur kommt von `sensor.aussentemperatur_zentral` (anders über `temperature`) und führt zu `#wetter`; die Suche öffnet Assist.
 
 Für Unterseiten mit Zurück-Button:
 
@@ -162,12 +162,10 @@ items:
 | `button_icon` | Anderes Icon des Buttons | vorgegeben |
 | `button_action` / `button_hold_action` | Aktion beim Tippen (nur bei `action`) / Gedrückthalten | – |
 | `temperature` | Andere Entität für die Außentemperatur | `sensor.aussentemperatur_zentral` |
-| `events_entity` | Glocke ist gefärbt, solange diese Entität an ist | `binary_sensor.fenster_zentral` |
-| `events_color` | Farbe der Glocke, z. B. `amber` oder `#ff005c` | Rot |
 | `pipeline_id` | Assist-Pipeline der Suche | bevorzugte |
-| `items` | Eigene Inhalte: mit `icon` runder Button rechts, ohne `icon` Wert links | Temperatur, Ereignisse, Suche (bei `button: menu`) |
+| `items` | Eigene Inhalte: mit `icon` runder Button rechts, ohne `icon` Wert links | Temperatur, Suche (bei `button: menu`) |
 | `items[].entity`, `icon`, `tap_action`, `hold_action`, `name` | wie in Home Assistant üblich | – |
-| `items[].color` | Farbe des Icons, solange die Entität an ist | Glocke: `events_color` |
+| `items[].color` | Farbe des Icons, solange die Entität an ist | Theme-Hervorhebung |
 | `items[].highlight` | `true` = Icon immer gefärbt, `false` = nie | – |
 | `items[].active_color` | Farbe, wenn die Entität an ist, z. B. `var(--custom_red)` | – |
 | `items[].decimals` | Nachkommastellen bei Temperaturen | `0` |
@@ -183,7 +181,7 @@ Ab Version **1.51.0** übernehmen Kopfleiste und Navigationsleiste automatisch d
 
 - Titel links neben Menü-/Zurück-/Schließen-Button, einfarbig und semibold bei 28 px Schriftgröße / 36 px Zeilenhöhe. Lange Namen werden mit Auslassungspunkten gekürzt, nicht verkleinert. Standardmäßig der konfigurierte Seitentitel statt des MYHS-Logos.
 - Such-/Assist-Button in Hellgrün mit schwarzem Symbol; andere Symbole und Titel passen sich der Textfarbe des Themes an.
-- Keine automatische Außentemperatur in der Referenz-Kopfleiste; explizit konfigurierte Werte unter dem Titel, bestehende Ereignisse, weitere Buttons, Aktionen und explizite Logos bleiben erhalten.
+- Keine automatische Außentemperatur in der Referenz-Kopfleiste; explizit konfigurierte Werte unter dem Titel, weitere Buttons, Aktionen und explizite Logos bleiben erhalten.
 - Tab-Bar: schwarze Kapsel (bei vier Tabs ca. 280 × 66 px), graue inaktive Icons, grüne Auswahl mit schwarzem Symbol; auf Unterseiten separater Zurück-Button und letzte bekannte übergeordnete Auswahl. Wischen, Tippen, Gedrückthalten und benutzerdefinierte Ziele bleiben erhalten.
 - Der Hintergrund entspricht weiterhin dem Hintergrund der Ansicht; auch Pop-up-Kopfleisten werden angepasst.
 
@@ -285,9 +283,9 @@ Central popup layout detection (explicit popup_layout: central or hash ending in
 - Separater Zurück-Button mit expliziter Anzeige und sicherem Rücksprungziel innerhalb des Dashboards.
 - Übergeordneter Tab auch bei direktem Öffnen einer Unterseite aktiv; responsive Anordnung und Theme-Farben für den Zurück-Button.
 
-### 1.59.0
+### 1.65.0 – Header ohne Glocke
 
-Optional `show_events: false` in der Header-Konfiguration oder „Glocke anzeigen“ im visuellen Editor deaktivieren. Blendet ausschließlich die automatisch erzeugte Ereignis-Glocke aus; die Suche, eigene `items` und der restliche Header bleiben erhalten.
+Die Ereignis-Glocke ist vollständig entfernt. Alte Optionen `show_events`, `events_entity`, `events_color` werden nicht mehr verwendet; alte Glocken-Icons in `items` werden ignoriert. Suche, eigene andere Inhalte und der restliche Header bleiben erhalten.
 
 ### 1.61.0 – Animierter Zurück-Button
 

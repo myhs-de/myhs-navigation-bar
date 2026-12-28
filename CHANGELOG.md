@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.65.0
+
+- Header: Glocke vollständig entfernen, auch in alten eigenen Item-Listen. Veraltete Glocken-Einstellungen aus dem visuellen Editor entfernen; Suche und andere Inhalte erhalten.
+
 ## 1.64.0
 
 - Gerätelokale Akzentfarben für Navbar und Suchbutton aus der MYHS-Darstellungskarte mit Kontrastfarbe und sofortigem Refresh; optionaler Akzentflächen-Header auf Hauptansichten. Bestehende Karten ohne lokale Darstellungswahl verhalten sich unverändert.
