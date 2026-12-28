@@ -115,7 +115,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.62.0";
+  const NAME = "kachel-navbar", VERSION = "1.63.0";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -769,6 +769,7 @@ var MyhsSeitengrund = class {
       return {};
     }
 
+    static getConfigElement() {const e=document.createElement("myhs-navigation-visual-editor");e.card=this;return e;}
     static getConfigForm() {
       return {
         schema: [
@@ -793,6 +794,50 @@ var MyhsSeitengrund = class {
     }
   }
 
+  class MyhsNavigationVisualEditor extends HTMLElement {
+    setConfig(c){this._c=c;this._render();}
+    set hass(h){this._h=h;this._render();}
+    connectedCallback(){this._render();}
+    _ref(){const c=this._c;if(c.reference_style!==undefined)return c.reference_style;const marker=getComputedStyle(this).getPropertyValue("--myhs-loxone-reference").trim();if(marker)return marker==="1";const themes=this._h?.themes,t=themes?.themes?.[themes.theme];return String(t?.modes?.[themes.darkMode?"dark":"light"]?.["myhs-loxone-reference"]??t?.["myhs-loxone-reference"]??"")==="1";}
+    _definition(){
+      const c=this._c, form=this.card.getConfigForm(), header=form.schema.some(f=>f.name==="title"), ref=this._ref(), automaticItems=!Array.isArray(c.items)&&(c.button||"menu")==="menu";
+      const choice=(name,options)=>({name,selector:{select:{mode:"dropdown",options:options.map(([value,label])=>({value,label}))}}});
+      const schema=form.schema.flatMap(f=>{
+        if(f.name==="reference_style")return [choice("design_mode",[["theme","Theme folgen"],["reference","Neues MYHS-Design"],["legacy","Klassisches Design"]])];
+        if(f.name==="show_back")return [choice("back_mode",[["auto","Automatisch"],["always","Immer"],["never","Nie"]])];
+        if(f.name==="back_path"&&c.show_back===false)return [];
+        if(header&&f.name==="temperature"&&(ref||!automaticItems))return [];
+        if(header&&["show_events","events_entity","events_color","pipeline_id"].includes(f.name)&&!automaticItems)return [];
+        if(header&&["events_entity","events_color"].includes(f.name)&&c.show_events===false)return [];
+        if(header&&["button_icon","button_action","button_hold_action"].includes(f.name)&&c.button==="none")return [];
+        if(header&&f.name==="full_height"&&!["close","back"].includes(c.button))return [];
+        if(header&&f.name==="entity"&&c.title)return [];
+        return [f];
+      });
+      return {...form,schema,computeLabel:f=>({design_mode:"Design",back_mode:"Separater Zurück-Button"})[f.name]||form.computeLabel?.(f)||f.name};
+    }
+    _data(){const c=this._c;return {...c,design_mode:c.reference_style===true?"reference":c.reference_style===false?"legacy":"theme",back_mode:c.show_back===true?"always":c.show_back===false?"never":"auto",...(this.card.getConfigForm().schema.some(f=>f.name==="title")?{button:c.button||"menu",show_events:c.show_events!==false,full_height:c.full_height!==false}:{})};}
+    _changed(v){
+      const c={...this._c},shown=this._data();
+      for(const f of this._definition().schema){const k=f.name;if(k==="design_mode"){if(v[k]==="theme")delete c.reference_style;else if(v[k])c.reference_style=v[k]==="reference";continue;}
+        if(k==="back_mode"){if(v[k]==="auto")delete c.show_back;else if(v[k])c.show_back=v[k]==="always";continue;}
+        if(JSON.stringify(v[k])===JSON.stringify(shown[k]))continue;
+        if(v[k]===undefined||v[k]===null||v[k]==="")delete c[k];else c[k]=v[k];
+      }
+      if(JSON.stringify(c)===JSON.stringify(this._c))return;
+      this._c=c;this._render();this.dispatchEvent(new CustomEvent("config-changed",{bubbles:true,composed:true,detail:{config:c}}));
+    }
+    async _render(){
+      if(!this.isConnected||!this.card||!this._c||!this._h)return;
+      if(!this._form){
+        if(!customElements.get("ha-form")&&window.loadCardHelpers){try{const card=await (await window.loadCardHelpers()).createCardElement({type:"button",entity:"sun.sun"});await card.constructor.getConfigElement?.();await customElements.whenDefined("ha-form");}catch(e){console.warn("MYHS Editor",e);return;}}
+        if(!this._form){this._form=document.createElement("ha-form");this._form.addEventListener("value-changed",e=>{e.stopPropagation();this._changed(e.detail.value);});this.append(this._form);}
+      }
+      const def=this._definition(),sig=JSON.stringify(def.schema);if(sig!==this._sig){this._sig=sig;this._form.schema=def.schema;}this._form.computeLabel=def.computeLabel;this._form.computeHelper=def.computeHelper;this._form.hass=this._h;
+      const data=this._data();this._form.data=Object.fromEntries(def.schema.map(f=>[f.name,data[f.name]]).filter(([k,v])=>v!==undefined));
+    }
+  }
+  if(!customElements.get("myhs-navigation-visual-editor"))customElements.define("myhs-navigation-visual-editor",MyhsNavigationVisualEditor);
   customElements.define(NAME, KachelNavbar);
   if (!customElements.get("myhs-navigation-bar")) customElements.define("myhs-navigation-bar", class extends KachelNavbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
   if (!customElements.get("myhs-navigation-card")) customElements.define("myhs-navigation-card", class extends KachelNavbar {});   // Bezeichnung aus Version 1.6.0
@@ -805,7 +850,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.62.0";
+  const NAME = "kachel-topbar", VERSION = "1.63.0";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1332,10 +1377,11 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       return { title: "Favoriten" };
     }
 
+    static getConfigElement(){const e=document.createElement("myhs-navigation-visual-editor");e.card=this;return e;}
     static getConfigForm() {
       const zahl = (min, max) => ({ number: { min, max, step: 0.5, mode: "box", unit_of_measurement: "px" } });
       const namen = {
-        reference_style: "Referenzdesign (leer = Theme folgen)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
+        entity:"Entität als Titel (wenn Titel leer)",pipeline_id:"Assist-Pipeline (ID, optional)",full_height:"Popup in voller Höhe", reference_style: "Referenzdesign (leer = Theme folgen)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", title: "Titel", logo: "Logo statt Titel: leer = nach Theme, sonst Bild (/local/logo.png) oder Symbol (mdi:home)", title_action: "Aktion beim Tippen auf den Titel", tint: "Farbschein im Pop-up (leer = nach Titel)", title_align: "Titel ausrichten (leer = Mitte)", button: "Button links", button_icon: "Anderes Icon des Buttons", button_action: "Aktion (nur bei „Eigene Aktion“)",
         button_hold_action: "Aktion beim Gedrückthalten", items: "Eigene Inhalte (leer = Temperatur, Ereignisse, Suche)", temperature: "Andere Außentemperatur", show_events: "Glocke anzeigen", events_entity: "Glocke einfärben, wenn diese Entität an ist", events_color: "Farbe der Glocke", top: "Abstand oben", margin: "Abstand links und rechts", haptic: "Vibration" };
       return {
         schema: [
@@ -1343,6 +1389,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "accent_color", selector: { text: {} } },
           { name: "accent_icon_color", selector: { text: {} } },
           { name: "title", selector: { text: {} } },
+          {name:"entity",selector:{entity:{}}},
           { name: "logo", selector: { text: {} } },
           { name: "title_align", selector: { select: { mode: "dropdown", options: [{ value: "left", label: "Links" }, { value: "center", label: "Mitte" }] } } },
           { name: "title_action", selector: { ui_action: { default_action: "none" } } },
@@ -1356,6 +1403,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
           { name: "show_events", selector: { boolean: {} } },
           { name: "events_entity", selector: { entity: {} } },
           { name: "events_color", selector: { ui_color: {} } },
+          {name:"pipeline_id",selector:{text:{}}},
+          {name:"full_height",selector:{boolean:{}}},
           { name: "items", selector: { object: { multiple: true, label_field: "entity", description_field: "icon", fields: {
             entity: { label: "Entität", selector: { entity: {} } },
             icon: { label: "Icon (leer = Wert anzeigen)", selector: { icon: {} } },
@@ -2048,10 +2097,17 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       if (!this._c || !this._hass || !this.isConnected) return;
       if (!this._form) {
         this._form = document.createElement("ha-form");
-        this._form.computeLabel = (s) => ({ hash: "Adresse, z. B. #licht", effect: "Effekt beim Öffnen" })[s.name] || s.name;
+        this._form.computeLabel = (s) => ({ hash: "Adresse, z. B. #licht", effect: "Effekt beim Öffnen", design_mode:"Design",popup_layout:"Layout",styles:"Eigene CSS-Stile" })[s.name] || s.name;
         this._form.schema = [{ name: "hash", required: true, selector: { text: {} } },
-          { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "fade", label: "Einblenden" }, { value: "page", label: "Wie eine Unterseite" }, { value: "none", label: "Ohne" }] } } }];
-        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const v = { ...this._c, ...e.detail.value }; if (v.effect === "fade") delete v.effect; this._melden(v); });
+          { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "fade", label: "Einblenden" }, { value: "page", label: "Wie eine Unterseite" }, { value: "none", label: "Ohne" }] } } },
+          {name:"design_mode",selector:{select:{options:[{value:"theme",label:"Theme folgen"},{value:"reference",label:"Neues MYHS-Design"},{value:"legacy",label:"Klassisches Design"}]}}},
+          {name:"popup_layout",selector:{select:{options:[{value:"auto",label:"Automatisch"},{value:"standard",label:"Standard"},{value:"central",label:"Zentral-Liste"}]}}},
+          {name:"styles",selector:{text:{multiline:true}}}];
+        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const input=e.detail.value,v={...this._c};
+          for(const k of ["hash","effect","popup_layout","styles"]){if(input[k]===undefined||input[k]===""||input[k]===null)delete v[k];else v[k]=input[k];}
+          if(v.effect==="fade")delete v.effect;if(v.popup_layout==="auto")delete v.popup_layout;
+          if(input.design_mode==="theme")delete v.reference_style;else if(input.design_mode)v.reference_style=input.design_mode==="reference";
+          this._melden(v);this._bauen(); });
         this.append(this._form);
         const hinweis = document.createElement("p");
         hinweis.style.cssText = "margin:16px 0 0;font-size:14px;opacity:.7";
@@ -2059,7 +2115,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         this.append(hinweis);
       }
       this._form.hass = this._hass;
-      this._form.data = { hash: this._c.hash, effect: this._c.effect || "fade" };
+      this._form.data = { hash: this._c.hash, effect: this._c.effect || "fade",design_mode:this._c.reference_style===true?"reference":this._c.reference_style===false?"legacy":"theme",popup_layout:this._c.popup_layout||"auto",styles:this._c.styles };
     }
   }
 
