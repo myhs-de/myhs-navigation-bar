@@ -43,13 +43,19 @@ var MyhsNavigationAccent = (() => {
   };
   const apply = (target,card,c,kind,ref) => {
     if(!target||!card)return;
-    const style=getComputedStyle(card);
+    const css=getComputedStyle(card);
+    // The device appearance runtime publishes the current variables before its
+    // change event. A portalled navbar and a WebKit shadow root can otherwise
+    // retain the previous inherited CSS values until a later navigation.
+    const live=window.MYHS_NAV_APPEARANCE;
+    const style={getPropertyValue:key=>live?.getPropertyValue(key)||css.getPropertyValue(key)||""};
+    const read=key=>clean(live ? live.getPropertyValue(key) : css.getPropertyValue(key),style);
     const own=clean(c?.accent_color,style);
-    const theme=clean(style.getPropertyValue("--myhs-"+kind+"-accent"),style)||clean(style.getPropertyValue("--myhs-navigation-accent"),style)
-      ||((ref||c?.accent_color==="theme")?(clean(style.getPropertyValue("--accent-color"),style)||clean(style.getPropertyValue("--primary-color"),style)):"");
-    const device=clean(style.getPropertyValue("--myhs-appearance-"+kind+"-accent"),style);
+    const theme=read("--myhs-"+kind+"-accent")||read("--myhs-navigation-accent")
+      ||((ref||c?.accent_color==="theme")?(read("--accent-color")||read("--primary-color")):"");
+    const device=read("--myhs-appearance-"+kind+"-accent");
     const color=device||own||theme||(ref?"#8DFF70":"");
-    const ink=(device?foreground(device):clean(c?.accent_icon_color,style))||clean(style.getPropertyValue("--myhs-"+kind+"-accent-foreground"),style)||clean(style.getPropertyValue("--myhs-navigation-accent-foreground"),style)||(color?foreground(color):"");
+    const ink=(device?foreground(device):clean(c?.accent_icon_color,style))||(own?foreground(own):read("--myhs-"+kind+"-accent-foreground")||read("--myhs-navigation-accent-foreground"))||(color?foreground(color):"");
     for(const [key,value] of [["--myhs-nav-resolved-accent",color],["--myhs-nav-resolved-ink",ink]]) {
       if(value){if(target.style.getPropertyValue(key)!==value)target.style.setProperty(key,value);}
       else if(target.style.getPropertyValue(key))target.style.removeProperty(key);
@@ -119,7 +125,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.6";
+  const NAME = "kachel-navbar", VERSION = "1.66.7";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -135,7 +141,7 @@ var MyhsSeitengrund = class {
     "categories-filled": "M10.65 5.37H13.35C16.64 5.37 18.63 7.36 18.63 10.65V13.35C18.63 16.64 16.64 18.63 13.35 18.63H10.65C7.36 18.63 5.37 16.64 5.37 13.35V10.65C5.37 7.36 7.36 5.37 10.65 5.37ZM23.45 14.18Q23.45 18.47 20.96 20.96Q18.47 23.45 14.18 23.45V21.95Q17.85 21.95 19.9 19.9Q21.95 17.85 21.95 14.18ZM14.18 0.55Q18.47 0.55 20.96 3.04Q23.45 5.53 23.45 9.82H21.95Q21.95 6.15 19.9 4.1Q17.85 2.05 14.18 2.05ZM9.82 2.05Q6.15 2.05 4.1 4.1Q2.05 6.15 2.05 9.82H0.55Q0.55 5.53 3.04 3.04Q5.53 0.55 9.82 0.55ZM9.82 23.45Q5.53 23.45 3.04 20.96Q0.55 18.47 0.55 14.18H2.05Q2.05 17.85 4.1 19.9Q6.15 21.95 9.82 21.95Z",
   };
   const REF_HOME = {
-    "house-add": "M3 10.1 12 2l9 8.1V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M5 10.9 5 20h14v-9.1L12 4.6Z",
+    "house-add": "M3 10.1 12 2l9 8.1V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M4.4 10.75V20.6H19.6V10.75L12 3.9Z",
     "house-add-filled": "M2 10.1 12 1l10 9.1V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z",
   };
   const zeichen = (icon, klasse, reference = false) => {
@@ -902,7 +908,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.6";
+  const NAME = "kachel-topbar", VERSION = "1.66.7";
   if (customElements.get(NAME)) return;
 
   const STIL = `
