@@ -122,7 +122,7 @@ theme="1";box.location.pathname="/dashboard/zentral";nav.setConfig({routes});nav
 let bar=nav._l;
 assert(bar.el.classList.contains("lx-reference"));
 assert.equal(bar.tabs.length,4);assert.equal(bar.aktiv,1);assert(bar.tabs[1].classList.contains("voll-an"));assert(bar.back.hidden);
-assert.equal(bar.b,68);assert(bar.platz.textContent.includes("74px"));
+assert.equal(bar.b,68);assert(bar.platz.textContent.includes("76px"));
 assert.equal(bar.tabs[1].firstChild.children[1].firstChild.attributes.d, "M2 10.1 12 1l10 9.1V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z");
 box.location.pathname="/dashboard/raeume";bar.abgleich(true);
 assert.equal(bar.aktiv,2);assert(bar.back.hidden);
@@ -227,3 +227,9 @@ delete visual._c.reference_style;visual._changed({...visual._data(),title:"Theme
 visual.card=Nav;visual._c={show_back:false,back_path:"/dashboard/rooms"};assert(!fields().includes("back_path"));
 visual._changed({...visual._data(),back_mode:"auto"});assert(fields().includes("back_path"));assert.equal(visual._c.back_path,"/dashboard/rooms");
 console.log("PASS: header and navbar conditional visual editor, theme and back mode, hidden YAML preserved.");
+
+// Geometry from the 440pt Italian reference screenshot; preserve safe-area handling.
+assert(source.includes("--kn-height:68px; --kn-back-gap:6px"));
+assert(source.includes("calc(var(--n, 4) * 70px + 8px)"));
+assert(source.includes("left: 4px; top: 4px; height: 60px;"));
+assert(source.includes("--kn-unten: max(34px,"));
