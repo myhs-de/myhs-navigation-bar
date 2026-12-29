@@ -212,23 +212,23 @@ var MyhsSeitengrund = class {
 .tab.voll-an .linie.weg { opacity: 0; }
 /* Reference nav: opt-in through the same theme flag as the entity cards and header. */
 /* Back and tab bar share a persistent flex row; only the back slot changes size. */
-:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); --kn-height:66px; --kn-back-gap:7px; --kn-nav-surface:var(--myhs-navbar-surface,#000); }
+:host(.lx-reference) { --kn-rand: 16px; --kn-unten: max(34px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); --kn-height:68px; --kn-back-gap:6px; --kn-nav-surface:var(--myhs-navbar-surface,#000); }
 :host(.lx-reference) .huelle { gap:0; }
 :host(.lx-reference) .auslauf { display: none; }
 :host(.lx-reference) .leiste {
-  flex: 0 1 calc(var(--n, 4) * 68px + 8px); max-width: calc(var(--n, 4) * 68px + 8px);
-  height:var(--kn-height); margin: 0; padding: 4px; border-radius: 33px;
+  flex: 0 1 calc(var(--n, 4) * 70px + 8px); max-width: calc(var(--n, 4) * 70px + 8px);
+  height:var(--kn-height); margin: 0; padding: 4px; border-radius: 34px;
   background:var(--kn-nav-surface); color: #808080; box-shadow: none;
 }
 :host(.lx-reference) .kapsel {
-  left: 4px; top: 4px; height: 58px; width: calc((100% - 8px) / var(--n, 4));
-  border-radius: 29px; background: var(--myhs-nav-resolved-accent,var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))); box-shadow: none;
+  left: 4px; top: 4px; height: 60px; width: calc((100% - 8px) / var(--n, 4));
+  border-radius: 30px; background: var(--myhs-nav-resolved-accent,var(--myhs-navbar-accent,var(--myhs-navigation-accent,#8DFF70))); box-shadow: none;
 }
-:host(.lx-reference) .tab { height: 58px; }
+:host(.lx-reference) .tab { height: 60px; }
 :host(.lx-reference) .tab.voll-an { color: var(--myhs-nav-resolved-ink,#000); }
 .tab.voll-an { color:var(--myhs-nav-resolved-ink,inherit); }
 :host(.lx-reference) .icon, :host(.lx-reference) .icon > * { width: 22px; height: 22px; --mdc-icon-size: 22px; }
-:host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 29px; }
+:host(.lx-reference) .tab:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 30px; }
 :host(.lx-reference) .tab.voll-an:focus-visible { outline-color: var(--myhs-nav-resolved-ink,#000); }
 /* MYHS back: centered chevron, same surface and height as the tab bar. The hidden
    button keeps a zero-width flex slot so the remaining tabs move smoothly. */
@@ -260,7 +260,7 @@ var MyhsSeitengrund = class {
 `;
   // Platz am Seitenende, damit die letzte Karte nicht hinter der Leiste liegt
   const PLATZ = `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: 80px; width: 100%; } }`;
-  const PLATZ_REF = (c) => `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: calc(74px + ${c.bottom != null ? c.bottom + "px" : "max(32px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))"}); width: 100%; } }`;
+  const PLATZ_REF = (c) => `@media (max-width: 767px) { :not(.edit-mode) > hui-view::after { content: ""; display: block; height: calc(76px + ${c.bottom != null ? c.bottom + "px" : "max(34px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))"}); width: 100%; } }`;
   const refMode = (karte, c) => !!(c?.reference_style ?? (getComputedStyle(karte).getPropertyValue("--myhs-loxone-reference").trim() === "1"));
 
   const grenze = (z, a, b) => Math.min(b, Math.max(a, z));
