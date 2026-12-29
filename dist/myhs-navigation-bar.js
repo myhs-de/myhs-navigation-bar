@@ -146,6 +146,8 @@ var MyhsSeitengrund = class {
       s.setAttribute("class", klasse);
       p.setAttribute("fill", "currentColor");
       if (reference && REF_HOME[name]) p.setAttribute("fill-rule", "evenodd");
+      // Filled home glyph measured at 63×63 physical px in the Italian reference.
+      if (reference && name === "house-add-filled") p.setAttribute("transform", "translate(12 12) scale(1.1667 1.125) translate(-12 -12)");
       p.setAttribute("d", d);
       s.append(p);
       return s;
