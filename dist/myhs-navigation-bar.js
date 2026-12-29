@@ -118,7 +118,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.3";
+  const NAME = "kachel-navbar", VERSION = "1.66.4";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -820,12 +820,29 @@ var MyhsSeitengrund = class {
         if(header&&f.name==="entity"&&c.title)return [];
         return [f];
       });
-      return {...form,schema,computeLabel:f=>({back_mode:"Separater Zurück-Button"})[f.name]||form.computeLabel?.(f)||f.name};
+      const groups=header?[
+        ["Titel & Aktionen","mdi:format-title",["logo","title_align","title_action"]],
+        ["Navigation links","mdi:arrow-left",["button_icon","button_action","button_hold_action","full_height"]],
+        ["Inhalte rechts","mdi:view-list",["items","temperature","pipeline_id"]],
+        ["Aussehen","mdi:palette",["top","margin","tint","accent_color","accent_icon_color"]],
+        ["Bedienung","mdi:gesture-tap",["haptic"]]
+      ]:[
+        ["Zurück-Navigation","mdi:arrow-left",["back_mode","back_path"]],
+        ["Aussehen","mdi:palette",["margin","bottom","accent_color","accent_icon_color"]],
+        ["Bedienung","mdi:gesture-tap",["haptic"]]
+      ];
+      const keys=new Set(groups.flatMap(g=>g[2]));
+      const grouped=[...schema.filter(f=>!keys.has(f.name)),...groups.flatMap(([title,icon,names])=>{
+        const fields=names.flatMap(name=>schema.filter(f=>f.name===name));
+        return fields.length?[{type:"expandable",name:"",flatten:true,title,icon,schema:fields}]:[];
+      })];
+      return {...form,schema:grouped,computeLabel:f=>({back_mode:"Separater Zurück-Button"})[f.name]||form.computeLabel?.(f)||f.name};
     }
-    _data(){const c=this._c;return {...c,back_mode:c.show_back===true?"always":c.show_back===false?"never":"auto",...(this.card.getConfigForm().schema.some(f=>f.name==="title")?{button:c.button||"menu",...(Array.isArray(c.items)?{items:MyhsHeaderItemsWithoutBell(c.items)}:{}),full_height:c.full_height!==false}:{})};}
+    _fields(schema){return schema.flatMap(f=>f.schema?this._fields(f.schema):f.name?[f]:[]);}
+    _data(){const c=this._c;return {...c,haptic:c.haptic!==false,back_mode:c.show_back===true?"always":c.show_back===false?"never":"auto",...(this.card.getConfigForm().schema.some(f=>f.name==="title")?{button:c.button||"menu",...(Array.isArray(c.items)?{items:MyhsHeaderItemsWithoutBell(c.items)}:{}),full_height:c.full_height!==false}:{})};}
     _changed(v){
       const c={...this._c},shown=this._data();
-      for(const f of this._definition().schema){const k=f.name;
+      for(const f of this._fields(this._definition().schema)){const k=f.name;
         if(k==="back_mode"){if(v[k]==="auto")delete c.show_back;else if(v[k])c.show_back=v[k]==="always";continue;}
         if(JSON.stringify(v[k])===JSON.stringify(shown[k]))continue;
         if(v[k]===undefined||v[k]===null||v[k]==="")delete c[k];else c[k]=v[k];
@@ -844,7 +861,7 @@ var MyhsSeitengrund = class {
         if(!this._form){this._form=document.createElement("ha-form");this._form.addEventListener("value-changed",e=>{e.stopPropagation();this._changed(e.detail.value);});this.append(this._form);}
       }
       const def=this._definition(),sig=JSON.stringify(def.schema);if(sig!==this._sig){this._sig=sig;this._form.schema=def.schema;}this._form.computeLabel=def.computeLabel;this._form.computeHelper=def.computeHelper;this._form.hass=this._h;
-      const data=this._data();this._form.data=Object.fromEntries(def.schema.map(f=>[f.name,data[f.name]]).filter(([k,v])=>v!==undefined));
+      const data=this._data();this._form.data=Object.fromEntries(this._fields(def.schema).map(f=>[f.name,data[f.name]]).filter(([k,v])=>v!==undefined));
     }
   }
   if(!customElements.get("myhs-navigation-visual-editor"))customElements.define("myhs-navigation-visual-editor",MyhsNavigationVisualEditor);
@@ -860,7 +877,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.3";
+  const NAME = "kachel-topbar", VERSION = "1.66.4";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1444,7 +1461,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   customElements.define(NAME, KachelTopbar);
   if (!customElements.get("myhs-header-card")) customElements.define("myhs-header-card", class extends KachelTopbar {});   // neue Bezeichnung im YAML-Code, die alte bleibt gültig
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "myhs-header-card", name: "MYHS Kopfleiste", description: "Feste Kopfleiste mit Menü, Temperatur, Titel und Buttons", preview: true });
+  window.customCards.push({ type: "myhs-header-card", name: "MYHS Kopfleiste", description: "Kopfleiste mit Titel, Navigation, Suche und eigenen Inhalten", preview: true });
   console.info(`%c MYHS Navigation Bar (Kopfleiste) %c ${VERSION} `, "background:#1d1d1d;color:#fff", "background:#555;color:#fff");
 })();
 
