@@ -1,5 +1,9 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.66.1
+
+- Hotfix: stabile Header- und Navbar-SVG-Darstellung von 1.65.0 wiederhergestellt. Keine asynchronen Icon-Elementwechsel; Suchsymbol, Tab-Leiste, Positionierung und vorhandene Konfigurationen bleiben stabil. Vereinfachte Editoren bleiben erhalten.
+
 ## 1.66.0
 
 - Vereinfachte visuelle Editoren ohne separate Kartendesign-Auswahl; bestehende YAML-Überschreibungen bleiben erhalten.

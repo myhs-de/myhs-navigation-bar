@@ -162,7 +162,7 @@ theme="0";p._c.reference_style=true;p._syncPopupReference();assert(p._blatt.clas
 assert(source.includes("--myhs-lx-popup-card-surface"));assert(source.includes(".lx-popup-reference .bubble-cards-container { gap:10px 12px; --grid-card-gap:10px; }"));
 console.log("PASS: popup reference theme activation/restoration and inherited surface variables.");
 
-assert(source.includes(".lx-reference.popup .rund :is(svg,ha-icon).zu { display:none; }"));assert(source.includes(".lx-reference.popup .rund :is(svg,ha-icon).zurueck { display:block; }"));assert(source.includes("M29 12L17 24L29 36"));assert(source.includes("--myhs-menu-bar:54px"));assert(source.includes("--myhs-popup-row-height:63px"));
+assert(source.includes(".lx-reference.popup .rund svg.zu { display:none; }"));assert(source.includes(".lx-reference.popup .rund svg.zurueck { display:block; }"));assert(source.includes("M29 12L17 24L29 36"));assert(source.includes("--myhs-menu-bar:54px"));assert(source.includes("--myhs-popup-row-height:63px"));
 console.log("PASS: top-level and nested reference popup back-arrow CSS, toolbar and row dimensions.");
 assert(source.includes(".bubble-pop-up.lx-audio-screen .bubble-pop-up-container{overflow:hidden"));
 assert(source.includes(".card.lx-audio-body{flex:1 1 0;min-height:0"));

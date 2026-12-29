@@ -118,7 +118,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.0";
+  const NAME = "kachel-navbar", VERSION = "1.66.1";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -137,18 +137,6 @@ var MyhsSeitengrund = class {
     "house-add": "M3 10.1 12 2l9 8.1V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M5 10.9 5 20h14v-9.1L12 4.6Z",
     "house-add-filled": "M2 10.1 12 1l10 9.1V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z",
   };
-  const localNavIcon = (icon, fallback) => {
-    const source=window.customIcons?.local||window.customIconsets?.local;
-    const name=typeof icon==="string"&&icon.startsWith("local:")?icon.slice(6):"";
-    if(!name||!source||typeof source.getIcon!=="function")return fallback;
-    Promise.resolve().then(()=>source.getIcon(name)).then(data=>{
-      if(!data?.path||!fallback.parentNode)return;
-      const symbol=document.createElement("ha-icon");symbol.setAttribute("icon",icon);
-      for(const attr of ["class","aria-hidden"])if(fallback.hasAttribute(attr))symbol.setAttribute(attr,fallback.getAttribute(attr));
-      fallback.replaceWith(symbol);
-    }).catch(()=>{});
-    return fallback;
-  };
   const zeichen = (icon, klasse, reference = false) => {
     const name = (/^local:(.+)$/.exec(icon || "") || [])[1];
     const d = (reference && REF_HOME[name]) || FORMEN[name];
@@ -160,7 +148,7 @@ var MyhsSeitengrund = class {
       if (reference && REF_HOME[name]) p.setAttribute("fill-rule", "evenodd");
       p.setAttribute("d", d);
       s.append(p);
-      return localNavIcon(icon,s);
+      return s;
     }
     const h = document.createElement("ha-icon");
     h.className = klasse;
@@ -870,7 +858,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.0";
+  const NAME = "kachel-topbar", VERSION = "1.66.1";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -926,10 +914,10 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 }
 .rund { transition: background-color .25s ease, color .25s ease; }
 .rund.an { color: var(--an); }   /* nur das Icon färben, der Button bleibt wie er ist */
-.rund :is(svg,ha-icon) { display: block; width: 100%; height: 100%; }
+.rund svg { display: block; width: 100%; height: 100%; }
 /* Pop-up, das aus einem anderen geöffnet wurde: Pfeil zurück statt Kreuz (Werte setzt das MYHS Pop-up) */
-.rund :is(svg,ha-icon).zu { display: var(--myhs-popup-zu, block); }
-.rund :is(svg,ha-icon).zurueck { display: var(--myhs-popup-zurueck, none); }
+.rund svg.zu { display: var(--myhs-popup-zu, block); }
+.rund svg.zurueck { display: var(--myhs-popup-zurueck, none); }
 .wert { height: calc(48 * var(--kt-e)); padding: 0 calc(8 * var(--kt-e)) 0 calc(13 * var(--kt-e)); }
 .wert span { font-size: calc(21 * var(--kt-e)); font-weight: 400; line-height: 1; white-space: nowrap; }
 .wert[hidden] { display: none; }
@@ -999,8 +987,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
 .lx-reference .rechts .rund.suche.an { color: var(--an,var(--myhs-nav-resolved-ink,#000)); }
 /* Reference detail views always return to the previous screen, including the first popup. */
 .lx-reference.popup .links .rund { background:transparent; }
-.lx-reference.popup .rund :is(svg,ha-icon).zu { display:none; }
-.lx-reference.popup .rund :is(svg,ha-icon).zurueck { display:block; }
+.lx-reference.popup .rund svg.zu { display:none; }
+.lx-reference.popup .rund svg.zurueck { display:block; }
 .lx-reference.popup .rechts .rund:not(.suche) {
   width:calc(48 * var(--kt-e));height:calc(48 * var(--kt-e));
   background:var(--myhs-popup-header-button,rgba(255,255,255,.05));
@@ -1031,7 +1019,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
     el.dispatchEvent(e);
   };
   const gueltig = (a) => (a && a.action && a.action !== "none" ? a : null);
-  const LINKS = { menu: ["local:navigation-drawer", "Menü"], back: ["local:arrow-left-2", "Zurück"], close: ["local:delete-1", "Schließen"], action: ["local:search", "Aktion"] };
+  const LINKS = { menu: ["menu", "Menü"], back: ["back", "Zurück"], close: ["close", "Schließen"], action: ["search", "Aktion"] };
   // Vorgegebene Icons im 48er-Kreis: [Zeichnung, Strichstärke]. Ohne custom_icons nutzbar
   const FORMEN = {
     menu: ["M14.7 16.4H33.3M14.7 24H26.7M14.7 31.6H30", 1.35],
@@ -1052,7 +1040,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   // Ohne eigene Angaben: Temperatur links, rechts Suche
   const vorgabe = (c) => [
     { entity: c.temperature || TEMPERATUR, name: "Außentemperatur", fest: true, tap_action: { action: "navigate", navigation_path: "#wetter" } },
-    { icon: "local:search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
+    { icon: "search", name: "Assist", tap_action: { action: "assist", pipeline_id: c.pipeline_id || "preferred", start_listening: false } },
   ];
 
   /* Farbschein oben im Pop-up, je nach Kategorie. Erkannt am Titel, mit „tint“ fest wählbar */
@@ -1219,14 +1207,6 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
         k.append(p);
       } else if (icon) k.setAttribute("icon", icon);
       b.append(k);
-      const local=typeof icon==="string"&&icon.startsWith("local:")?icon:({menu:"local:navigation-drawer",back:"local:arrow-left-2",close:"local:delete-1",search:"local:search"})[key];
-      const provider=window.customIcons?.local||window.customIconsets?.local;
-      if(form&&local&&typeof provider?.getIcon==="function")Promise.resolve().then(()=>provider.getIcon(local.slice(6))).then(data=>{
-        if(!data?.path||!k.parentNode)return;
-        const node=document.createElement("ha-icon");node.setAttribute("icon",local);
-        for(const attr of ["class","aria-hidden"])if(k.hasAttribute(attr))node.setAttribute(attr,k.getAttribute(attr));
-        k.replaceWith(node);
-      }).catch(()=>{});
       return b;
     }
 
