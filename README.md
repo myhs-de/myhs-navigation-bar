@@ -299,3 +299,7 @@ Die Größe und Fläche des runden Zurück-Buttons folgen standardmäßig der Na
 ### Gerätelokale MYHS-Darstellung (ab 1.64.0)
 
 Zusammen mit `custom:myhs-appearance-card` aus MYHS Entity Card 1.138.0 übernimmt die Navigation die eigene, aus dem Wallpaper ermittelte oder Theme-Akzentfarbe der jeweiligen WebView. Die gerätelokale Auswahl hat Vorrang vor optionalen kartenweisen Akzentfarben; die Icon-Farbe wird kontrastabhängig bestimmt. Ein Wechsel wird sofort auch bei bereits sichtbarer Kopfleiste/Navbar übernommen. Der Hauptheader kann neutral oder als Akzentfläche erscheinen (bei Wallpaper neutral). Ohne aktivierte Darstellungskarte gelten die bisherigen Einstellungen unverändert.
+
+### Standard-Icons und Kartendesign
+
+Der visuelle Editor benötigt keine separate Kartendesign-Auswahl. Bestehende explizite YAML-Optionen (z. B. `reference_style`) bleiben erhalten. Registrierte `local:`-Icons werden als Standard bevorzugt; individuell eingestellte Icons werden nicht überschrieben. Ohne passende lokale Zuordnung bleibt der bestehende Fallback erhalten.

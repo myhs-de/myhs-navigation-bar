@@ -162,7 +162,7 @@ theme="0";p._c.reference_style=true;p._syncPopupReference();assert(p._blatt.clas
 assert(source.includes("--myhs-lx-popup-card-surface"));assert(source.includes(".lx-popup-reference .bubble-cards-container { gap:10px 12px; --grid-card-gap:10px; }"));
 console.log("PASS: popup reference theme activation/restoration and inherited surface variables.");
 
-assert(source.includes(".lx-reference.popup .rund svg.zu { display:none; }"));assert(source.includes(".lx-reference.popup .rund svg.zurueck { display:block; }"));assert(source.includes("M29 12L17 24L29 36"));assert(source.includes("--myhs-menu-bar:54px"));assert(source.includes("--myhs-popup-row-height:63px"));
+assert(source.includes(".lx-reference.popup .rund :is(svg,ha-icon).zu { display:none; }"));assert(source.includes(".lx-reference.popup .rund :is(svg,ha-icon).zurueck { display:block; }"));assert(source.includes("M29 12L17 24L29 36"));assert(source.includes("--myhs-menu-bar:54px"));assert(source.includes("--myhs-popup-row-height:63px"));
 console.log("PASS: top-level and nested reference popup back-arrow CSS, toolbar and row dimensions.");
 assert(source.includes(".bubble-pop-up.lx-audio-screen .bubble-pop-up-container{overflow:hidden"));
 assert(source.includes(".card.lx-audio-body{flex:1 1 0;min-height:0"));
@@ -222,8 +222,8 @@ visual.card=Header;visual._c={title:"Test",reference_style:true,temperature:"sen
 visual._render=()=>{};visual.dispatchEvent=()=>{};box.CustomEvent=class{constructor(t,o){this.type=t;this.detail=o.detail}};
 const fields=()=>visual._definition().schema.map(x=>x.name);
 assert(!fields().includes("temperature"));assert(!fields().includes("events_color"));
-visual._changed({...visual._data(),design_mode:"legacy"});assert(fields().includes("temperature"));assert.equal(visual._c.temperature,"sensor.old");
-visual._changed({...visual._data(),design_mode:"theme"});assert(!("reference_style" in visual._c));assert.equal(visual._c.custom_option,"keep");assert(!("show_events" in visual._c));
+assert(!fields().includes("design_mode"));visual._c.reference_style=false;visual._changed({...visual._data(),title:"Alt"});assert(fields().includes("temperature"));assert.equal(visual._c.reference_style,false);assert.equal(visual._c.temperature,"sensor.old");
+delete visual._c.reference_style;visual._changed({...visual._data(),title:"Theme"});assert(!("reference_style" in visual._c));assert.equal(visual._c.custom_option,"keep");assert(!("show_events" in visual._c));
 visual.card=Nav;visual._c={show_back:false,back_path:"/dashboard/rooms"};assert(!fields().includes("back_path"));
 visual._changed({...visual._data(),back_mode:"auto"});assert(fields().includes("back_path"));assert.equal(visual._c.back_path,"/dashboard/rooms");
 console.log("PASS: header and navbar conditional visual editor, theme and back mode, hidden YAML preserved.");

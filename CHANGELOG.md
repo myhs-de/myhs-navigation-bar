@@ -1,5 +1,10 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.66.0
+
+- Vereinfachte visuelle Editoren ohne separate Kartendesign-Auswahl; bestehende YAML-Überschreibungen bleiben erhalten.
+- Registrierte lokale Icons als Standard, individuelle Icons bleiben erhalten. Wo kein passendes lokales Symbol verfügbar ist, bleibt der bisherige Fallback.
+
 ## 1.65.0
 
 - Header: Glocke vollständig entfernen, auch in alten eigenen Item-Listen. Veraltete Glocken-Einstellungen aus dem visuellen Editor entfernen; Suche und andere Inhalte erhalten.
