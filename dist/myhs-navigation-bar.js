@@ -119,7 +119,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.5";
+  const NAME = "kachel-navbar", VERSION = "1.66.6";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -303,27 +303,47 @@ var MyhsSeitengrund = class {
       this.bedienen();
       // Breite nur bei echten Änderungen messen, nie während einer Bewegung
       new ResizeObserver(() => this.messen()).observe(this.leiste);
-      this.pruefen = () => this.zeigen();
+      this.pruefen = () => {
+        const match=this.passendeKarte(false);
+        if(match&&match!==this.karte)this.aktiviereKarte(match,true);
+        this.zeigen();
+      };
       window.addEventListener("location-changed", this.pruefen);
       window.addEventListener("popstate", this.pruefen);
       window.addEventListener("hashchange", this.pruefen);
     }
 
+    // HA may leave the outgoing view mounted during the transition. A late
+    // registration from that view must not replace the current back settings.
+    passendeKarte(fallback=true) {
+      const cards=[...this.karten].reverse(), here=pfad(location.pathname);
+      return cards.find(k=>typeof k._config?.view_path==="string"&&k._config.view_path&&pfad(k._config.view_path)===here)
+        ||cards.find(k=>!k._config?.view_path)
+        ||(fallback?cards[0]:null)||null;
+    }
+    aktiviereKarte(karte,sofort=false) {
+      if(!karte?._config)return;
+      this.karte=karte;
+      this.einrichten(karte._config,refMode(karte,karte._config));
+      if(this.reference)this.grund.stopp();else this.grund.start(this.root);
+      this.abgleich(sofort);
+    }
     anmelden(karte) {
       clearTimeout(this.uhr);
       const erste = !this.karten.size && this.ziel < 0;
       this.karten.delete(karte);
       this.karten.add(karte);
-      this.karte = karte;
-      this.einrichten(karte._config, refMode(karte, karte._config));
-      if (this.reference) this.grund.stopp(); else this.grund.start(this.root);
-      this.abgleich(erste);
+      const match=this.passendeKarte();
+      if(match!==this.karte||match===karte)this.aktiviereKarte(match,erste);
       this.zeigen(erste);
     }
 
     abmelden(karte) {
       this.karten.delete(karte);
-      if (this.karte === karte) this.karte = [...this.karten].at(-1) || null;
+      if(this.karte===karte){
+        const match=this.passendeKarte();
+        if(match)this.aktiviereKarte(match,true);else this.karte=null;
+      }
       // Kurz warten: meist folgt sofort die nächste Ansicht mit eigener Navbar
       clearTimeout(this.uhr);
       this.uhr = setTimeout(() => this.zeigen(), 400);
@@ -797,9 +817,10 @@ var MyhsSeitengrund = class {
           { name: "accent_icon_color", selector: { text: {} } },
           { name: "show_back", selector: { boolean: {} } },
           { name: "back_path", selector: { navigation: {} } },
+          { name: "view_path", selector: { navigation: {} } },
           { name: "haptic", selector: { boolean: {} } },
         ],
-        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", show_back: "Separaten Zurück-Button anzeigen", back_path: "Übergeordnete Ansicht", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
+        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", show_back: "Separaten Zurück-Button anzeigen", back_path: "Übergeordnete Ansicht", view_path:"Diese Ansicht (eindeutige Navbar-Zuordnung)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
         computeHelper: s=>s.name==="show_back"?"Leer = automatisch auf Unterseiten; Ein = immer; Aus = nie.":s.name==="back_path"?"Sicheres Rücksprungziel innerhalb desselben Dashboards.":s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
       };
     }
@@ -831,7 +852,7 @@ var MyhsSeitengrund = class {
         ["Aussehen","mdi:palette",["top","margin","tint","accent_color","accent_icon_color"]],
         ["Bedienung","mdi:gesture-tap",["haptic"]]
       ]:[
-        ["Zurück-Navigation","mdi:arrow-left",["back_mode","back_path"]],
+        ["Zurück-Navigation","mdi:arrow-left",["back_mode","back_path","view_path"]],
         ["Aussehen","mdi:palette",["margin","bottom","accent_color","accent_icon_color"]],
         ["Bedienung","mdi:gesture-tap",["haptic"]]
       ];
@@ -881,7 +902,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.5";
+  const NAME = "kachel-topbar", VERSION = "1.66.6";
   if (customElements.get(NAME)) return;
 
   const STIL = `
