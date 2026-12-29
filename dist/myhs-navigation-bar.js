@@ -118,7 +118,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.1";
+  const NAME = "kachel-navbar", VERSION = "1.66.2";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -860,7 +860,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.1";
+  const NAME = "kachel-topbar", VERSION = "1.66.2";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -950,7 +950,8 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
   --kt-ref-accent: var(--myhs-nav-resolved-accent,var(--myhs-header-accent,var(--myhs-navigation-accent,#8DFF70)));
   --kt-ref-button: var(--myhs-header-reference-button, transparent);
   grid-template-columns: max-content minmax(0, 1fr) max-content;
-  column-gap: calc(8 * var(--kt-e));
+  column-gap: calc(6 * var(--kt-e));
+  --kt-e:1px;
   font-family: "MYHS Loxone Reference", "LOXONE Sans", var(--primary-font-family, sans-serif), sans-serif;
   font-synthesis: none;
   color: var(--primary-text-color);
@@ -1200,12 +1201,12 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       b.type = "button";
       b.setAttribute("aria-label", name);
       const key = GLEICH[icon] || icon;
-      const form = this._reference && key === "menu" ? ["M12 19H36M12 29H28", 1.6] : this._reference && key === "back" ? ["M29 12L17 24L29 36", 1.7] : FORMEN[key], NS = "http://www.w3.org/2000/svg";
+      const form = this._reference && key === "menu" ? ["M12 19H36M12 29H28", 1.7] : this._reference && key === "back" ? ["M29 12L17 24L29 36", 1.7] : FORMEN[key], NS = "http://www.w3.org/2000/svg";
       const k = form ? document.createElementNS(NS, "svg") : document.createElement(icon ? "ha-icon" : "span");
       if (form) {
         k.setAttribute("viewBox", "0 0 48 48");
         const p = document.createElementNS(NS, "path");
-        for (const [n, w] of Object.entries({ d: form[0], fill: "none", stroke: "currentColor", "stroke-width": form[1], "stroke-linecap": "round", "stroke-linejoin": "round" })) p.setAttribute(n, w);
+        for (const [n, w] of Object.entries({ d: form[0], fill: "none", stroke: "currentColor", "stroke-width": form[1], "stroke-linecap": this._reference && key === "menu" ? "butt" : "round", "stroke-linejoin": "round" })) p.setAttribute(n, w);
         k.append(p);
       } else if (icon) k.setAttribute("icon", icon);
       b.append(k);
