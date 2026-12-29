@@ -45,7 +45,8 @@ var MyhsNavigationAccent = (() => {
     if(!target||!card)return;
     const style=getComputedStyle(card);
     const own=clean(c?.accent_color,style);
-    const theme=clean(style.getPropertyValue("--myhs-"+kind+"-accent"),style)||clean(style.getPropertyValue("--myhs-navigation-accent"),style);
+    const theme=clean(style.getPropertyValue("--myhs-"+kind+"-accent"),style)||clean(style.getPropertyValue("--myhs-navigation-accent"),style)
+      ||((ref||c?.accent_color==="theme")?(clean(style.getPropertyValue("--accent-color"),style)||clean(style.getPropertyValue("--primary-color"),style)):"");
     const device=clean(style.getPropertyValue("--myhs-appearance-"+kind+"-accent"),style);
     const color=device||own||theme||(ref?"#8DFF70":"");
     const ink=(device?foreground(device):clean(c?.accent_icon_color,style))||clean(style.getPropertyValue("--myhs-"+kind+"-accent-foreground"),style)||clean(style.getPropertyValue("--myhs-navigation-accent-foreground"),style)||(color?foreground(color):"");
@@ -118,7 +119,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.4";
+  const NAME = "kachel-navbar", VERSION = "1.66.5";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -146,8 +147,10 @@ var MyhsSeitengrund = class {
       s.setAttribute("class", klasse);
       p.setAttribute("fill", "currentColor");
       if (reference && REF_HOME[name]) p.setAttribute("fill-rule", "evenodd");
-      // Filled home glyph measured at 63×63 physical px in the Italian reference.
-      if (reference && name === "house-add-filled") p.setAttribute("transform", "translate(12 12) scale(1.1667 1.125) translate(-12 -12)");
+      // Optical sizing by glyph, measured on the aligned 942px reference screenshots.
+      // Keep the 22px slot, capsule, tab center and hit area unchanged.
+      const optical=reference&&({"star":"scale(.96 .92)","star-filled":"scale(.94 .90)","house-add":"scale(1.20 1.15)","house-add-filled":"scale(1.1667 1.125)"})[name];
+      if(optical)p.setAttribute("transform","translate(12 12) "+optical+" translate(-12 -12)");
       p.setAttribute("d", d);
       s.append(p);
       return s;
@@ -254,6 +257,7 @@ var MyhsSeitengrund = class {
     transform var(--kn-back-duration) var(--kn-back-ease), visibility 0s linear var(--kn-back-duration);
 }
 .nav-back svg { flex:0 0 24px; height:24px; width:24px; pointer-events:none; }
+:host(.lx-reference) .nav-back svg { flex-basis:29px; width:29px; height:29px; transform:translateX(-1px); }
 .nav-back:focus-visible { outline:2px solid var(--myhs-nav-resolved-accent,#fff); outline-offset:-3px; }
 .nav-back:not([hidden]):active { transform:scale(.94); }
 .huelle.back-instant .nav-back { transition:none; }
@@ -877,7 +881,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.4";
+  const NAME = "kachel-topbar", VERSION = "1.66.5";
   if (customElements.get(NAME)) return;
 
   const STIL = `
@@ -1218,7 +1222,7 @@ button:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-te
       b.type = "button";
       b.setAttribute("aria-label", name);
       const key = GLEICH[icon] || icon;
-      const form = this._reference && key === "menu" ? ["M12 19H36M12 29H28", 1.7] : this._reference && key === "back" ? ["M29 12L17 24L29 36", 1.7] : FORMEN[key], NS = "http://www.w3.org/2000/svg";
+      const form = this._reference && key === "menu" ? ["M11 18.5H36M11 28.5H28", 1.7] : this._reference && key === "back" ? ["M29 12L17 24L29 36", 1.7] : FORMEN[key], NS = "http://www.w3.org/2000/svg";
       const k = form ? document.createElementNS(NS, "svg") : document.createElement(icon ? "ha-icon" : "span");
       if (form) {
         k.setAttribute("viewBox", "0 0 48 48");
