@@ -59,7 +59,7 @@ const box={HTMLElement:Element, window:w, document, customElements:{get:n=>defs.
   requestAnimationFrame:f=>{frames.set(++nextFrame,f);return nextFrame},cancelAnimationFrame:i=>frames.delete(i),
   setTimeout:()=>0,clearTimeout(){},innerWidth:430,innerHeight:900,Math};
 vm.createContext(box);vm.runInContext(source,box);
-assert.deepEqual([...defs.keys()].sort(),["kachel-navbar","myhs-navigation-bar","myhs-navigation-card","kachel-topbar","myhs-header-card","myhs-popup-editor","myhs-popup-card","myhs-navigation-visual-editor"].sort());
+assert.deepEqual([...defs.keys()].sort(),["kachel-navbar","myhs-navigation-bar","myhs-navigation-card","kachel-topbar","myhs-header-card","myhs-navigation-visual-editor"].sort());
 const Header=defs.get("myhs-header-card");
 const hass=(temp=true, bell="on")=>({locale:{language:"de"},states:{...(temp?{"sensor.aussentemperatur_zentral":{state:"12.3",attributes:{unit_of_measurement:"°C"}}}:{}),"binary_sensor.fenster_zentral":{state:bell,attributes:{}}}});
 const header=new Header();
@@ -122,7 +122,7 @@ theme="1";box.location.pathname="/dashboard/zentral";nav.setConfig({routes});nav
 let bar=nav._l;
 assert(bar.el.classList.contains("lx-reference"));
 assert.equal(bar.tabs.length,4);assert.equal(bar.aktiv,1);assert(bar.tabs[1].classList.contains("voll-an"));assert(bar.back.hidden);
-assert.equal(bar.b,68);assert(bar.platz.textContent.includes("74px"));
+assert.equal(bar.b,68);assert(bar.platz.textContent.includes("76px"));
 assert.equal(bar.tabs[1].firstChild.children[1].firstChild.attributes.d, "M2 10.1 12 1l10 9.1V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z");
 box.location.pathname="/dashboard/raeume";bar.abgleich(true);
 assert.equal(bar.aktiv,2);assert(bar.back.hidden);
@@ -154,20 +154,10 @@ assert(!bar.back.hidden);assert(bar.huelle.classList.contains("mit-zurueck"));
 box.location.pathname="/dashboard/bad";nav.setConfig({routes,reference_style:false});assert(bar.back.hidden);
 
 console.log("PASS: tab bar reference activation, four routes, selected icon/pill, subview parent selection and back action, theme switching, overrides and legacy mode.");
-const Popup=defs.get("myhs-popup-card"), p=new Popup();
-p._c={hash:"#test"};p._blatt=new Element("div");p._flaeche=new Element("myhs-popup-flaeche");p.isConnected=true;
-theme="1";p._syncPopupReference();assert(p._blatt.classList.contains("lx-popup-reference"));
-theme="0";p._syncPopupReference();assert(!p._blatt.classList.contains("lx-popup-reference"));
-theme="0";p._c.reference_style=true;p._syncPopupReference();assert(p._blatt.classList.contains("lx-popup-reference"));
-assert(source.includes("--myhs-lx-popup-card-surface"));assert(source.includes(".lx-popup-reference .bubble-cards-container { gap:10px 12px; --grid-card-gap:10px; }"));
-console.log("PASS: popup reference theme activation/restoration and inherited surface variables.");
-
-assert(source.includes(".lx-reference.popup .rund svg.zu { display:none; }"));assert(source.includes(".lx-reference.popup .rund svg.zurueck { display:block; }"));assert(source.includes("M29 12L17 24L29 36"));assert(source.includes("--myhs-menu-bar:54px"));assert(source.includes("--myhs-popup-row-height:63px"));
-console.log("PASS: top-level and nested reference popup back-arrow CSS, toolbar and row dimensions.");
-assert(source.includes(".bubble-pop-up.lx-audio-screen .bubble-pop-up-container{overflow:hidden"));
-assert(source.includes(".card.lx-audio-body{flex:1 1 0;min-height:0"));
-assert(source.includes('w.classList.toggle("lx-audio-body", c.type === "custom:myhs-audio-player-card")'));
-console.log("PASS: audio popup fixed outer layout, flex-height media body and separate scrolling pane contract.");
+assert(typeof box.MYHS_POPUPS.add==="function");
+assert(!defs.has("myhs-popup-card"));
+assert(source.includes(".lx-reference.popup .rund svg.zu { display:none; }"));assert(source.includes(".lx-reference.popup .rund svg.zurueck { display:block; }"));assert(source.includes("M29 12L17 24L29 36"));
+console.log("PASS: standalone registry, popup header back arrow, no duplicate popup registration.");
 
 theme="1";themeVars={"--myhs-navigation-accent":"#03A9F4","--primary-color":"#1565C0"};
 header.setConfig({title:"Blau",items:[{icon:"local:search",tap_action:{action:"assist"}}]});
@@ -199,15 +189,6 @@ assert.equal(bar.el.style.getPropertyValue("--myhs-nav-resolved-ink"),"#fff");
 themeVars={};
 console.log("PASS: device-local independent header/navbar accent precedence and contrast.");
 
-assert(source.includes("--myhs-popup-action-size:var(--myhs-card-control-size,44px)"));
-assert(source.includes("--myhs-popup-section-title-size,14px"));
-assert(source.includes("--myhs-popup-heading-color-dark,#A3A3A3"));
-console.log("PASS: shared control dimensions, separate popup heading tokens.");
-p._c={hash:"#lichtzentral"};theme="1";p._syncPopupReference();assert(p._blatt.classList.contains("myhs-central-popup"));assert.equal(p._flaeche.attributes["data-myhs-popup-layout"],"central");
-p._c.popup_layout="standard";p._syncPopupReference();assert(!p._blatt.classList.contains("myhs-central-popup"));
-p._c={hash:"#test",popup_layout:"central"};p._syncPopupReference();assert(p._blatt.classList.contains("myhs-central-popup"));
-theme="0";p._syncPopupReference();assert(!p._blatt.classList.contains("myhs-central-popup"));
-console.log("PASS: explicit/automatic central popup layout, scoped to active MYHS theme.");
 theme="1";header.setConfig({title:"Favoriten",show_events:false,pipeline_id:"preferred"});header.hass=hass();
 assert.equal(header._teile.length,1);assert(header._teile[0].classList.contains("suche"));
 header._teile[0].click();assert(events.some(e=>e.type==="hass-action"&&e.detail.config.tap_action.action==="assist"));
@@ -227,3 +208,9 @@ delete visual._c.reference_style;visual._changed({...visual._data(),title:"Theme
 visual.card=Nav;visual._c={show_back:false,back_path:"/dashboard/rooms"};assert(!fields().includes("back_path"));
 visual._changed({...visual._data(),back_mode:"auto"});assert(fields().includes("back_path"));assert.equal(visual._c.back_path,"/dashboard/rooms");
 console.log("PASS: header and navbar conditional visual editor, theme and back mode, hidden YAML preserved.");
+
+// Geometry from the 440pt Italian reference screenshot; preserve safe-area handling.
+assert(source.includes("--kn-height:68px; --kn-back-gap:6px"));
+assert(source.includes("calc(var(--n, 4) * 70px + 8px)"));
+assert(source.includes("left: 4px; top: 4px; height: 60px;"));
+assert(source.includes("--kn-unten: max(34px,"));
