@@ -1,5 +1,11 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.66.2
+
+- Navigation: Der separate Zurück-Button kehrt über einen bekannten internen Verlauf zur vorherigen Ansicht einschließlich geöffnetem Pop-up zurück. Auch aufeinanderfolgende Rücksprünge und verifizierte andere Lovelace-Dashboards werden unterstützt.
+- Bei Direktaufrufen oder unbekanntem Verlauf bleibt das konfigurierte `back_path` als sicheres Rückfallziel erhalten. Vorhandenes Design, Tab-Auswahl und Animationen bleiben unverändert.
+- Ergänzt: Regressionstests für Popup-Rücksprünge, mehrstufige Navigation, Direktaufrufe und ältere WebViews.
+
 ## 1.66.1
 
 - Hotfix: stabile Header- und Navbar-SVG-Darstellung von 1.65.0 wiederhergestellt. Keine asynchronen Icon-Elementwechsel; Suchsymbol, Tab-Leiste, Positionierung und vorhandene Konfigurationen bleiben stabil. Vereinfachte Editoren bleiben erhalten.
