@@ -92,8 +92,10 @@ Fehlt bei einem Eintrag das `icon`, gilt das vorgegebene an dieser Stelle (1. St
 | `bottom` | Abstand unten in px | mindestens `32` im Referenzdesign (Safe Area), sonst `19.2` |
 | `reference_style` | Referenzdesign pro Navigationsleiste aktivieren/deaktivieren | folgt Theme |
 | `show_back` | leer: automatisch auf Unterseiten im Referenzdesign; `true`: immer; `false`: nie | automatisch |
-| `back_path` | Ziel des separaten Zurück-Buttons (Pfad im selben Dashboard) | übergeordneter Tab |
+| `back_path` | Rückfallziel des separaten Zurück-Buttons bei unbekanntem Verlauf (Pfad im selben Dashboard) | übergeordneter Tab |
 | `haptic` | Vibration in der App | `true` |
+
+**Zurück-Navigation:** Ab 1.66.2 führt der separate Zurück-Button bei bekanntem internem Verlauf zur vorherigen Ansicht einschließlich Popup-Hash zurück. Bei einem Direktaufruf oder nicht sicher zuordenbarem Verlauf dient `back_path` weiterhin als Rückfallziel. Keine YAML-Änderung nötig.
 
 ### Aktion beim Gedrückthalten
 
