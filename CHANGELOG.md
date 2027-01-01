@@ -1,5 +1,11 @@
 # Änderungen – MYHS Navigation Bar
 
+## 1.66.8
+
+- Basierend auf v1.66.7: Navigation Bar kehrt zum vorherigen internen Dashboard einschließlich Popup-Hash zurück. `back_path` bleibt sicherer Rückfall bei Direktaufrufen.
+- Bestehende Ansichtszuordnung, Geometrie, Icons und Akzentfarben bleiben erhalten.
+- 18 neue Navigationstests bestanden. Der bereits in v1.66.7 fehlschlagende Editor-Test zur Temperaturfeld-Anzeige ist unverändert.
+
 ## 1.66.1
 
 - Hotfix: stabile Header- und Navbar-SVG-Darstellung von 1.65.0 wiederhergestellt. Keine asynchronen Icon-Elementwechsel; Suchsymbol, Tab-Leiste, Positionierung und vorhandene Konfigurationen bleiben stabil. Vereinfachte Editoren bleiben erhalten.
