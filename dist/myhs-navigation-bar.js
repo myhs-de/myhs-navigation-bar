@@ -125,7 +125,7 @@ var MyhsSeitengrund = class {
 };
 
 (() => {
-  const NAME = "kachel-navbar", VERSION = "1.66.7";
+  const NAME = "kachel-navbar", VERSION = "1.66.8";
   if (customElements.get(NAME)) return;
 
   /* ---------- Icons ---------- */
@@ -283,6 +283,115 @@ var MyhsSeitengrund = class {
     window.dispatchEvent(e);
   };
   const pfad = (u) => (u || "").split(/[?#]/)[0].replace(/\/+$/, "");
+
+  /*
+   * Keep a verified intra-app predecessor, including the complete popup hash.
+   * Modern browsers expose the actual same-document entries via Navigation API.
+   * Older WebViews use only history operations observed since this script loaded:
+   * never guess an index from history.length or from an ambiguous URL.
+   * No Home Assistant history.state fields are modified.
+   */
+  const MyhsBackHistory = (() => {
+    const current = () => location.pathname + (location.search || "") + (location.hash || "");
+    let entries = [current()], index = 0, pending = null, timer = null;
+    let inFlight = false, flightTimer = null;
+    const clearFlight = () => { clearTimeout(flightTimer); flightTimer = null; inFlight = false; };
+    const clearPending = () => { clearTimeout(timer); timer = null; pending = null; };
+    const reset = () => { clearPending(); entries = [current()]; index = 0; };
+    const sync = () => { if (entries[index] !== current()) reset(); };
+    const expect = (delta) => {
+      sync();
+      clearPending();
+      const next = index + delta;
+      if (!Number.isInteger(delta) || !delta || next < 0 || next >= entries.length) return;
+      const expected = pending = { index: next, url: entries[next] };
+      timer = setTimeout(() => { if (pending === expected) reset(); }, 1500);
+    };
+
+    for (const method of ["pushState", "replaceState"]) {
+      const original = history[method];
+      if (typeof original !== "function") continue;
+      history[method] = function (...args) {
+        sync();
+        const result = original.apply(this, args);
+        clearPending();
+        const url = current();
+        if (method === "pushState") {
+          entries.splice(index + 1);
+          entries.push(url);
+          index++;
+        } else {
+          entries[index] = url;
+        }
+        // Retain a bounded, contiguous suffix. Older unobserved entries are
+        // deliberately not candidates for the Navbar's Back button.
+        if (entries.length > 200) { entries.shift(); index--; }
+        return result;
+      };
+    }
+    for (const method of ["back", "forward", "go"]) {
+      const original = history[method];
+      if (typeof original !== "function") continue;
+      history[method] = function (...args) {
+        const delta = method === "back" ? -1 : method === "forward" ? 1 : Number(args[0] ?? 0);
+        expect(delta);
+        return original.apply(this, args);
+      };
+    }
+    window.addEventListener("popstate", () => {
+      clearFlight();
+      if (pending?.url === current()) {
+        index = pending.index;
+        clearPending();
+      } else {
+        // An unobserved traversal (gesture, browser toolbar, or hash link)
+        // cannot be assigned a reliable index in the legacy ledger.
+        reset();
+      }
+    }, true);
+    window.addEventListener("hashchange", sync);
+
+    // Check an immediate predecessor, skipping only exact duplicate entries.
+    // The safe predicate admits the same dashboard or a verified Lovelace panel.
+    const delta = (safe) => {
+      const url = current();
+      try {
+        const nav = window.navigation, active = nav?.currentEntry;
+        if (active && typeof nav.entries === "function" && active.index >= 0) {
+          const list = nav.entries();
+          const i = list.findIndex(entry => entry.key === active.key);
+          if (i >= 0) {
+            for (let j = i - 1; j >= 0; j--) {
+              const entry = list[j];
+              if (!entry.sameDocument || !entry.url) return null;
+              const u = new URL(entry.url, location.href);
+              if (u.origin !== location.origin) return null;
+              const path = u.pathname + u.search + u.hash;
+              if (path === url) continue;
+              const step = entry.index - active.index;
+              return safe(path) && Number.isInteger(step) && step < 0 ? step : null;
+            }
+            return null;
+          }
+        }
+      } catch (_) { /* Navigation API unavailable in this WebView. */ }
+      sync();
+      for (let j = index - 1; j >= 0; j--) {
+        if (entries[j] === url) continue;
+        return safe(entries[j]) ? j - index : null;
+      }
+      return null;
+    };
+
+    const go = step => {
+      if (inFlight) return;
+      inFlight = true;
+      flightTimer = setTimeout(clearFlight, 1500);
+      try { history.go(step); }
+      catch (error) { clearFlight(); throw error; }
+    };
+    return { delta, go, busy: () => inFlight || !!pending };
+  })();
 
   /* ---------- Die eine Leiste ---------- */
   class Leiste {
@@ -465,8 +574,20 @@ var MyhsSeitengrund = class {
 
     zurueck() {
       if (this.back.hidden || !this.config) return;
+      if (MyhsBackHistory.busy()) return;
       const here = pfad(location.pathname);
-      // Never use arbitrary browser history: a directly opened view may have an external predecessor.
+      const dashboard = u => pfad(u).split("/")[1];
+      const panels = this.karte?._hass?.panels || document.querySelector?.("home-assistant")?.hass?.panels || {};
+      const safe = u => typeof u === "string" && /^\/(?![\/\\])/.test(u) &&
+        !/^[^?#]*\\/.test(u) && (dashboard(u) === dashboard(here) || panels[dashboard(u)]?.component_name === "lovelace");
+      const delta = MyhsBackHistory.delta(safe);
+      if (delta !== null) {
+        if (this.config.haptic !== false) haptik("light");
+        clearTimeout(this.wechsel); this.wunsch = null;
+        MyhsBackHistory.go(delta);
+        return;
+      }
+      // Direktaufruf oder unbekannter Verlauf: bisheriges sicheres Rücksprungziel.
       const candidates = [this.config.back_path, this.letzterTab, this.config.routes[this.aktiv]?.url,
         ...this.config.routes.map(r => r.url)];
       const target = candidates.find(u => typeof u === "string" && /^\/(?![\/\\])/.test(u) &&
@@ -826,8 +947,8 @@ var MyhsSeitengrund = class {
           { name: "view_path", selector: { navigation: {} } },
           { name: "haptic", selector: { boolean: {} } },
         ],
-        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", show_back: "Separaten Zurück-Button anzeigen", back_path: "Übergeordnete Ansicht", view_path:"Diese Ansicht (eindeutige Navbar-Zuordnung)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
-        computeHelper: s=>s.name==="show_back"?"Leer = automatisch auf Unterseiten; Ein = immer; Aus = nie.":s.name==="back_path"?"Sicheres Rücksprungziel innerhalb desselben Dashboards.":s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
+        computeLabel: (s) => ({ routes: "Eigene Icons (leer = Favoriten, Zentral, Räume, Gewerke)", margin: "Abstand links und rechts", bottom: "Abstand unten", show_back: "Separaten Zurück-Button anzeigen", back_path: "Rückfallziel (ohne Verlauf)", view_path:"Diese Ansicht (eindeutige Navbar-Zuordnung)", accent_color:"Akzentfarbe (leer = Theme)",accent_icon_color:"Symbolfarbe auf Akzent (leer = automatisch)", haptic: "Vibration" })[s.name] || s.name,
+        computeHelper: s=>s.name==="show_back"?"Leer = automatisch auf Unterseiten; Ein = immer; Aus = nie.":s.name==="back_path"?"Sicheres Rückfallziel innerhalb desselben Dashboards, wenn kein interner Verlauf bekannt ist.":s.name==="accent_color"?"Zum Beispiel #03A9F4 (Home Assistant Blau), primary oder var(--primary-color). Leer = myhs-navigation-accent im Theme.":s.name==="accent_icon_color"?"Optional #FFFFFF oder #000000; bei Hex-/RGB-Akzentfarben wird der Kontrast automatisch berechnet.":undefined,
       };
     }
   }
@@ -908,7 +1029,7 @@ var MyhsSeitengrund = class {
  * Kachel-Topbar – feste Kopfleiste: links runder Button und Temperatur, Titel in der Mitte, rechts runde Buttons
  */
 (() => {
-  const NAME = "kachel-topbar", VERSION = "1.66.7";
+  const NAME = "kachel-topbar", VERSION = "1.66.8";
   if (customElements.get(NAME)) return;
 
   const STIL = `
